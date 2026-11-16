@@ -5,13 +5,18 @@ import {
   type KdfParamsResponse,
   type LoginRequest,
   type RegisterRequest,
-} from './contract.ts'
-import { hasStatus } from './errors/api-error.ts'
-import { HTTP_STATUS } from './errors/http-status.ts'
-import { SessionExpiredError } from './errors/session-expired-error.ts'
-import { createHttp, type FetchFn, type HttpRequest } from './http.ts'
-import { parseAccessToken, parseEntries, parseEntry, parseKdfParams } from './response-guards.ts'
-import { createTokenManager } from './token-manager.ts'
+} from '../contract.ts'
+import { hasStatus } from '../errors/api-error.ts'
+import { HTTP_STATUS } from '../errors/http-status.ts'
+import { SessionExpiredError } from '../errors/session-expired-error.ts'
+import { createHttp, type FetchFn, type HttpRequest } from '../http/http.ts'
+import {
+  parseAccessToken,
+  parseEntries,
+  parseEntry,
+  parseKdfParams,
+} from '../http/response-guards.ts'
+import { createTokenManager } from '../tokens/token-manager.ts'
 
 export interface ApiClient {
   auth: {
@@ -48,6 +53,10 @@ const ENTRIES_PATH = '/entries'
 
 // Called through a wrapper: a detached window.fetch throws "Illegal invocation".
 const browserFetch: FetchFn = (url, init) => globalThis.fetch(url, init)
+
+function buildEntryPath(id: string): string {
+  return `${ENTRIES_PATH}/${encodeURIComponent(id)}`
+}
 
 export function createApiClient({
   fetch = browserFetch,
@@ -86,8 +95,6 @@ export function createApiClient({
     }
   }
 
-  const entryPath = (id: string) => `${ENTRIES_PATH}/${encodeURIComponent(id)}`
-
   return {
     auth: {
       async prelogin(email) {
@@ -107,18 +114,19 @@ export function createApiClient({
     },
     entries: {
       async list() {
-        return parseEntries(await sendAuthorized({ method: 'GET', path: ENTRIES_PATH }), ENTRIES_PATH)
+        const body = await sendAuthorized({ method: 'GET', path: ENTRIES_PATH })
+        return parseEntries(body, ENTRIES_PATH)
       },
       async create(payload) {
         const body = await sendAuthorized({ method: 'POST', path: ENTRIES_PATH, body: payload })
         return parseEntry(body, ENTRIES_PATH)
       },
       async update(id, payload) {
-        const path = entryPath(id)
+        const path = buildEntryPath(id)
         return parseEntry(await sendAuthorized({ method: 'PATCH', path, body: payload }), path)
       },
       async remove(id) {
-        await sendAuthorized({ method: 'DELETE', path: entryPath(id) })
+        await sendAuthorized({ method: 'DELETE', path: buildEntryPath(id) })
       },
     },
     onSessionExpired(listener) {

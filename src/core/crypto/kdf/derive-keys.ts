@@ -19,7 +19,7 @@ export interface DerivedKeys {
 const HKDF_SALT = new Uint8Array(32) // 32 zero bytes
 const HKDF_INFO = { enc: 'skrynka/enc', auth: 'skrynka/auth' } as const
 
-const utf8 = new TextEncoder()
+const utf8Encoder = new TextEncoder()
 
 export async function deriveKeys(
   password: string,
@@ -38,7 +38,7 @@ async function deriveMasterKey(
   password: string,
   { kdfSalt, kdfIterations }: KdfParams,
 ): Promise<CryptoKey> {
-  const passwordKey = await withWiped(utf8.encode(password.normalize('NFKC')), (bytes) =>
+  const passwordKey = await withWiped(utf8Encoder.encode(password.normalize('NFKC')), (bytes) =>
     crypto.subtle.importKey('raw', bytes, PBKDF2, false, ['deriveBits']),
   )
   const masterBits = await crypto.subtle.deriveBits(
@@ -53,7 +53,7 @@ async function deriveMasterKey(
 
 function deriveEncKey(masterKey: CryptoKey): Promise<CryptoKey> {
   return crypto.subtle.deriveKey(
-    hkdfParams(HKDF_INFO.enc),
+    buildHkdfParams(HKDF_INFO.enc),
     masterKey,
     { name: AES_GCM, length: KEY_BITS },
     false,
@@ -62,10 +62,10 @@ function deriveEncKey(masterKey: CryptoKey): Promise<CryptoKey> {
 }
 
 async function deriveAuthKey(masterKey: CryptoKey): Promise<string> {
-  const bits = await crypto.subtle.deriveBits(hkdfParams(HKDF_INFO.auth), masterKey, KEY_BITS)
+  const bits = await crypto.subtle.deriveBits(buildHkdfParams(HKDF_INFO.auth), masterKey, KEY_BITS)
   return bytesToBase64(new Uint8Array(bits))
 }
 
-function hkdfParams(info: string): HkdfParams {
-  return { name: HKDF, hash: HASH, salt: HKDF_SALT, info: utf8.encode(info) }
+function buildHkdfParams(info: string): HkdfParams {
+  return { name: HKDF, hash: HASH, salt: HKDF_SALT, info: utf8Encoder.encode(info) }
 }

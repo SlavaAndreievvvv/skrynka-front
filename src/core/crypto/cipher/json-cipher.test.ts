@@ -66,10 +66,12 @@ describe('json-cipher', () => {
     })
 
     it('the error carries no details', async () => {
-      const err = await decryptJson(otherKey, V.entry).catch((e: unknown) => e)
-      assert.ok(err instanceof DecryptionError)
-      assert.equal(err.message, 'Unable to decrypt data')
-      assert.equal(err.cause, undefined)
+      await assert.rejects(decryptJson(otherKey, V.entry), (error: unknown) => {
+        assert.ok(error instanceof DecryptionError)
+        assert.equal(error.message, 'Unable to decrypt data')
+        assert.equal(error.cause, undefined)
+        return true
+      })
     })
   })
 })

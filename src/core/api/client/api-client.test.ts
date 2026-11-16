@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { createApiClient } from './api-client.ts'
-import { SessionExpiredError } from './errors/session-expired-error.ts'
-import { UnexpectedResponseError } from './errors/unexpected-response-error.ts'
-import { createFakeFetch, delay, offlineFetch, type FakeRoute } from './testing/fake-fetch.ts'
+import { SessionExpiredError } from '../errors/session-expired-error.ts'
+import { UnexpectedResponseError } from '../errors/unexpected-response-error.ts'
+import { createFakeFetch, delay, offlineFetch, type FakeRoute } from '../testing/fake-fetch.ts'
 
 const ENTRY = {
   id: '6f1c2c0e-1b7d-4c41-9a51-3f3a5a2b9c10',
@@ -18,7 +18,7 @@ const ENTRY = {
  * each refresh (cookie required) issues the next token; logout revokes the
  * cookie; /entries accepts only the latest token.
  */
-function fakeBackend(overrides: Partial<Record<string, FakeRoute>> = {}) {
+function createFakeBackend(overrides: Partial<Record<string, FakeRoute>> = {}) {
   let latest = 0
   let hasRefreshCookie = false
   const issue = () => {
@@ -59,20 +59,20 @@ const login = (api: ReturnType<typeof createApiClient>) =>
 describe('createApiClient', () => {
   describe('auth', () => {
     it('prelogin returns the KDF params', async () => {
-      const { api, fake } = fakeBackend()
+      const { api, fake } = createFakeBackend()
       assert.deepEqual(await api.auth.prelogin('a@b.co'), { kdfSalt: 'c2FsdA==', kdfIterations: 600000 })
       assert.deepEqual(fake.requests[0].body, { email: 'a@b.co' })
     })
 
     it('login stores the access token and uses it for /entries', async () => {
-      const { api, fake } = fakeBackend()
+      const { api, fake } = createFakeBackend()
       await login(api)
       assert.deepEqual(await api.entries.list(), [ENTRY])
       assert.equal(fake.requests.at(-1)?.headers.get('authorization'), 'Bearer token-1')
     })
 
     it('never sends a Bearer token to /auth/*', async () => {
-      const { api, fake } = fakeBackend()
+      const { api, fake } = createFakeBackend()
       await login(api)
       await api.auth.prelogin('a@b.co')
       await api.auth.logout()
@@ -82,18 +82,18 @@ describe('createApiClient', () => {
     })
 
     it('a 401 from login is an error, not a refresh trigger', async () => {
-      const { api, fake } = fakeBackend({ 'POST /auth/login': () => ({ status: 401 }) })
+      const { api, fake } = createFakeBackend({ 'POST /auth/login': () => ({ status: 401 }) })
       await assert.rejects(login(api), { name: 'ApiError', status: 401 })
       assert.equal(fake.count('POST', '/auth/refresh'), 0)
     })
 
     it('rejects a malformed token response', async () => {
-      const { api } = fakeBackend({ 'POST /auth/login': () => ({ status: 200, body: { token: 'x' } }) })
+      const { api } = createFakeBackend({ 'POST /auth/login': () => ({ status: 200, body: { token: 'x' } }) })
       await assert.rejects(login(api), UnexpectedResponseError)
     })
 
     it('logout drops the token even when the network is down', async () => {
-      const { api, fake } = fakeBackend()
+      const { api, fake } = createFakeBackend()
       await login(api)
       const offline = createApiClient({ fetch: offlineFetch })
       await offline.auth.logout() // must not throw
@@ -105,7 +105,7 @@ describe('createApiClient', () => {
 
   describe('expired access token', () => {
     it('refreshes once and retries the request', async () => {
-      const { api, fake, expireAllTokens } = fakeBackend()
+      const { api, fake, expireAllTokens } = createFakeBackend()
       await login(api)
       expireAllTokens()
 
@@ -115,7 +115,7 @@ describe('createApiClient', () => {
     })
 
     it('5 parallel requests → exactly one refresh', async () => {
-      const { api, fake, expireAllTokens } = fakeBackend()
+      const { api, fake, expireAllTokens } = createFakeBackend()
       await login(api)
       expireAllTokens()
 
@@ -125,7 +125,7 @@ describe('createApiClient', () => {
     })
 
     it('failed refresh → 401 for every caller and one expiry notification', async () => {
-      const { api, expireAllTokens } = fakeBackend({ 'POST /auth/refresh': () => ({ status: 401 }) })
+      const { api, expireAllTokens } = createFakeBackend({ 'POST /auth/refresh': () => ({ status: 401 }) })
       let expired = 0
       api.onSessionExpired(() => expired++)
       await login(api)
@@ -140,7 +140,7 @@ describe('createApiClient', () => {
     })
 
     it('retries only once: a 401 after refresh expires the session', async () => {
-      const { api, fake } = fakeBackend({ 'GET /entries': () => ({ status: 401 }) })
+      const { api, fake } = createFakeBackend({ 'GET /entries': () => ({ status: 401 }) })
       let expired = 0
       api.onSessionExpired(() => expired++)
       await login(api)
@@ -152,14 +152,14 @@ describe('createApiClient', () => {
     })
 
     it('non-401 errors pass through without a refresh', async () => {
-      const { api, fake } = fakeBackend({ 'GET /entries': () => ({ status: 429 }) })
+      const { api, fake } = createFakeBackend({ 'GET /entries': () => ({ status: 429 }) })
       await login(api)
       await assert.rejects(api.entries.list(), { name: 'ApiError', status: 429 })
       assert.equal(fake.count('POST', '/auth/refresh'), 0)
     })
 
     it('onSessionExpired returns an unsubscribe function', async () => {
-      const { api, expireAllTokens } = fakeBackend({ 'POST /auth/refresh': () => ({ status: 401 }) })
+      const { api, expireAllTokens } = createFakeBackend({ 'POST /auth/refresh': () => ({ status: 401 }) })
       let calls = 0
       const unsubscribe = api.onSessionExpired(() => calls++)
       unsubscribe()
@@ -172,7 +172,7 @@ describe('createApiClient', () => {
 
   describe('entries', () => {
     it('create sends the encrypted payload and validates the response', async () => {
-      const { api, fake } = fakeBackend()
+      const { api, fake } = createFakeBackend()
       await login(api)
       const payload = { iv: ENTRY.iv, ciphertext: ENTRY.ciphertext }
       assert.deepEqual(await api.entries.create(payload), ENTRY)
@@ -181,7 +181,7 @@ describe('createApiClient', () => {
 
     it('update / remove target /entries/:id', async () => {
       const ok: FakeRoute = (r) => (r.method === 'DELETE' ? { status: 204 } : { status: 200, body: ENTRY })
-      const { api, fake } = fakeBackend({ 'PATCH /entries/:id': ok, 'DELETE /entries/:id': ok })
+      const { api, fake } = createFakeBackend({ 'PATCH /entries/:id': ok, 'DELETE /entries/:id': ok })
       await login(api)
       await api.entries.update(ENTRY.id, { iv: ENTRY.iv, ciphertext: 'BBBB' })
       await api.entries.remove(ENTRY.id)
@@ -192,7 +192,7 @@ describe('createApiClient', () => {
     })
 
     it('rejects entries of the wrong shape', async () => {
-      const { api } = fakeBackend({ 'GET /entries': () => ({ status: 200, body: [{ id: 1 }] }) })
+      const { api } = createFakeBackend({ 'GET /entries': () => ({ status: 200, body: [{ id: 1 }] }) })
       await login(api)
       await assert.rejects(api.entries.list(), UnexpectedResponseError)
     })

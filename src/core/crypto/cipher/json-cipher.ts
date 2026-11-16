@@ -1,6 +1,6 @@
 import { AES_GCM, IV_BYTES } from '../algorithms.ts'
 import { base64ToBytes, bytesToBase64 } from '../bytes/base64.ts'
-import { randomBytes } from '../bytes/random.ts'
+import { getRandomBytes } from '../bytes/random.ts'
 import { withWiped } from '../bytes/wipe.ts'
 import { DecryptionError } from './decryption-error.ts'
 
@@ -15,7 +15,7 @@ export async function encryptJson(
   key: CryptoKey,
   data: unknown,
 ): Promise<EncryptedPayload> {
-  const iv = randomBytes(IV_BYTES)
+  const iv = getRandomBytes(IV_BYTES)
   const ciphertext = await withWiped(encodeJson(data), (plaintext) =>
     crypto.subtle.encrypt({ name: AES_GCM, iv }, key, plaintext),
   )

@@ -1,5 +1,5 @@
 import { base64ToBytes, bytesToBase64 } from '../bytes/base64.ts'
-import { randomBytes } from '../bytes/random.ts'
+import { getRandomBytes } from '../bytes/random.ts'
 
 /** Same shape as the /auth/prelogin response. */
 export interface KdfParams {
@@ -18,8 +18,8 @@ export const DEFAULT_KDF_ITERATIONS = 600_000
 export const MIN_KDF_ITERATIONS = 100_000
 export const MAX_KDF_ITERATIONS = 5_000_000
 
-export function randomSalt(): string {
-  return bytesToBase64(randomBytes(KDF_SALT_BYTES))
+export function generateSalt(): string {
+  return bytesToBase64(getRandomBytes(KDF_SALT_BYTES))
 }
 
 export function isValidKdfIterations(iterations: number): boolean {

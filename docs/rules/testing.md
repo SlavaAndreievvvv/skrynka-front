@@ -1,12 +1,13 @@
 # Testing
 
-- Runner: **`node --test`** (no test packages). `npm test` runs `src/**/*.test.ts`; `npm run test:integration` runs `src/**/*.integration.ts` against a running backend (skipped when unreachable).
-- Tests sit next to the code. Test-only helpers live in `testing/` folders.
+- Runner: **`node --test`** (no test packages). `npm test` runs `src/**/*.test.ts`; `npm run test:integration` runs `src/**/*.integration.ts` (`src/core/integration/`) against a running backend and skips when it is unreachable.
+- Tests sit next to the code. Test-only helpers live in `testing/` folders (or next to the integration test that uses them).
 - **Fakes over mocks**: inject dependencies (`createApiClient({ fetch: fake.fetch })`, `createSession(fakeApi)`) instead of patching globals.
 - Every `core/<module>/index.ts` has an `index.test.ts` that pins the public export list.
 - **No hanging promises**: a controllable fake must settle *all* pending calls, so a broken invariant fails an assertion instead of freezing the run. Scripts set `--test-timeout`.
-- For critical invariants (single-flight refresh, key derivation, isolation) check that the test catches a deliberately broken implementation (mutation check) before trusting it.
+- For critical invariants (single-flight refresh, key derivation, isolation, no secrets in logs) check that the test catches a deliberately broken implementation (mutation check) before trusting it.
 - Crypto: the shared vector `core/crypto/testing/vector-v1.ts` must stay identical to `skrynka-back/test/fixtures/crypto-vector-v1.ts`.
 - Slow work (600k PBKDF2) is derived once per file (`testing/vector-keys.ts`), not per test.
+- Test DSL helpers may be short nouns when they read like a sentence (`setup()`, `bearer(token)`); everything else follows `typescript.md` naming.
 - Integration runs leave `it-…@example.test` users; clean up with
   `npm run db:psql -- -c "delete from users where email like 'it-%@example.test'"` (in skrynka-back).

@@ -63,9 +63,9 @@ describe('createSession', () => {
     })
 
     it('lock() during unlock wins: the session stays locked and is revoked', async () => {
-      let lockNow = () => {}
-      const { session, methods } = setup({ beforeLogin: () => lockNow() })
-      lockNow = () => void session.lock()
+      let lockDuringLogin = async () => {}
+      const { session, methods } = setup({ beforeLogin: () => lockDuringLogin() })
+      lockDuringLogin = () => session.lock()
 
       await assert.rejects(session.unlock(EMAIL, V.password), SessionLockedError)
       assert.equal(session.getSnapshot().status, 'locked')

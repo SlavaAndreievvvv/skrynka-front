@@ -6,7 +6,7 @@
 |---|---|---|
 | transport (`core/api`) | `ApiError { status, path }` | non-2xx response |
 | | `SessionExpiredError extends ApiError` | 401 that refresh could not recover; listeners already locked the vault |
-| | `UnexpectedResponseError extends ApiError` | 2xx body breaks the contract |
+| | `UnexpectedResponseError { path }` — **not** an ApiError | 2xx body breaks the contract (unreadable / wrong shape) |
 | | `NetworkError { path, cause }` — **not** an ApiError | no response at all |
 | | `AbortError` (DOMException) | passes through untouched — a cancel is not an error |
 | crypto | `DecryptionError` | wrong key / tampering / malformed payload |
@@ -22,7 +22,8 @@
 
 ## Async style
 
-- **No `void promise()`.** Every promise has a handler.
-- Prefer `try/catch` over `.catch(...)` chains; one `try` may cover several `await`s.
+- **No `void promise()`** (oxlint `no-void`). Every promise has a handler.
+- Prefer `try/catch` over `.then(…, …)` / `.catch(…)` chains; one `try` may cover several `await`s. In tests use `assert.rejects(promise, validator)`.
+- `.finally(...)` only to reset closure-local state (e.g. the in-flight refresh slot), never for UI state.
 - Effects: inner `async` function with `try/catch`, then call it. Event handlers: `async` with `try/catch`.
 - Never swallow silently. The only allowed swallow is a documented best-effort call (e.g. `logout`), with a comment saying why.

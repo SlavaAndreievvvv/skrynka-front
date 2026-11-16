@@ -1,7 +1,7 @@
-import { ApiError } from './errors/api-error.ts'
-import { HTTP_STATUS } from './errors/http-status.ts'
-import { isAbortError, NetworkError } from './errors/network-error.ts'
-import { UnexpectedResponseError } from './errors/unexpected-response-error.ts'
+import { ApiError } from '../errors/api-error.ts'
+import { HTTP_STATUS } from '../errors/http-status.ts'
+import { isAbortError, NetworkError } from '../errors/network-error.ts'
+import { UnexpectedResponseError } from '../errors/unexpected-response-error.ts'
 
 /** Narrow fetch signature: easy to fake in tests, satisfied by window.fetch. */
 export type FetchFn = (url: string, init: RequestInit) => Promise<Response>
@@ -63,6 +63,6 @@ async function readBody<T>(response: Response, path: string): Promise<T> {
   try {
     return (await response.json()) as T
   } catch {
-    throw new UnexpectedResponseError(response.status, path)
+    throw new UnexpectedResponseError(path)
   }
 }

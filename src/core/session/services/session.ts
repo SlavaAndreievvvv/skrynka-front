@@ -4,7 +4,7 @@ import {
   decryptJson,
   deriveKeys,
   encryptJson,
-  randomSalt,
+  generateSalt,
   type EncryptedPayload,
   type KdfParams,
 } from '../../crypto/index.ts'
@@ -32,6 +32,15 @@ export interface Session {
   decrypt<T>(payload: EncryptedPayload): Promise<T>
 }
 
+/** A successful sign-in/up, about to become the open session. */
+interface SignedInSession {
+  /** `generation` when the sign-in started (see createSession). */
+  startedIn: number
+  email: string
+  kdf: KdfParams
+  encKey: CryptoKey
+}
+
 /**
  * The encryption key lives only in this closure and is never returned:
  * callers get encrypt/decrypt instead.
@@ -45,7 +54,7 @@ export function createSession(api: SessionApi): Session {
 
   api.onSessionExpired(() => closeSession())
 
-  function publish(next: SessionSnapshot) {
+  function publishSnapshot(next: SessionSnapshot) {
     snapshot = next
     listeners.forEach((listener) => listener())
   }
@@ -54,33 +63,33 @@ export function createSession(api: SessionApi): Session {
     generation++
     encKey = undefined
     if (snapshot.status === 'locked') return
-    publish(LOCKED_SNAPSHOT)
+    publishSnapshot(LOCKED_SNAPSHOT)
   }
 
   /** Opens the session unless it was locked while we were signing in. */
-  async function openSession(startedIn: number, email: string, kdf: KdfParams, key: CryptoKey) {
-    if (startedIn !== generation) {
+  async function openSession(signedIn: SignedInSession) {
+    if (signedIn.startedIn !== generation) {
       await api.auth.logout()
       throw new SessionLockedError()
     }
-    encKey = key
-    publish({ status: 'unlocked', email, kdf })
+    encKey = signedIn.encKey
+    publishSnapshot({ status: 'unlocked', email: signedIn.email, kdf: signedIn.kdf })
   }
 
   async function signUp(email: string, password: string) {
     const startedIn = generation
-    const kdf: KdfParams = { kdfSalt: randomSalt(), kdfIterations: DEFAULT_KDF_ITERATIONS }
-    const keys = await deriveKeys(password, kdf)
-    await api.auth.register({ email, authKey: keys.authKey, ...kdf })
-    await openSession(startedIn, email, kdf, keys.encKey)
+    const kdf: KdfParams = { kdfSalt: generateSalt(), kdfIterations: DEFAULT_KDF_ITERATIONS }
+    const { encKey: derivedEncKey, authKey } = await deriveKeys(password, kdf)
+    await api.auth.register({ email, authKey, ...kdf })
+    await openSession({ startedIn, email, kdf, encKey: derivedEncKey })
   }
 
   async function signIn(email: string, password: string) {
     const startedIn = generation
     const kdf = await api.auth.prelogin(email)
-    const keys = await deriveKeys(password, kdf)
-    await api.auth.login({ email, authKey: keys.authKey })
-    await openSession(startedIn, email, kdf, keys.encKey)
+    const { encKey: derivedEncKey, authKey } = await deriveKeys(password, kdf)
+    await api.auth.login({ email, authKey })
+    await openSession({ startedIn, email, kdf, encKey: derivedEncKey })
   }
 
   function getEncKey(): CryptoKey {

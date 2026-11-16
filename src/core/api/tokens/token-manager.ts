@@ -1,5 +1,5 @@
-import { hasStatus } from './errors/api-error.ts'
-import { HTTP_STATUS } from './errors/http-status.ts'
+import { hasStatus } from '../errors/api-error.ts'
+import { HTTP_STATUS } from '../errors/http-status.ts'
 
 export interface TokenManagerOptions {
   /** Calls /auth/refresh and returns the new access token. */
@@ -37,14 +37,14 @@ export function createTokenManager({
   let generation = 0
   let inFlight: Promise<string | undefined> | undefined
 
-  function replace(next: string | undefined) {
+  function setToken(next: string | undefined) {
     token = next
     generation++
   }
 
   function expire() {
     if (token === undefined) return
-    replace(undefined)
+    setToken(undefined)
     onExpired()
   }
 
@@ -53,7 +53,7 @@ export function createTokenManager({
     try {
       const fresh = await requestRefresh()
       if (startedIn !== generation) return token
-      replace(fresh)
+      setToken(fresh)
       return fresh
     } catch (error) {
       if (startedIn !== generation) return token
@@ -66,11 +66,12 @@ export function createTokenManager({
 
   return {
     current: () => token,
-    set: (next) => replace(next),
-    clear: () => replace(undefined),
+    set: (next) => setToken(next),
+    clear: () => setToken(undefined),
     expire,
     renew(staleToken) {
       if (token !== undefined && token !== staleToken) return Promise.resolve(token)
+      // `.finally` here only resets closure-local state (allowed by errors.md).
       inFlight ??= refresh().finally(() => {
         inFlight = undefined
       })

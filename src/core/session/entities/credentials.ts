@@ -6,10 +6,10 @@ export function normalizeEmail(email: string): string {
 }
 
 /** Counted in code points of the NFKC form — exactly what the KDF consumes. */
-export function masterPasswordLength(password: string): number {
+export function getMasterPasswordLength(password: string): number {
   return [...password.normalize('NFKC')].length
 }
 
 export function isMasterPasswordLongEnough(password: string): boolean {
-  return masterPasswordLength(password) >= MIN_MASTER_PASSWORD_LENGTH
+  return getMasterPasswordLength(password) >= MIN_MASTER_PASSWORD_LENGTH
 }

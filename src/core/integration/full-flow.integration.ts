@@ -13,15 +13,23 @@ import {
   HTTP_STATUS,
   SessionExpiredError,
   type EntryRecord,
-} from './api/index.ts'
-import { createCookieJarFetch, createRequestProbe } from './api/testing/cookie-jar-fetch.ts'
-import { AccountExistsError, createSession, InvalidCredentialsError } from './session/index.ts'
+} from '../api/index.ts'
+import { AccountExistsError, createSession, InvalidCredentialsError } from '../session/index.ts'
+import { createCookieJarFetch } from './cookie-jar-fetch.ts'
+import { createRequestProbe } from './request-probe.ts'
 
 const BASE_URL = process.env.SKRYNKA_API_URL ?? 'http://127.0.0.1:3000/api'
-const backendUp = await fetch(`${BASE_URL}/entries`).then(
-  () => true,
-  () => false,
-)
+
+async function isBackendUp(): Promise<boolean> {
+  try {
+    await fetch(`${BASE_URL}/entries`)
+    return true
+  } catch {
+    return false
+  }
+}
+
+const backendUp = await isBackendUp()
 
 describe('full flow against a running backend', {
   skip: backendUp ? false : `backend not reachable at ${BASE_URL}`,
@@ -37,12 +45,12 @@ describe('full flow against a running backend', {
   let entry: EntryRecord
 
   const decryptAll = async () =>
-    Promise.all((await api.entries.list()).map((e) => session.decrypt(e)))
+    Promise.all((await api.entries.list()).map((entryRecord) => session.decrypt(entryRecord)))
 
   it('register unlocks the vault and sets the refresh cookie', async () => {
     await session.register(email, password)
     assert.equal(session.getSnapshot().status, 'unlocked')
-    assert.equal(cookies.has('skrynka_rt'), true)
+    assert.equal(cookies.hasCookie('skrynka_rt'), true)
   })
 
   it('stores an encrypted entry and reads it back', async () => {
@@ -52,11 +60,11 @@ describe('full flow against a running backend', {
   })
 
   it('an expired access token is refreshed ONCE for parallel requests', async () => {
-    const before = probe.refreshCalls()
+    const before = probe.countRefreshCalls()
     probe.spoilNextAccessTokens(3)
     const lists = await Promise.all([api.entries.list(), api.entries.list(), api.entries.list()])
     assert.deepEqual(lists.map((l) => l.length), [1, 1, 1])
-    assert.equal(probe.refreshCalls() - before, 1)
+    assert.equal(probe.countRefreshCalls() - before, 1)
   })
 
   it('updates the entry with a fresh IV', async () => {
@@ -71,7 +79,7 @@ describe('full flow against a running backend', {
   it('lock revokes the session on the server', async () => {
     await session.lock()
     assert.equal(session.getSnapshot().status, 'locked')
-    assert.equal(cookies.has('skrynka_rt'), false)
+    assert.equal(cookies.hasCookie('skrynka_rt'), false)
     await assert.rejects(api.entries.list(), SessionExpiredError)
   })
 

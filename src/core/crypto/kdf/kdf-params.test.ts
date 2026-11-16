@@ -6,12 +6,12 @@ import {
   DEFAULT_KDF_ITERATIONS,
   isValidKdfIterations,
   isValidKdfSalt,
-  randomSalt,
+  generateSalt,
 } from './kdf-params.ts'
 
-describe('randomSalt', () => {
+describe('generateSalt', () => {
   it('is base64 of 16 random bytes', () => {
-    const salts = new Set(Array.from({ length: 50 }, randomSalt))
+    const salts = new Set(Array.from({ length: 50 }, generateSalt))
     assert.equal(salts.size, 50)
     for (const salt of salts) {
       assert.match(salt, /^[A-Za-z0-9+/]{22}==$/)
@@ -36,7 +36,7 @@ describe('isValidKdfIterations', () => {
 
 describe('isValidKdfSalt', () => {
   it('accepts exactly 16 bytes of base64', () => {
-    assert.equal(isValidKdfSalt(randomSalt()), true)
+    assert.equal(isValidKdfSalt(generateSalt()), true)
   })
 
   it('rejects other sizes and malformed input', () => {
@@ -48,7 +48,7 @@ describe('isValidKdfSalt', () => {
 
 describe('assertKdfParams', () => {
   it('passes valid params and throws RangeError otherwise', () => {
-    const valid = { kdfSalt: randomSalt(), kdfIterations: DEFAULT_KDF_ITERATIONS }
+    const valid = { kdfSalt: generateSalt(), kdfIterations: DEFAULT_KDF_ITERATIONS }
     assert.doesNotThrow(() => assertKdfParams(valid))
     assert.throws(() => assertKdfParams({ ...valid, kdfIterations: 1 }), RangeError)
     assert.throws(() => assertKdfParams({ ...valid, kdfSalt: 'AAAA' }), RangeError)

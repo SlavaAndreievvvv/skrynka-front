@@ -22,15 +22,18 @@ describe('api errors', () => {
     assert.equal(hasStatus(new Error('x'), 429), false)
   })
 
-  it('SessionExpiredError and UnexpectedResponseError are ApiErrors with their own names', () => {
+  it('SessionExpiredError is an ApiError with status 401', () => {
     const expired = new SessionExpiredError('/entries')
     assert.ok(expired instanceof ApiError)
     assert.equal(expired.name, 'SessionExpiredError')
     assert.equal(expired.status, 401)
+  })
 
-    const unexpected = new UnexpectedResponseError(200, '/entries')
-    assert.ok(unexpected instanceof ApiError)
+  it('UnexpectedResponseError is NOT an ApiError: the status was fine, the body was not', () => {
+    const unexpected = new UnexpectedResponseError('/entries')
+    assert.equal(unexpected instanceof ApiError, false)
     assert.equal(unexpected.name, 'UnexpectedResponseError')
+    assert.equal(unexpected.path, '/entries')
   })
 
   it('NetworkError is NOT an ApiError and keeps the cause', () => {

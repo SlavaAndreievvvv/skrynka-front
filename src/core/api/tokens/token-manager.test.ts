@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { ApiError } from './errors/api-error.ts'
-import { NetworkError } from './errors/network-error.ts'
+import { ApiError } from '../errors/api-error.ts'
+import { NetworkError } from '../errors/network-error.ts'
 import { createTokenManager } from './token-manager.ts'
 
 /**
@@ -9,7 +9,7 @@ import { createTokenManager } from './token-manager.ts'
  * EVERY pending call, so a broken single-flight fails an assertion
  * instead of leaving promises hanging forever.
  */
-function controllableRefresh() {
+function createControllableRefresh() {
   let pending: { resolve: (t: string) => void; reject: (e: unknown) => void }[] = []
   let calls = 0
   const settleAll = (settle: (p: (typeof pending)[number]) => void) => {
@@ -29,7 +29,7 @@ function controllableRefresh() {
 }
 
 function setup() {
-  const refresh = controllableRefresh()
+  const refresh = createControllableRefresh()
   let expiredCount = 0
   const tokens = createTokenManager({
     requestRefresh: refresh.requestRefresh,

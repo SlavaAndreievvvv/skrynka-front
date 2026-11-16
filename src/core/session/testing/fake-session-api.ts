@@ -14,7 +14,7 @@ export interface ApiCall {
 export function createFakeSessionApi(
   options: {
     kdfIterations?: number
-    beforeLogin?: () => void | Promise<void>
+    beforeLogin?: () => Promise<void>
     /** Makes /auth/register fail with this HTTP status. */
     registerStatus?: number
   } = {},

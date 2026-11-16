@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { ApiError } from './errors/api-error.ts'
-import { NetworkError } from './errors/network-error.ts'
-import { UnexpectedResponseError } from './errors/unexpected-response-error.ts'
+import { ApiError } from '../errors/api-error.ts'
+import { NetworkError } from '../errors/network-error.ts'
+import { UnexpectedResponseError } from '../errors/unexpected-response-error.ts'
 import { createHttp } from './http.ts'
-import { createFakeFetch, offlineFetch, TEST_BASE_URL } from './testing/fake-fetch.ts'
+import { createFakeFetch, offlineFetch, TEST_BASE_URL } from '../testing/fake-fetch.ts'
 
 describe('createHttp', () => {
   it('sends JSON to base URL + path with safe fetch options', async () => {

@@ -1,4 +1,4 @@
-import { randomItem, shuffle } from '../bytes/random.ts'
+import { pickRandomItem, shuffle } from '../bytes/random.ts'
 import { CHARSET_NAMES, CHARSETS, type CharsetName } from './charsets.ts'
 
 export type PasswordOptions = { length: number } & Record<CharsetName, boolean>
@@ -21,18 +21,18 @@ export const DEFAULT_PASSWORD_OPTIONS: PasswordOptions = {
 export function generatePassword(
   options: PasswordOptions = DEFAULT_PASSWORD_OPTIONS,
 ): string {
-  assertLength(options.length)
-  const charsets = enabledCharsets(options)
+  assertPasswordLength(options.length)
+  const charsets = getEnabledCharsets(options)
   const alphabet = charsets.join('')
 
-  const guaranteed = charsets.map((charset) => randomItem(charset))
+  const guaranteed = charsets.map((charset) => pickRandomItem(charset))
   const filler = Array.from({ length: options.length - guaranteed.length }, () =>
-    randomItem(alphabet),
+    pickRandomItem(alphabet),
   )
   return shuffle([...guaranteed, ...filler]).join('')
 }
 
-function enabledCharsets(options: PasswordOptions): string[] {
+function getEnabledCharsets(options: PasswordOptions): string[] {
   const charsets = CHARSET_NAMES.filter((name) => options[name]).map((name) => CHARSETS[name])
   if (charsets.length === 0) {
     throw new RangeError('At least one character set must be enabled')
@@ -40,7 +40,7 @@ function enabledCharsets(options: PasswordOptions): string[] {
   return charsets
 }
 
-function assertLength(length: number): void {
+function assertPasswordLength(length: number): void {
   if (
     !Number.isInteger(length) ||
     length < MIN_PASSWORD_LENGTH ||

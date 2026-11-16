@@ -17,7 +17,7 @@ describe('core/crypto public API', () => {
       'deriveKeys',
       'encryptJson',
       'generatePassword',
-      'randomSalt',
+      'generateSalt',
     ])
   })
 

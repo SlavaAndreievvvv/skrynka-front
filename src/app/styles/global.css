@@ -1,4 +1,5 @@
-/* Base styles. No external fonts or CDNs: the production CSP allows 'self' only. */
+/* Global base styles only (reset, tokens, element defaults). Component styles live in *.module.css.
+   No external fonts or CDNs: the production CSP allows 'self' only. */
 :root {
   color-scheme: light dark;
   --bg: #f7f5f2;
@@ -42,12 +43,6 @@ select,
 textarea {
   font: inherit;
   color: inherit;
-}
-
-.page {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 2rem 1rem;
 }
 
 code,

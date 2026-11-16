@@ -1,8 +1,10 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import './index.css'
-import App from './App.tsx'
-import { session } from './services.ts'
+import App from './app/App.tsx'
+import { session } from './app/services.ts'
+import './app/styles/global.css'
+
+const ROOT_ELEMENT_ID = 'root'
 
 /**
  * A page load always starts locked (keys live only in memory). Revoke any
@@ -16,9 +18,15 @@ async function revokeLeftoverSession() {
   }
 }
 
+function getRootElement(): HTMLElement {
+  const rootElement = document.getElementById(ROOT_ELEMENT_ID)
+  if (!rootElement) throw new Error(`#${ROOT_ELEMENT_ID} is missing in index.html`)
+  return rootElement
+}
+
 revokeLeftoverSession()
 
-createRoot(document.getElementById('root')!).render(
+createRoot(getRootElement()).render(
   <StrictMode>
     <App />
   </StrictMode>,

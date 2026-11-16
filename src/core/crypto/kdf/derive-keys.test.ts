@@ -4,7 +4,7 @@ import { base64ToBytes } from '../bytes/base64.ts'
 import { vectorKeys } from '../testing/vector-keys.ts'
 import { VECTOR_V1 as V } from '../testing/vector-v1.ts'
 import { deriveKeys } from './derive-keys.ts'
-import { randomSalt } from './kdf-params.ts'
+import { generateSalt } from './kdf-params.ts'
 
 describe('deriveKeys', () => {
   it('produces the shared test-vector authKey', async () => {
@@ -19,7 +19,7 @@ describe('deriveKeys', () => {
   it('depends on both the password and the salt', async () => {
     const [otherPassword, otherSalt] = await Promise.all([
       deriveKeys(`${V.password}x`, V),
-      deriveKeys(V.password, { ...V, kdfSalt: randomSalt() }),
+      deriveKeys(V.password, { ...V, kdfSalt: generateSalt() }),
     ])
     assert.notEqual(otherPassword.authKey, V.authKey)
     assert.notEqual(otherSalt.authKey, V.authKey)

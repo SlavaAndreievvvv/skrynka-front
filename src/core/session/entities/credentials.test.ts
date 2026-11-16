@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import {
   isMasterPasswordLongEnough,
-  masterPasswordLength,
+  getMasterPasswordLength,
   normalizeEmail,
 } from './credentials.ts'
 
@@ -14,11 +14,11 @@ describe('normalizeEmail', () => {
 
 describe('master password length', () => {
   it('counts code points, not UTF-16 units', () => {
-    assert.equal(masterPasswordLength('🔐🔐🔐'), 3)
+    assert.equal(getMasterPasswordLength('🔐🔐🔐'), 3)
   })
 
   it('counts the NFKC form the KDF uses', () => {
-    assert.equal(masterPasswordLength('ﬁ'), 2) // "ﬁ" → "fi"
+    assert.equal(getMasterPasswordLength('ﬁ'), 2) // "ﬁ" → "fi"
   })
 
   it('requires at least 10 characters', () => {
