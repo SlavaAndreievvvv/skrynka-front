@@ -1,29 +1,17 @@
-export { base64ToBytes, bytesToBase64 } from './base64.ts'
+/**
+ * Public API of core/crypto. Features import from here only;
+ * everything else in this folder is an implementation detail.
+ */
+export { CIPHER, KDF_ALGORITHM } from './algorithms.ts'
+export { DecryptionError } from './cipher/decryption-error.ts'
+export { decryptJson, encryptJson, type EncryptedPayload } from './cipher/json-cipher.ts'
+export { deriveKeys, type DerivedKeys } from './kdf/derive-keys.ts'
+export { DEFAULT_KDF_ITERATIONS, randomSalt, type KdfParams } from './kdf/kdf-params.ts'
+export { CHARSET_NAMES, type CharsetName } from './password/charsets.ts'
 export {
-  CIPHER,
-  DecryptionError,
-  decryptJson,
-  encryptJson,
-  IV_BYTES,
-  type EncryptedPayload,
-} from './cipher.ts'
-export {
-  DEFAULT_KDF_ITERATIONS,
-  deriveKeys,
-  KDF_ALGORITHM,
-  KDF_SALT_BYTES,
-  MAX_KDF_ITERATIONS,
-  MIN_KDF_ITERATIONS,
-  randomSalt,
-  type DerivedKeys,
-} from './keys.ts'
-export {
-  CHARSETS,
   DEFAULT_PASSWORD_OPTIONS,
   generatePassword,
   MAX_PASSWORD_LENGTH,
   MIN_PASSWORD_LENGTH,
-  type CharsetName,
   type PasswordOptions,
-} from './password-generator.ts'
-export { randomBytes, randomInt } from './random.ts'
+} from './password/generate-password.ts'
