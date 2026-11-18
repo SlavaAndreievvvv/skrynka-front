@@ -25,7 +25,7 @@ oxlint enforces part of this (`npm run lint`): no `any`, `import type`, no `!`, 
 - Variables, params, destructured fields: domain names. Not `data`, `result`, `value`, `item(s)`, `row(s)`, `list`, `obj`, `tmp` when a domain noun exists (`vaultEntries`, `entryRecord`, `shuffled`). Allowed: loop indices, `error` in `catch`, standard short forms (`id`, `url`, `req`, `res`).
 - Booleans: `is/has/should/can…` (`isDeleted`, `hasCookie`).
 - **Constants**: `UPPER_SNAKE_CASE` for module-level configuration values — primitives, regexes, frozen / `as const` objects and arrays (`IV_BYTES`, `AUTH_PATH`, `HTTP_STATUS`). Module-level functions and object instances are `camelCase` (`browserFetch`, `utf8Encoder`).
-- Files: `kebab-case.ts`; React component files `PascalCase.tsx`; tests `*.test.ts`.
+- **File names**: React components `PascalCase.tsx` in a folder of the same name (`Button/Button.tsx`); hooks `useCamelCase.ts` named exactly like the hook (`useAuthSubmit.ts`); every other module — utils, types, services, constants, tests — `camelCase.ts` (`apiClient.ts`, `formFields.ts`, `authTypes.ts`, `apiClient.test.ts`); CSS `Component.module.css`, globals `reset.css` / `common.css`.
 
 ## Structure
 

@@ -1,17 +1,28 @@
-# React (features/, ui/)
+# React (app/, pages/, features/, ui/)
 
 ## Files and folders
 
-- **Every component has its own folder** named after it, with its stylesheet and an `index.ts`:
+- **Every component has its own folder** named after it (`ui/`, `features/*/ui/`, `pages/`, `app/routing/`), with its stylesheet and an `index.ts`:
   ```
   ui/Button/
   ├─ Button.tsx
   ├─ Button.module.css
   └─ index.ts          export { Button } from './Button.tsx'
   ```
-  Import a component through its folder index (`../../../ui/Button/index.ts`), never the `.tsx` file of another folder.
-- Used by one feature → `features/<name>/<Component>/`; used by several → `ui/<Component>/`.
-- A feature folder holds only: `index.ts`, component folders, `hooks/` (`use-*.ts`), `utils/` (non-React helpers), `styles/` (stylesheets shared by several components of the feature), `<name>-types.ts`. Domain logic does not live here — it goes to `core/`.
+  Import a component through its folder index (`../../ui/Button/index.ts`), never the `.tsx` file of another folder.
+- **Pages** (`pages/<Page>/`) are route screens: they read route-level state, receive dependencies as props from `app/router.tsx` and compose feature components. No business logic.
+- **Feature template** — the same folder names as `core` (like brainer's `core` / `funnels`):
+  ```
+  features/<name>/
+  ├─ index.ts      public API: the building blocks pages use
+  ├─ ui/           components of the feature, each in its own folder
+  ├─ hooks/        React state + calls into core (useAuthSubmit.ts)
+  ├─ entities/     the feature's types (authTypes.ts)
+  └─ utils/        pure helpers without React (formFields.ts) + tests
+  ```
+  Inside a feature: `ui → hooks → utils, entities`. Domain logic does not live here — it goes to `core/`.
+- **A stylesheet always lives next to its component.** There are no shared `styles/` folders in features: when two components need the same layout, extract a component (e.g. `AuthForm` — the form frame used by `LoginForm` and `RegisterForm`).
+- Used by one feature → `features/<name>/ui/<Component>/`; used by several → `ui/<Component>/`.
 
 ## Components
 
@@ -21,7 +32,7 @@
   3. effects — `useEffect` last;
   4. markup-only values (class names, formatted strings) right before `return`.
 - **Dependencies come as props** from App (see `architecture.md`); props are typed as narrow slices of core services.
-- **Session state** via `useSyncExternalStore(session.subscribe, session.getSnapshot)` (`app/use-session-snapshot.ts`). Never copy secrets into React state.
+- **Session state** via `useSyncExternalStore(session.subscribe, session.getSnapshot)` (`app/useSessionSnapshot.ts`). Never copy secrets into React state.
 - Global styles are only two files, imported once in `main.tsx`: `app/styles/reset.css` (browser reset, every selector in `:where()` = zero specificity) and `app/styles/common.css` (design tokens + base element styles). **Component modules never repeat the reset** (no `margin: 0`, `border: none` / `background: none` / `cursor: pointer` on buttons) and use tokens (`var(--space-4)`, `var(--font-size-small)`) instead of raw values.
 - Styles: **CSS Modules** (`Component.module.css`). Combine class names with **`clsx`** — never with `[...].filter(Boolean).join(' ')` or template strings. State-dependent styling prefers ARIA attributes (`[aria-pressed='true']`, `[aria-invalid='true']`) over extra classes. No `style={...}` (CSP), no external fonts or CDNs.
 - Every visible string comes from `i18n` (`uk`, `getErrorMessage`, `getFormProblemMessage`). Presentational `ui/` components take their texts as props.

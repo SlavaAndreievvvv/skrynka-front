@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { ApiError, hasStatus } from './api-error.ts'
-import { HTTP_STATUS } from '../entities/http-status.ts'
-import { isAbortError, NetworkError } from './network-error.ts'
-import { SessionExpiredError } from './session-expired-error.ts'
-import { UnexpectedResponseError } from './unexpected-response-error.ts'
+import { ApiError, hasStatus } from './apiError.ts'
+import { HTTP_STATUS } from '../entities/httpStatus.ts'
+import { isAbortError, NetworkError } from './networkError.ts'
+import { SessionExpiredError } from './sessionExpiredError.ts'
+import { UnexpectedResponseError } from './unexpectedResponseError.ts'
 
 describe('api errors', () => {
   it('ApiError carries status and path only', () => {

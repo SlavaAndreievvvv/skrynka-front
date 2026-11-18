@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict'
+import { describe, it } from 'node:test'
+import type { CredentialsFormProblem } from '../core/session/index.ts'
+import { getFormProblemMessage } from './formMessages.ts'
+
+describe('getFormProblemMessage', () => {
+  it('has a distinct Ukrainian message for every form problem', () => {
+    const problems: CredentialsFormProblem[] = [
+      'email-invalid',
+      'password-missing',
+      'password-too-short',
+      'passwords-differ',
+      'warning-not-accepted',
+    ]
+    const messages = problems.map(getFormProblemMessage)
+    assert.equal(new Set(messages).size, problems.length)
+    for (const message of messages) assert.ok(message && message.length > 0)
+    assert.match(getFormProblemMessage('password-too-short') ?? '', /10 символів/)
+  })
+
+  it('returns undefined for a field without a problem', () => {
+    assert.equal(getFormProblemMessage(undefined), undefined)
+  })
+})

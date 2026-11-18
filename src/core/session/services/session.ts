@@ -9,10 +9,10 @@ import {
   type KdfParams,
 } from '../../crypto/index.ts'
 import { isMasterPasswordLongEnough, normalizeEmail } from '../entities/credentials.ts'
-import { LOCKED_SNAPSHOT, type SessionSnapshot } from '../entities/session-snapshot.ts'
-import { mapAuthError } from '../errors/map-auth-error.ts'
-import { SessionLockedError } from '../errors/session-locked-error.ts'
-import { WeakMasterPasswordError } from '../errors/weak-master-password-error.ts'
+import { LOCKED_SNAPSHOT, type SessionSnapshot } from '../entities/sessionSnapshot.ts'
+import { mapAuthError } from '../errors/mapAuthError.ts'
+import { SessionLockedError } from '../errors/sessionLockedError.ts'
+import { WeakMasterPasswordError } from '../errors/weakMasterPasswordError.ts'
 
 /** The slice of the API client a session needs (easy to fake in tests). */
 export type SessionApi = Pick<ApiClient, 'auth' | 'onSessionExpired'>

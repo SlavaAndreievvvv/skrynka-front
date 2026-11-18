@@ -1,0 +1,22 @@
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+
+.tab {
+  padding: var(--space-2);
+  border-radius: calc(var(--radius) - 2px);
+  color: var(--muted);
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+
+.tab[aria-current='page'] {
+  background: var(--surface);
+  color: var(--fg);
+}

@@ -1,0 +1,10 @@
+.warning {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius);
+  background: var(--warning-bg);
+}
+
+.warningTitle {
+  display: block;
+  margin-bottom: var(--space-1);
+}

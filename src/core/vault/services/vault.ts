@@ -1,16 +1,16 @@
 import type { ApiClient, EntryPayload, EntryRecord } from '../../api/index.ts'
 import { DecryptionError } from '../../crypto/index.ts'
 import { SessionLockedError, type Session } from '../../session/index.ts'
-import { buildBackup, type VaultBackup } from '../entities/vault-backup.ts'
+import { buildBackup, type VaultBackup } from '../entities/vaultBackup.ts'
 import {
   MAX_CIPHERTEXT_LENGTH,
   validateEntryData,
   type VaultEntry,
   type VaultEntryData,
-} from '../entities/vault-entry.ts'
-import { mapVaultError } from '../errors/map-vault-error.ts'
-import { EntryTooLargeError, UnreadableEntryError } from '../errors/vault-errors.ts'
-import { parseEntryData, toVaultEntry } from '../mappers/entry-mapper.ts'
+} from '../entities/vaultEntry.ts'
+import { mapVaultError } from '../errors/mapVaultError.ts'
+import { EntryTooLargeError, UnreadableEntryError } from '../errors/vaultErrors.ts'
+import { parseEntryData, toVaultEntry } from '../mappers/entryMapper.ts'
 
 /** The slices of the api client and session the vault needs (easy to fake). */
 export type VaultApi = Pick<ApiClient, 'entries'>

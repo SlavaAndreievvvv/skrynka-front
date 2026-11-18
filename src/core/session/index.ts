@@ -13,18 +13,18 @@ export {
   type CredentialsFormProblems,
   type LoginFormInput,
   type RegistrationFormInput,
-} from './entities/credentials-form.ts'
-export type { SessionSnapshot } from './entities/session-snapshot.ts'
+} from './entities/credentialsForm.ts'
+export type { SessionSnapshot } from './entities/sessionSnapshot.ts'
 export {
   AccountExistsError,
   InvalidCredentialsError,
   TooManyAttemptsError,
-} from './errors/auth-errors.ts'
-export { SessionLockedError } from './errors/session-locked-error.ts'
-export { WeakMasterPasswordError } from './errors/weak-master-password-error.ts'
+} from './errors/authErrors.ts'
+export { SessionLockedError } from './errors/sessionLockedError.ts'
+export { WeakMasterPasswordError } from './errors/weakMasterPasswordError.ts'
 export {
   createLastEmailStore,
   type EmailStorage,
   type LastEmailStore,
-} from './services/last-email-store.ts'
+} from './services/lastEmailStore.ts'
 export { createSession, type Session, type SessionApi } from './services/session.ts'

@@ -13,11 +13,11 @@
 | domain `core/session` | `InvalidCredentialsError` (401), `AccountExistsError` (409), `TooManyAttemptsError` (429), `WeakMasterPasswordError`, `SessionLockedError` | sign-in / sign-up meaning |
 | domain `core/vault` | `EntryNotFoundError` (404), `TooManyRequestsError` (429), `InvalidEntryError { field, problem }`, `EntryTooLargeError` | entry meaning; `UnreadableEntryError` stays internal (load counts it as `unreadableCount`) |
 
-`i18n/error-messages.ts` has one branch per class above (pinned by `error-messages.test.ts`): a new error class needs a new message and a new test case.
+`i18n/errorMessages.ts` has one branch per class above (pinned by `errorMessages.test.ts`): a new error class needs a new message and a new test case.
 
 ## Rules
 
-- **Statuses get meaning in exactly one place per domain**: `core/<domain>/errors/map-<domain>-error.ts`. It maps `ApiError` by `HTTP_STATUS` and keeps the original as `cause`; everything else passes through.
+- **Statuses get meaning in exactly one place per domain**: `core/<domain>/errors/map<Domain>Error.ts`. It maps `ApiError` by `HTTP_STATUS` and keeps the original as `cause`; everything else passes through.
 - **Features never branch on HTTP statuses** (`status === 401`, `hasStatus`) — they handle domain errors via `instanceof`, and turn any error into text with `getErrorMessage(error: unknown)` from `i18n`. Its last branch must accept anything (`unknown`, a string, `null`).
 - `instanceof` checks go from the most specific class to the most general (a base class first would swallow subclasses).
 - Every error class sets `this.name`. Chain causes with `{ cause }`, never by concatenating messages.

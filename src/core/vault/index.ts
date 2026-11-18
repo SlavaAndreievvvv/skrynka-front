@@ -5,22 +5,22 @@ export {
   getUsedLabels,
   sortEntriesByName,
   type EntryFilter,
-} from './entities/entry-filters.ts'
-export { SUGGESTED_LABELS } from './entities/entry-labels.ts'
+} from './entities/entryFilters.ts'
+export { SUGGESTED_LABELS } from './entities/entryLabels.ts'
 export {
   buildBackupFileName,
   serializeBackup,
   type VaultBackup,
-} from './entities/vault-backup.ts'
+} from './entities/vaultBackup.ts'
 export {
   ENTRY_FIELD_LIMITS,
   validateEntryData,
   type EntryField,
   type VaultEntry,
   type VaultEntryData,
-} from './entities/vault-entry.ts'
-export { InvalidEntryError } from './errors/invalid-entry-error.ts'
-export { EntryNotFoundError, EntryTooLargeError, TooManyRequestsError } from './errors/vault-errors.ts'
+} from './entities/vaultEntry.ts'
+export { InvalidEntryError } from './errors/invalidEntryError.ts'
+export { EntryNotFoundError, EntryTooLargeError, TooManyRequestsError } from './errors/vaultErrors.ts'
 export {
   createVault,
   type Vault,
