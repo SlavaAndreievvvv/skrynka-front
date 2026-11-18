@@ -1,12 +1,14 @@
-import { uk } from '../i18n/index.ts'
-import styles from './App.module.css'
+import { AuthPage } from '../features/auth/index.ts'
+import { VaultPage } from '../features/vault/index.ts'
+import { lastEmailStore, session } from './services.ts'
+import { useSessionSnapshot } from './use-session-snapshot.ts'
 
-// Placeholder until stage 8: unlocked ? <VaultPage /> : <AuthPage />.
+/** Locked → AuthPage, unlocked → VaultPage. Dependencies go down as props. */
 export default function App() {
-  return (
-    <main className={styles.page}>
-      <h1>{uk.app.name}</h1>
-      <p>{uk.app.tagline}</p>
-    </main>
-  )
+  const sessionSnapshot = useSessionSnapshot(session)
+
+  if (sessionSnapshot.status === 'unlocked') {
+    return <VaultPage email={sessionSnapshot.email} onLock={session.lock} />
+  }
+  return <AuthPage session={session} lastEmailStore={lastEmailStore} />
 }

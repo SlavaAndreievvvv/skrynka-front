@@ -26,6 +26,6 @@ Never break these without an explicit request from the user. If a task seems to 
 
 ## Dependencies & CSP
 
-- Do not add npm packages without the user's approval (supply-chain / XSS risk).
+- Do not add npm packages without the user's approval (supply-chain / XSS risk). Approved runtime dependencies: `react`, `react-dom`, `clsx` (zero dependencies). Check `dependencies` of anything new before proposing it.
 - Production CSP allows `'self'` only: no inline `<script>`, no `style={...}`, no external fonts/CDNs, no `eval`, no `dangerouslySetInnerHTML`.
 - Requests use `credentials: 'same-origin'` and `cache: 'no-store'`.

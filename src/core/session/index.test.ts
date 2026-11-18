@@ -11,9 +11,14 @@ describe('core/session public API', () => {
       'SessionLockedError',
       'TooManyAttemptsError',
       'WeakMasterPasswordError',
+      'createLastEmailStore',
       'createSession',
+      'hasFormProblems',
+      'isEmailWellFormed',
       'isMasterPasswordLongEnough',
       'normalizeEmail',
+      'validateLoginForm',
+      'validateRegistrationForm',
     ])
   })
 })

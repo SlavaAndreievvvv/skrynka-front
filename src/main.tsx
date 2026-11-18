@@ -2,7 +2,8 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './app/App.tsx'
 import { session } from './app/services.ts'
-import './app/styles/global.css'
+import './app/styles/reset.css'
+import './app/styles/common.css'
 
 const ROOT_ELEMENT_ID = 'root'
 

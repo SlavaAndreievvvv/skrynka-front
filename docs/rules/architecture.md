@@ -5,7 +5,7 @@
 ```
 src/
 ├─ main.tsx          Vite entry: revokes a leftover session, mounts <App/>
-├─ app/              App.tsx (+ .module.css), services.ts (composition root), styles/global.css
+├─ app/              App.tsx, services.ts (composition root), use-session-snapshot.ts, styles/{reset,common}.css
 ├─ core/             pure TypeScript, NO React — all security-relevant logic; every module uses the template below
 │  ├─ common/        utils (json readers) — shared by ≥ 2 modules, depends on nothing
 │  ├─ crypto/        entities · services · errors · utils · testing
@@ -13,15 +13,16 @@ src/
 │  ├─ session/       entities · services · errors · testing
 │  ├─ vault/         entities · services · mappers · errors · testing
 │  └─ idle/          entities · services · testing
-├─ features/         screens and their hooks (auth, vault)
-├─ ui/               shared presentational primitives — created together with their first consumer
+├─ features/<name>/  index.ts · <Component>/ folders · hooks/ · utils/ · styles/ · <name>-types.ts (see react.md)
+├─ ui/<Component>/   shared presentational primitives — created together with their first consumer
 └─ i18n/             index.ts · uk.ts (every UI string) · error-messages.ts (getErrorMessage) · plural.ts
 test/
 └─ integration/      full flow against a running backend + its helpers (cookie jar, request probe)
 ```
 
 - Dependencies point one way: `app → features → core, ui, i18n`. `core` never imports React, `features`, `ui`, `i18n` or `app`.
-- Features get `api` / `session` from `src/app/services.ts`; they never call `createApiClient()` / `createSession()` themselves.
+- **Only `app/` imports `app/services.ts`.** App passes dependencies down as props (`<AuthPage session={session} lastEmailStore={…} />`) — the same rule as `core`, where dependencies are parameters. Features never import `app/`, never call `createApiClient()` / `createSession()`, and type their props as narrow slices (`Pick<Session, "unlock" | "register">`).
+- A feature exposes its pages through `features/<name>/index.ts`; App imports only from there.
 
 ## Module template (`core/<module>/`) — the same for every module
 

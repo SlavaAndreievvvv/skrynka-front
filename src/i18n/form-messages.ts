@@ -1,0 +1,17 @@
+import { MIN_MASTER_PASSWORD_LENGTH, type CredentialsFormProblem } from '../core/session/index.ts'
+import { uk } from './uk.ts'
+
+const messages = uk.formProblems
+
+const MESSAGE_BY_PROBLEM: Record<CredentialsFormProblem, string> = {
+  'email-invalid': messages.emailInvalid,
+  'password-missing': messages.passwordMissing,
+  'password-too-short': messages.passwordTooShort(MIN_MASTER_PASSWORD_LENGTH),
+  'passwords-differ': messages.passwordsDiffer,
+  'warning-not-accepted': messages.warningNotAccepted,
+}
+
+/** Text for a field-level problem; `undefined` when the field is fine. */
+export function getFormProblemMessage(problem: CredentialsFormProblem | undefined): string | undefined {
+  return problem === undefined ? undefined : MESSAGE_BY_PROBLEM[problem]
+}

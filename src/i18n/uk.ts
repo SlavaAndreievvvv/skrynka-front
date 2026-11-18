@@ -5,10 +5,44 @@ export const uk = {
     tagline: 'Менеджер паролів з шифруванням на клієнті.',
   },
 
+  auth: {
+    modeSwitchLabel: 'Вхід або реєстрація',
+    loginTab: 'Вхід',
+    registerTab: 'Реєстрація',
+    loginTitle: 'Відкрити сховище',
+    registerTitle: 'Створити сховище',
+    emailLabel: 'Email',
+    masterPasswordLabel: 'Майстер-пароль',
+    masterPasswordConfirmationLabel: 'Повторіть майстер-пароль',
+    masterPasswordHint: (minLength: number) =>
+      `Щонайменше ${minLength} символів. Довга фраза з кількох слів надійніша за короткий складний пароль.`,
+    showPassword: 'Показати пароль',
+    hidePassword: 'Сховати пароль',
+    recoveryWarningTitle: 'Майстер-пароль неможливо відновити',
+    recoveryWarningText:
+      'Його не знає ніхто, крім вас: сервер зберігає лише зашифровані дані. Якщо ви забудете майстер-пароль, доступ до записів буде втрачено назавжди.',
+    recoveryWarningAccept: 'Я розумію, що забутий майстер-пароль неможливо відновити',
+    loginSubmit: 'Увійти',
+    registerSubmit: 'Створити сховище',
+    submitting: 'Перевіряємо…',
+  },
+
+  formProblems: {
+    emailInvalid: 'Введіть коректний email.',
+    passwordMissing: 'Введіть майстер-пароль.',
+    passwordTooShort: (minLength: number) =>
+      `Майстер-пароль має містити щонайменше ${minLength} символів.`,
+    passwordsDiffer: 'Паролі не збігаються.',
+    warningNotAccepted: 'Підтвердіть, що розумієте: пароль неможливо відновити.',
+  },
+
   vault: {
     /** Plural forms of «запис» for Intl.PluralRules('uk') categories. */
     entryCountWords: { one: 'запис', few: 'записи', many: 'записів', other: 'запису' },
     entryFieldNames: { name: 'Назва', label: 'Тип', value: 'Значення', note: 'Нотатка' },
+    signedInAs: (email: string) => `Ви увійшли як ${email}`,
+    lockButton: 'Заблокувати',
+    entriesComingSoon: 'Список записів з’явиться на наступному етапі.',
   },
 
   errors: {
