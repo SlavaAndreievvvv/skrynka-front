@@ -11,5 +11,6 @@
 - Crypto: the shared vector `core/crypto/testing/vectorV1.ts` must stay identical to `skrynka-back/test/fixtures/crypto-vector-v1.ts`.
 - Slow work (600k PBKDF2) is derived once per file (`testing/vectorKeys.ts`), not per test.
 - Test DSL helpers may be short nouns when they read like a sentence (`setup()`, `bearer(token)`); everything else follows `typescript.md` naming.
+- **CI** (`.github/workflows/ci.yml`) runs every check above; the `integration` job starts the real skrynka-back and sets `SKRYNKA_REQUIRE_BACKEND=1`, so an unreachable backend fails the run instead of skipping it. Dependabot PRs skip that job (they cannot read `SKRYNKA_BACK_TOKEN`).
 - Integration runs leave `it-…@example.test` users; clean up with
   `npm run db:psql -- -c "delete from users where email like 'it-%@example.test'"` (in skrynka-back).

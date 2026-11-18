@@ -2,6 +2,8 @@
  * Full client flow against a RUNNING skrynka-back (npm run start:dev + Docker DB).
  * Run: npm run test:integration   (skipped when the backend is not reachable)
  * Base URL: SKRYNKA_API_URL, default http://127.0.0.1:3000/api
+ * CI sets SKRYNKA_REQUIRE_BACKEND=1: an unreachable backend then FAILS the
+ * run instead of skipping it, so a broken backend can never look green.
  *
  * There is no delete-account endpoint, so each run leaves one user
  * `it-…@example.test` in the dev DB (cleanup command in CLAUDE.md).
@@ -31,6 +33,11 @@ async function isBackendUp(): Promise<boolean> {
 }
 
 const backendUp = await isBackendUp()
+const isBackendRequired = process.env.SKRYNKA_REQUIRE_BACKEND === '1'
+
+if (isBackendRequired && !backendUp) {
+  throw new Error(`SKRYNKA_REQUIRE_BACKEND=1 but the backend is not reachable at ${BASE_URL}`)
+}
 
 describe('full flow against a running backend', {
   skip: backendUp ? false : `backend not reachable at ${BASE_URL}`,

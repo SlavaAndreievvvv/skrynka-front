@@ -32,5 +32,8 @@
     "#pages/*": "./src/pages/*",
     "#ui/*": "./src/ui/*",
     "#i18n/*": "./src/i18n/*"
+  },
+  "engines": {
+    "node": ">=26"
   }
 }
