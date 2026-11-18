@@ -1,4 +1,4 @@
-import { ApiError, HTTP_STATUS } from '../../api/index.ts'
+import { ApiError, HTTP_STATUS } from '#core/api/index.ts'
 import { AccountExistsError, InvalidCredentialsError, TooManyAttemptsError } from './authErrors.ts'
 
 /**

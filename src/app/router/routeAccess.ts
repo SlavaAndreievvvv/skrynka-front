@@ -1,5 +1,5 @@
-import { ROUTE_PATHS } from '../../config/routePaths.ts'
-import type { SessionSnapshot } from '../../core/session/index.ts'
+import type { SessionSnapshot } from '#core/session/index.ts'
+import { ROUTE_PATHS } from './routePaths.ts'
 
 /** Who may open a route: only a locked visitor, or only an unlocked user. */
 export type RouteAccess = 'locked' | 'unlocked'

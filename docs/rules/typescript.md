@@ -29,7 +29,8 @@ oxlint enforces part of this (`npm run lint`): no `any`, `import type`, no `!`, 
 
 ## Structure
 
-- **One import block** at the top: external → internal → styles. No code between imports.
+- **One import block** at the top: packages → `#alias` imports (other units) → relative imports (same unit) → styles. No code between imports.
+- Imports between units use **`#core/…`, `#features/…`, `#pages/…`, `#ui/…`, `#i18n/…`** and always target the unit's `index.ts`; relative paths only inside a unit (see architecture.md).
 - **Early return** instead of `else` after a branch that exits; happy path last and unindented.
 - Small functions that do one thing. More than 3 related parameters → one object parameter with a named type.
 - Extract complex conditions into a named boolean or predicate. No nested ternaries.

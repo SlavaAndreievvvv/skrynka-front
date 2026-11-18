@@ -1,14 +1,10 @@
-import type { ReactNode } from 'react'
-import { uk } from '../../../../i18n/index.ts'
+import { Outlet } from 'react-router'
+import { uk } from '#i18n/index.ts'
 import { AuthTabs } from '../AuthTabs/index.ts'
 import styles from './AuthLayout.module.css'
 
-interface AuthLayoutProps {
-  children: ReactNode
-}
-
-/** Shared frame of /login and /register: app name, tabs, card. */
-export function AuthLayout({ children }: AuthLayoutProps) {
+/** Frame of /login and /register: app name, tabs, card; the page renders in <Outlet/>. */
+export function AuthLayout() {
   return (
     <section className={styles.page}>
       <header className={styles.header}>
@@ -17,7 +13,7 @@ export function AuthLayout({ children }: AuthLayoutProps) {
       </header>
       <div className={styles.card}>
         <AuthTabs />
-        {children}
+        <Outlet />
       </div>
     </section>
   )

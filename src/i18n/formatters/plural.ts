@@ -1,4 +1,4 @@
-import { uk } from './uk.ts'
+import { uk } from '../uk/index.ts'
 
 const ukrainianPluralRules = new Intl.PluralRules('uk')
 

@@ -1,6 +1,6 @@
 import { useState, type ComponentProps } from 'react'
 import styles from './PasswordField.module.css'
-import { TextField } from '../TextField/index.ts'
+import { TextField } from '#ui/TextField/index.ts'
 
 interface PasswordFieldProps extends Omit<ComponentProps<typeof TextField>, 'type' | 'trailing'> {
   showLabel: string

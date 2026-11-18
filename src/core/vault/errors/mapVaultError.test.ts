@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { ApiError, NetworkError, SessionExpiredError } from '../../api/index.ts'
+import { ApiError, NetworkError, SessionExpiredError } from '#core/api/index.ts'
 import { mapVaultError } from './mapVaultError.ts'
 import { EntryNotFoundError, TooManyRequestsError } from './vaultErrors.ts'
 

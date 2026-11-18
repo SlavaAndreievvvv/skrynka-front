@@ -1,0 +1,20 @@
+.layout {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.account {
+  color: var(--muted);
+}
+
+.content {
+  margin-top: var(--space-6);
+}

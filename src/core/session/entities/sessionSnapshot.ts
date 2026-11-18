@@ -1,4 +1,4 @@
-import type { KdfParams } from '../../crypto/index.ts'
+import type { KdfParams } from '#core/crypto/index.ts'
 
 /** What the UI may know about the session. Holds no secrets. */
 export type SessionSnapshot =

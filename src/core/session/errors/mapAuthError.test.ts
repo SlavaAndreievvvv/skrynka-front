@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { ApiError, NetworkError } from '../../api/index.ts'
+import { ApiError, NetworkError } from '#core/api/index.ts'
 import { AccountExistsError, InvalidCredentialsError, TooManyAttemptsError } from './authErrors.ts'
 import { mapAuthError } from './mapAuthError.ts'
 

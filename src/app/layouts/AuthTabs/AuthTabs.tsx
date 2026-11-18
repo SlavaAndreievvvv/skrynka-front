@@ -1,6 +1,6 @@
 import { NavLink } from 'react-router'
-import { ROUTE_PATHS } from '../../../../config/routePaths.ts'
-import { uk } from '../../../../i18n/index.ts'
+import { uk } from '#i18n/index.ts'
+import { ROUTE_PATHS } from '../../router/routePaths.ts'
 import styles from './AuthTabs.module.css'
 
 const AUTH_TABS = [

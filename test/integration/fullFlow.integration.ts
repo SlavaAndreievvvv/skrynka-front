@@ -13,9 +13,9 @@ import {
   HTTP_STATUS,
   SessionExpiredError,
   type EntryRecord,
-} from '../../src/core/api/index.ts'
-import { AccountExistsError, createSession, InvalidCredentialsError } from '../../src/core/session/index.ts'
-import { createVault, EntryNotFoundError } from '../../src/core/vault/index.ts'
+} from '#core/api/index.ts'
+import { AccountExistsError, createSession, InvalidCredentialsError } from '#core/session/index.ts'
+import { createVault, EntryNotFoundError } from '#core/vault/index.ts'
 import { createCookieJarFetch } from './cookieJarFetch.ts'
 import { createRequestProbe } from './requestProbe.ts'
 

@@ -1,5 +1,5 @@
-import type { EntryRecord } from '../../api/index.ts'
-import { CIPHER, KDF_ALGORITHM, type KdfParams } from '../../crypto/index.ts'
+import type { EntryRecord } from '#core/api/index.ts'
+import { CIPHER, KDF_ALGORITHM, type KdfParams } from '#core/crypto/index.ts'
 
 export const BACKUP_APP = 'skrynka'
 export const BACKUP_VERSION = 1

@@ -1,4 +1,4 @@
-import type { FetchFn } from '../../src/core/api/index.ts'
+import type { FetchFn } from '#core/api/index.ts'
 
 interface StoredCookie {
   value: string

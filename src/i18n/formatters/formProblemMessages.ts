@@ -1,5 +1,5 @@
-import { MIN_MASTER_PASSWORD_LENGTH, type CredentialsFormProblem } from '../core/session/index.ts'
-import { uk } from './uk.ts'
+import { MIN_MASTER_PASSWORD_LENGTH, type CredentialsFormProblem } from '#core/session/index.ts'
+import { uk } from '../uk/index.ts'
 
 const messages = uk.formProblems
 

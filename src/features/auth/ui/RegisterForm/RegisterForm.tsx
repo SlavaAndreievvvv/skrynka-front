@@ -4,13 +4,13 @@ import {
   MIN_MASTER_PASSWORD_LENGTH,
   validateRegistrationForm,
   type CredentialsFormProblems,
-} from '../../../../core/session/index.ts'
-import { getFormProblemMessage, uk } from '../../../../i18n/index.ts'
-import { Button } from '../../../../ui/Button/index.ts'
-import { Checkbox } from '../../../../ui/Checkbox/index.ts'
-import { FormError } from '../../../../ui/FormError/index.ts'
-import { PasswordField } from '../../../../ui/PasswordField/index.ts'
-import { TextField } from '../../../../ui/TextField/index.ts'
+} from '#core/session/index.ts'
+import { getFormProblemMessage, uk } from '#i18n/index.ts'
+import { Button } from '#ui/Button/index.ts'
+import { Checkbox } from '#ui/Checkbox/index.ts'
+import { FormError } from '#ui/FormError/index.ts'
+import { PasswordField } from '#ui/PasswordField/index.ts'
+import { TextField } from '#ui/TextField/index.ts'
 import { AuthForm } from '../AuthForm/index.ts'
 import styles from './RegisterForm.module.css'
 import type { CredentialsFormProps } from '../../entities/authTypes.ts'

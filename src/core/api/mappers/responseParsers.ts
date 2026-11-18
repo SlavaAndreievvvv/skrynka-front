@@ -3,7 +3,7 @@ import {
   readRequiredNumber,
   readRequiredString,
   type ErrorFactory,
-} from '../../common/index.ts'
+} from '#core/common/index.ts'
 import type { EntryRecord, KdfParamsResponse } from '../dto/apiContract.ts'
 import { UnexpectedResponseError } from '../errors/unexpectedResponseError.ts'
 

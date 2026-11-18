@@ -1,4 +1,4 @@
-import type { ApiClient } from '../../api/index.ts'
+import type { ApiClient } from '#core/api/index.ts'
 import {
   DEFAULT_KDF_ITERATIONS,
   decryptJson,
@@ -7,7 +7,7 @@ import {
   generateSalt,
   type EncryptedPayload,
   type KdfParams,
-} from '../../crypto/index.ts'
+} from '#core/crypto/index.ts'
 import { isMasterPasswordLongEnough, normalizeEmail } from '../entities/credentials.ts'
 import { LOCKED_SNAPSHOT, type SessionSnapshot } from '../entities/sessionSnapshot.ts'
 import { mapAuthError } from '../errors/mapAuthError.ts'

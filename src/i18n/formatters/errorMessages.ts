@@ -3,8 +3,8 @@ import {
   NetworkError,
   SessionExpiredError,
   UnexpectedResponseError,
-} from '../core/api/index.ts'
-import { DecryptionError } from '../core/crypto/index.ts'
+} from '#core/api/index.ts'
+import { DecryptionError } from '#core/crypto/index.ts'
 import {
   AccountExistsError,
   InvalidCredentialsError,
@@ -12,15 +12,15 @@ import {
   SessionLockedError,
   TooManyAttemptsError,
   WeakMasterPasswordError,
-} from '../core/session/index.ts'
+} from '#core/session/index.ts'
 import {
   ENTRY_FIELD_LIMITS,
   EntryNotFoundError,
   EntryTooLargeError,
   InvalidEntryError,
   TooManyRequestsError,
-} from '../core/vault/index.ts'
-import { uk } from './uk.ts'
+} from '#core/vault/index.ts'
+import { uk } from '../uk/index.ts'
 
 const SERVER_ERROR_STATUS = 500
 const messages = uk.errors

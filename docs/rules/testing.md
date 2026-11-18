@@ -1,6 +1,6 @@
 # Testing
 
-- Runner: **`node --test`** (no test packages). `npm test` runs `src/**/*.test.ts`; `npm run test:integration` runs `test/**/*.integration.ts` (`test/integration/`) against a running backend and skips when it is unreachable.
+- Runner: **`node --test`** (no test packages). `npm test` runs `src/**/*.test.ts` and `test/**/*.test.ts` (including the **architecture test**, which fails on any import that breaks the layer rules); `npm run test:integration` runs `test/**/*.integration.ts` (`test/integration/`) against a running backend and skips when it is unreachable.
 - Tests sit next to the code. Test-only helpers live in `testing/` folders of their module; integration helpers live next to the integration test in `test/integration/`.
 - Pure TS outside `core`/`i18n` is tested too: `app/routing/*.ts` (route guard decisions) and `features/*/utils/*.ts` — both are in `tsconfig.test.json`.
 - **React components have no unit tests** (Node cannot run JSX without extra packages, and we add none). Keep components thin: every decision worth testing lives in `core/` or `i18n/` and is tested there; components are checked by `tsc`, lint and in the browser.

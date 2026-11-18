@@ -5,23 +5,23 @@ import {
   NetworkError,
   SessionExpiredError,
   UnexpectedResponseError,
-} from '../core/api/index.ts'
-import { DecryptionError } from '../core/crypto/index.ts'
+} from '#core/api/index.ts'
+import { DecryptionError } from '#core/crypto/index.ts'
 import {
   AccountExistsError,
   InvalidCredentialsError,
   SessionLockedError,
   TooManyAttemptsError,
   WeakMasterPasswordError,
-} from '../core/session/index.ts'
+} from '#core/session/index.ts'
 import {
   EntryNotFoundError,
   EntryTooLargeError,
   InvalidEntryError,
   TooManyRequestsError,
-} from '../core/vault/index.ts'
+} from '#core/vault/index.ts'
 import { getErrorMessage } from './errorMessages.ts'
-import { uk } from './uk.ts'
+import { uk } from '../uk/index.ts'
 
 const messages = uk.errors
 

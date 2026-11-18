@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { getErrorMessage } from '../../../i18n/index.ts'
+import { getErrorMessage } from '#i18n/index.ts'
 
 /**
  * Busy flag + user-facing error for an async auth action. Key derivation

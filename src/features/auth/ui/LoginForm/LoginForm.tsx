@@ -3,12 +3,12 @@ import {
   hasFormProblems,
   validateLoginForm,
   type CredentialsFormProblems,
-} from '../../../../core/session/index.ts'
-import { getFormProblemMessage, uk } from '../../../../i18n/index.ts'
-import { Button } from '../../../../ui/Button/index.ts'
-import { FormError } from '../../../../ui/FormError/index.ts'
-import { PasswordField } from '../../../../ui/PasswordField/index.ts'
-import { TextField } from '../../../../ui/TextField/index.ts'
+} from '#core/session/index.ts'
+import { getFormProblemMessage, uk } from '#i18n/index.ts'
+import { Button } from '#ui/Button/index.ts'
+import { FormError } from '#ui/FormError/index.ts'
+import { PasswordField } from '#ui/PasswordField/index.ts'
+import { TextField } from '#ui/TextField/index.ts'
 import { AuthForm } from '../AuthForm/index.ts'
 import type { CredentialsFormProps } from '../../entities/authTypes.ts'
 import { AUTH_FIELD, clearSecretFields, readFormText } from '../../utils/formFields.ts'

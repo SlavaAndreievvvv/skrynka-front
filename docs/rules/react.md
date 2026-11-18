@@ -2,7 +2,7 @@
 
 ## Files and folders
 
-- **Every component has its own folder** named after it (`ui/`, `features/*/ui/`, `pages/`, `app/routing/`), with its stylesheet and an `index.ts`:
+- **Every component has its own folder** named after it (`ui/`, `features/*/ui/`, `pages/`, `app/layouts/`, `app/router/`), with its stylesheet and an `index.ts`:
   ```
   ui/Button/
   ├─ Button.tsx
@@ -10,7 +10,8 @@
   └─ index.ts          export { Button } from './Button.tsx'
   ```
   Import a component through its folder index (`../../ui/Button/index.ts`), never the `.tsx` file of another folder.
-- **Pages** (`pages/<Page>/`) are route screens: they read route-level state, receive dependencies as props from `app/router.tsx` and compose feature components. No business logic.
+- **Pages** (`pages/<Page>/`) render the content of one route: they receive dependencies as props from `app/router/router.tsx` and compose feature components. No frame (that is a layout route in `app/layouts/`), no routing, no business logic.
+- **Layouts** (`app/layouts/<Layout>/`) are the frames of route groups (header, tabs, account bar) and render the page via `<Outlet/>`. Navigation (`NavLink`, route paths) lives only in `app/` — features know nothing about URLs.
 - **Feature template** — the same folder names as `core` (like brainer's `core` / `funnels`):
   ```
   features/<name>/

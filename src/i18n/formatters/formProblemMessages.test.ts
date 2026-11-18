@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import type { CredentialsFormProblem } from '../core/session/index.ts'
-import { getFormProblemMessage } from './formMessages.ts'
+import type { CredentialsFormProblem } from '#core/session/index.ts'
+import { getFormProblemMessage } from './formProblemMessages.ts'
 
 describe('getFormProblemMessage', () => {
   it('has a distinct Ukrainian message for every form problem', () => {

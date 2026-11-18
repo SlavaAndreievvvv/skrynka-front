@@ -1,5 +1,5 @@
-import { createApiClient } from '../core/api/index.ts'
-import { createLastEmailStore, createSession } from '../core/session/index.ts'
+import { createApiClient } from '#core/api/index.ts'
+import { createLastEmailStore, createSession } from '#core/session/index.ts'
 
 /**
  * Composition root: the single API client, session and last-email store for

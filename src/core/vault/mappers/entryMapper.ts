@@ -1,5 +1,5 @@
-import type { EntryRecord } from '../../api/index.ts'
-import { readJsonObject, readOptionalString, readRequiredString } from '../../common/index.ts'
+import type { EntryRecord } from '#core/api/index.ts'
+import { readJsonObject, readOptionalString, readRequiredString } from '#core/common/index.ts'
 import type { VaultEntry, VaultEntryData } from '../entities/vaultEntry.ts'
 import { UnreadableEntryError } from '../errors/vaultErrors.ts'
 

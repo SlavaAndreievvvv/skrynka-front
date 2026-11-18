@@ -1,4 +1,4 @@
-import { ApiError, type EntryPayload, type EntryRecord } from '../../api/index.ts'
+import { ApiError, type EntryPayload, type EntryRecord } from '#core/api/index.ts'
 import type { VaultApi } from '../services/vault.ts'
 
 const ENTRIES_PATH = '/entries'

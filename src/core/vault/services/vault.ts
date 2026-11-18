@@ -1,6 +1,6 @@
-import type { ApiClient, EntryPayload, EntryRecord } from '../../api/index.ts'
-import { DecryptionError } from '../../crypto/index.ts'
-import { SessionLockedError, type Session } from '../../session/index.ts'
+import type { ApiClient, EntryPayload, EntryRecord } from '#core/api/index.ts'
+import { DecryptionError } from '#core/crypto/index.ts'
+import { SessionLockedError, type Session } from '#core/session/index.ts'
 import { buildBackup, type VaultBackup } from '../entities/vaultBackup.ts'
 import {
   MAX_CIPHERTEXT_LENGTH,

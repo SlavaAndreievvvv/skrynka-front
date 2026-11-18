@@ -1,5 +1,5 @@
-import { ApiError, type LoginRequest, type RegisterRequest } from '../../api/index.ts'
-import { VECTOR_V1 } from '../../crypto/testing/vectorV1.ts'
+import { ApiError, type LoginRequest, type RegisterRequest } from '#core/api/index.ts'
+import { VECTOR_V1 } from '#core/crypto/testing/vectorV1.ts'
 import type { SessionApi } from '../services/session.ts'
 
 export interface ApiCall {
