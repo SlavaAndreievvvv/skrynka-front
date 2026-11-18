@@ -10,7 +10,10 @@
 | | `NetworkError { path, cause }` — **not** an ApiError | no response at all |
 | | `AbortError` (DOMException) | passes through untouched — a cancel is not an error |
 | crypto | `DecryptionError` | wrong key / tampering / malformed payload |
-| domain (`core/session`, `core/vault`) | `InvalidCredentialsError`, `AccountExistsError`, `TooManyAttemptsError`, `WeakMasterPasswordError`, `SessionLockedError`, … | business meaning |
+| domain `core/session` | `InvalidCredentialsError` (401), `AccountExistsError` (409), `TooManyAttemptsError` (429), `WeakMasterPasswordError`, `SessionLockedError` | sign-in / sign-up meaning |
+| domain `core/vault` | `EntryNotFoundError` (404), `TooManyRequestsError` (429), `InvalidEntryError { field, problem }`, `EntryTooLargeError` | entry meaning; `UnreadableEntryError` stays internal (load counts it as `unreadableCount`) |
+
+`i18n/error-messages.ts` has one branch per class above (pinned by `error-messages.test.ts`): a new error class needs a new message and a new test case.
 
 ## Rules
 

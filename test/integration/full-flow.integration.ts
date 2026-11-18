@@ -15,6 +15,7 @@ import {
   type EntryRecord,
 } from '../../src/core/api/index.ts'
 import { AccountExistsError, createSession, InvalidCredentialsError } from '../../src/core/session/index.ts'
+import { createVault, EntryNotFoundError } from '../../src/core/vault/index.ts'
 import { createCookieJarFetch } from './cookie-jar-fetch.ts'
 import { createRequestProbe } from './request-probe.ts'
 
@@ -95,6 +96,26 @@ describe('full flow against a running backend', {
     await api.entries.remove(entry.id)
     await assert.rejects(api.entries.remove(entry.id), { name: 'ApiError', status: HTTP_STATUS.NOT_FOUND })
     assert.deepEqual(await api.entries.list(), [])
+  })
+
+  it('vault: create → load → update → export → remove, with no plaintext on the wire', async () => {
+    const vault = createVault({ api, session })
+    const draft = { name: 'VAULT-NAME', label: 'api-key', value: 'VAULT-SECRET 🔑', note: 'VAULT-NOTE' }
+
+    const created = await vault.create(draft)
+    const updated = await vault.update(created.id, { ...draft, note: 'VAULT-NOTE-v2' })
+    const { entries, unreadableCount } = await vault.load()
+    assert.deepEqual(entries, [updated])
+    assert.equal(unreadableCount, 0)
+
+    const backup = await vault.exportBackup()
+    assert.equal(backup.entries.length, 1)
+    assert.equal(backup.email, email)
+    assert.doesNotMatch(JSON.stringify(backup), /VAULT-/)
+    assert.doesNotMatch(JSON.stringify(await api.entries.list()), /VAULT-/)
+
+    await vault.remove(created.id)
+    await assert.rejects(vault.remove(created.id), EntryNotFoundError)
   })
 
   it('registering the same email again → conflict, session unaffected', async () => {

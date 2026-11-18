@@ -9,10 +9,12 @@ src/
 ├─ core/             pure TypeScript, NO React — all security-relevant logic; every module uses the template below
 │  ├─ crypto/        entities · services · errors · utils · testing
 │  ├─ api/           dto · entities · services · mappers · errors · testing
-│  └─ session/       entities · services · errors · testing
+│  ├─ session/       entities · services · errors · testing
+│  ├─ vault/         entities · services · mappers · errors · testing
+│  └─ idle/          entities · services · testing
 ├─ features/         screens and their hooks (auth, vault)
-├─ ui/               shared presentational primitives (Button, Input, Modal…)
-└─ i18n/             every UI string and every error message (uk.ts)
+├─ ui/               shared presentational primitives — created together with their first consumer
+└─ i18n/             index.ts · uk.ts (every UI string) · error-messages.ts (getErrorMessage) · plural.ts
 test/
 └─ integration/      full flow against a running backend + its helpers (cookie jar, request probe)
 ```
