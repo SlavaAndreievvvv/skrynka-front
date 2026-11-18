@@ -1,5 +1,5 @@
 import { ApiError } from '../errors/api-error.ts'
-import { HTTP_STATUS } from '../errors/http-status.ts'
+import { HTTP_STATUS } from '../entities/http-status.ts'
 import { isAbortError, NetworkError } from '../errors/network-error.ts'
 import { UnexpectedResponseError } from '../errors/unexpected-response-error.ts'
 
@@ -22,7 +22,7 @@ export type SendFn = <T>(request: HttpRequest) => Promise<T>
  * JSON over fetch. Failures: no response → NetworkError (AbortError passes
  * through untouched), non-2xx → ApiError, unreadable body → UnexpectedResponseError.
  */
-export function createHttp(fetchFn: FetchFn, baseUrl: string): SendFn {
+export function createHttpClient(fetchFn: FetchFn, baseUrl: string): SendFn {
   return async function send<T>(request: HttpRequest): Promise<T> {
     const response = await fetchResponse(fetchFn, baseUrl, request)
     if (!response.ok) throw new ApiError(response.status, request.path)

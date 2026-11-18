@@ -6,47 +6,55 @@
 src/
 ├─ main.tsx          Vite entry: revokes a leftover session, mounts <App/>
 ├─ app/              App.tsx (+ .module.css), services.ts (composition root), styles/global.css
-├─ core/             pure TypeScript, NO React — all security-relevant logic
-│  ├─ crypto/        infrastructure: bytes/ kdf/ cipher/ password/ testing/
-│  ├─ api/           infrastructure: client/ http/ tokens/ errors/ testing/ + contract.ts
-│  ├─ session/       domain: entities/ services/ errors/ testing/
-│  └─ integration/   full-flow test against a running backend + its helpers (test-only)
+├─ core/             pure TypeScript, NO React — all security-relevant logic; every module uses the template below
+│  ├─ crypto/        entities · services · errors · utils · testing
+│  ├─ api/           dto · entities · services · mappers · errors · testing
+│  └─ session/       entities · services · errors · testing
 ├─ features/         screens and their hooks (auth, vault)
 ├─ ui/               shared presentational primitives (Button, Input, Modal…)
 └─ i18n/             every UI string and every error message (uk.ts)
+test/
+└─ integration/      full flow against a running backend + its helpers (cookie jar, request probe)
 ```
 
 - Dependencies point one way: `app → features → core, ui, i18n`. `core` never imports React, `features`, `ui`, `i18n` or `app`.
 - Features get `api` / `session` from `src/app/services.ts`; they never call `createApiClient()` / `createSession()` themselves.
 
-## Folder rule
+## Module template (`core/<module>/`) — the same for every module
 
-- **A module root holds only** `index.ts` (+ `index.test.ts`) and module-wide declarations (`contract.ts`, `algorithms.ts`, `*.constants.ts`). Everything else goes into a folder named after its responsibility.
-- Create a folder only once it has a file. One responsibility per file (split `cookie-jar` and `request-probe`, do not bundle them).
-- Tests sit next to the code (`*.test.ts`). Test-only helpers go to `testing/` (excluded from the app build).
+```
+core/<module>/
+├─ index.ts · index.test.ts   the only public API; index.test.ts pins the export list
+├─ entities/    types, constants and PURE domain logic (validation, bounds, builders). No I/O, no randomness
+├─ services/    operations with I/O, state, randomness or Web Crypto (createX factories, deriveKeys, generateSalt…)
+├─ mappers/     data conversions between shapes (unknown/DTO → DTO/entity)
+├─ dto/         wire shapes of the backend contract (api only)
+├─ errors/      error classes + map<Module>Error
+├─ utils/       low-level helpers without domain meaning (base64, wipe, random)
+└─ testing/     test-only helpers (excluded from the app build)
+```
 
-## Module shape (`core/<module>/`)
+- **No other folder names in `core/<module>/`, and no files in the module root besides `index.ts` / `index.test.ts`.** Create a folder only once it has a file.
+- One responsibility per file. Tests sit next to the code (`*.test.ts`) in the same folder.
+- Features import only from `core/<module>` (the index). Inside a module, files import each other directly; across modules, only through the other module's `index.ts` (test helpers from `testing/` are the exception).
+- Dependency direction inside a module: `services → entities, mappers, errors, utils`; `mappers → dto, entities, errors`; `entities → utils`. `entities` never import `services`.
 
-- **One `index.ts`** = the module's public API. Keep it narrow; `index.test.ts` pins the exact export list.
-- Features import only from `core/<module>` (the index). Inside a module, files import each other directly.
-
-**Domain modules** (`session`, `vault`) use these sublayers:
-
-| Folder | Holds |
+| Where does it go? | |
 |---|---|
-| `entities/` | domain types + pure logic (validation, filters, builders). No I/O. |
-| `services/` | `createX(deps)` factories that orchestrate I/O (api, crypto). No standalone domain helpers — those go to `entities/`. |
-| `mappers/` | DTO → entity (e.g. encrypted `EntryRecord` → decrypted `VaultEntry`). |
-| `errors/` | domain error classes + one `mapXError(error: unknown)` that gives HTTP statuses a domain meaning. |
+| a type, a constant, an `isValid…` / `assert…` / `build…` that only computes | `entities/` |
+| touches the network, a clock, randomness, Web Crypto or keeps state | `services/` |
+| turns one data shape into another (incl. untrusted JSON → DTO) | `mappers/` |
+| a class that extends `Error`, or maps errors | `errors/` |
+| generic byte/string helper with no domain words in it | `utils/` |
 
 ## Data flow
 
 ```
-core/api/contract.ts (DTO) → core/<domain>/mappers → entity → features
+core/api/dto (wire) → core/api/mappers (parse) → core/<domain>/mappers → entity → features
 ```
 
 - `core/api` returns DTOs; domain services return entities. Features never see DTOs or HTTP statuses.
-- `contract.ts` mirrors the backend contract by hand; `npm run test:integration` proves it against a running backend.
+- `dto/api-contract.ts` mirrors the backend contract by hand; `npm run test:integration` proves it against a running backend.
 
 ## Factories, not classes
 

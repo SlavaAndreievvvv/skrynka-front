@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { base64ToBytes } from '../bytes/base64.ts'
+import { base64ToBytes } from '../utils/base64.ts'
 import { vectorKeys } from '../testing/vector-keys.ts'
 import { VECTOR_V1 as V } from '../testing/vector-v1.ts'
 import { deriveKeys } from './derive-keys.ts'
-import { generateSalt } from './kdf-params.ts'
+import { generateSalt } from './generate-salt.ts'
 
 describe('deriveKeys', () => {
   it('produces the shared test-vector authKey', async () => {

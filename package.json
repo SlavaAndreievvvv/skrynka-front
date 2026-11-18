@@ -9,7 +9,7 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "node --test --test-timeout=20000 \"src/**/*.test.ts\"",
-    "test:integration": "node --test --test-timeout=60000 \"src/**/*.integration.ts\""
+    "test:integration": "node --test --test-timeout=60000 \"test/**/*.integration.ts\""
   },
   "dependencies": {
     "react": "^19.3.1",

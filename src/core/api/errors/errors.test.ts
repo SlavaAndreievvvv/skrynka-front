@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { ApiError, hasStatus } from './api-error.ts'
-import { HTTP_STATUS } from './http-status.ts'
+import { HTTP_STATUS } from '../entities/http-status.ts'
 import { isAbortError, NetworkError } from './network-error.ts'
 import { SessionExpiredError } from './session-expired-error.ts'
 import { UnexpectedResponseError } from './unexpected-response-error.ts'

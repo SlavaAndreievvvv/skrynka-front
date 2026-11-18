@@ -1,5 +1,5 @@
 import { ApiError } from './api-error.ts'
-import { HTTP_STATUS } from './http-status.ts'
+import { HTTP_STATUS } from '../entities/http-status.ts'
 
 /**
  * A request failed with 401 and refreshing could not recover the session.

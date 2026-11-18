@@ -1,7 +1,7 @@
 # Testing
 
-- Runner: **`node --test`** (no test packages). `npm test` runs `src/**/*.test.ts`; `npm run test:integration` runs `src/**/*.integration.ts` (`src/core/integration/`) against a running backend and skips when it is unreachable.
-- Tests sit next to the code. Test-only helpers live in `testing/` folders (or next to the integration test that uses them).
+- Runner: **`node --test`** (no test packages). `npm test` runs `src/**/*.test.ts`; `npm run test:integration` runs `test/**/*.integration.ts` (`test/integration/`) against a running backend and skips when it is unreachable.
+- Tests sit next to the code. Test-only helpers live in `testing/` folders of their module; integration helpers live next to the integration test in `test/integration/`.
 - **Fakes over mocks**: inject dependencies (`createApiClient({ fetch: fake.fetch })`, `createSession(fakeApi)`) instead of patching globals.
 - Every `core/<module>/index.ts` has an `index.test.ts` that pins the public export list.
 - **No hanging promises**: a controllable fake must settle *all* pending calls, so a broken invariant fails an assertion instead of freezing the run. Scripts set `--test-timeout`.

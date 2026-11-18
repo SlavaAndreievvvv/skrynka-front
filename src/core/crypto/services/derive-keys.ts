@@ -1,7 +1,7 @@
-import { AES_GCM, HASH, HKDF, KEY_BITS, PBKDF2 } from '../algorithms.ts'
-import { bytesToBase64, base64ToBytes } from '../bytes/base64.ts'
-import { withWiped } from '../bytes/wipe.ts'
-import { assertKdfParams, type KdfParams } from './kdf-params.ts'
+import { AES_GCM, HASH, HKDF, KEY_BITS, PBKDF2 } from '../entities/algorithms.ts'
+import { bytesToBase64, base64ToBytes } from '../utils/base64.ts'
+import { withWiped } from '../utils/wipe.ts'
+import { assertKdfParams, type KdfParams } from '../entities/kdf-params.ts'
 
 /**
  *   NFKC(password) + kdfSalt ──PBKDF2-SHA256──▶ masterKey (256 bit)

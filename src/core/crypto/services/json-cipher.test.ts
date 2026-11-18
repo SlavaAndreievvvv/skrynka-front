@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import { before, describe, it } from 'node:test'
-import { base64ToBytes, bytesToBase64 } from '../bytes/base64.ts'
-import { deriveKeys } from '../kdf/derive-keys.ts'
+import { base64ToBytes, bytesToBase64 } from '../utils/base64.ts'
+import { deriveKeys } from './derive-keys.ts'
 import { vectorKeys } from '../testing/vector-keys.ts'
 import { VECTOR_V1 as V } from '../testing/vector-v1.ts'
-import { DecryptionError } from './decryption-error.ts'
+import { DecryptionError } from '../errors/decryption-error.ts'
 import { decryptJson, encryptJson } from './json-cipher.ts'
 
 describe('json-cipher', () => {

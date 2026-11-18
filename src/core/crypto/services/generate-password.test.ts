@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { CHARSET_NAMES, CHARSETS, type CharsetName } from './charsets.ts'
+import { CHARSET_NAMES, CHARSETS, type CharsetName } from '../entities/charsets.ts'
 import {
   DEFAULT_PASSWORD_OPTIONS,
-  generatePassword,
   type PasswordOptions,
-} from './generate-password.ts'
+} from '../entities/password-options.ts'
+import { generatePassword } from './generate-password.ts'
 
 const onlyCharset = (name: CharsetName, length = 64): PasswordOptions => ({
   length,

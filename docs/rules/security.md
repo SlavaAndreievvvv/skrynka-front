@@ -8,7 +8,7 @@ Never break these without an explicit request from the user. If a task seems to 
 |---|---|---|
 | master password | the `unlock` / `register` call stack | sent to the server, stored, logged |
 | `encKey` (non-extractable `CryptoKey`) | closure in `core/session` | returned, exported, put in React state |
-| access token | closure in `core/api/token-manager` | storage, React state, logs, URLs |
+| access token | closure in `core/api/services/token-manager` | storage, React state, logs, URLs |
 | refresh token | httpOnly cookie (browser-managed) | readable from JS |
 | decrypted entries | memory (vault state) for rendering | storage, logs, analytics |
 

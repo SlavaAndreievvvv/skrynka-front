@@ -1,4 +1,4 @@
-import { deriveKeys, type DerivedKeys } from '../kdf/derive-keys.ts'
+import { deriveKeys, type DerivedKeys } from '../services/derive-keys.ts'
 import { VECTOR_V1 } from './vector-v1.ts'
 
 let cached: Promise<DerivedKeys> | undefined

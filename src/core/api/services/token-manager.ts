@@ -1,5 +1,5 @@
 import { hasStatus } from '../errors/api-error.ts'
-import { HTTP_STATUS } from '../errors/http-status.ts'
+import { HTTP_STATUS } from '../entities/http-status.ts'
 
 export interface TokenManagerOptions {
   /** Calls /auth/refresh and returns the new access token. */

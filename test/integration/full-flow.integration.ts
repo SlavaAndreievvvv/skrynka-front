@@ -13,8 +13,8 @@ import {
   HTTP_STATUS,
   SessionExpiredError,
   type EntryRecord,
-} from '../api/index.ts'
-import { AccountExistsError, createSession, InvalidCredentialsError } from '../session/index.ts'
+} from '../../src/core/api/index.ts'
+import { AccountExistsError, createSession, InvalidCredentialsError } from '../../src/core/session/index.ts'
 import { createCookieJarFetch } from './cookie-jar-fetch.ts'
 import { createRequestProbe } from './request-probe.ts'
 

@@ -1,4 +1,4 @@
-import type { FetchFn } from '../api/index.ts'
+import type { FetchFn } from '../../src/core/api/index.ts'
 
 const SPOILED_ACCESS_TOKEN = 'Bearer expired.or.invalid'
 

@@ -1,4 +1,4 @@
-import type { FetchFn } from '../http/http.ts'
+import type { FetchFn } from '../services/http-client.ts'
 
 export interface RecordedRequest {
   method: string

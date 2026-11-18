@@ -1,22 +1,22 @@
-import {
-  API_BASE_URL,
-  type EntryPayload,
-  type EntryRecord,
-  type KdfParamsResponse,
-  type LoginRequest,
-  type RegisterRequest,
-} from '../contract.ts'
+import type {
+  EntryPayload,
+  EntryRecord,
+  KdfParamsResponse,
+  LoginRequest,
+  RegisterRequest,
+} from '../dto/api-contract.ts'
+import { API_BASE_URL, AUTH_PATH, buildEntryPath, ENTRIES_PATH } from '../entities/api-paths.ts'
+import { HTTP_STATUS } from '../entities/http-status.ts'
 import { hasStatus } from '../errors/api-error.ts'
-import { HTTP_STATUS } from '../errors/http-status.ts'
 import { SessionExpiredError } from '../errors/session-expired-error.ts'
-import { createHttp, type FetchFn, type HttpRequest } from '../http/http.ts'
 import {
   parseAccessToken,
   parseEntries,
   parseEntry,
   parseKdfParams,
-} from '../http/response-guards.ts'
-import { createTokenManager } from '../tokens/token-manager.ts'
+} from '../mappers/response-parsers.ts'
+import { createHttpClient, type FetchFn, type HttpRequest } from './http-client.ts'
+import { createTokenManager } from './token-manager.ts'
 
 export interface ApiClient {
   auth: {
@@ -42,27 +42,14 @@ export interface ApiClientOptions {
   baseUrl?: string
 }
 
-const AUTH_PATH = {
-  prelogin: '/auth/prelogin',
-  register: '/auth/register',
-  login: '/auth/login',
-  refresh: '/auth/refresh',
-  logout: '/auth/logout',
-} as const
-const ENTRIES_PATH = '/entries'
-
 // Called through a wrapper: a detached window.fetch throws "Illegal invocation".
 const browserFetch: FetchFn = (url, init) => globalThis.fetch(url, init)
-
-function buildEntryPath(id: string): string {
-  return `${ENTRIES_PATH}/${encodeURIComponent(id)}`
-}
 
 export function createApiClient({
   fetch = browserFetch,
   baseUrl = API_BASE_URL,
 }: ApiClientOptions = {}): ApiClient {
-  const send = createHttp(fetch, baseUrl)
+  const send = createHttpClient(fetch, baseUrl)
   const expiredListeners = new Set<() => void>()
   const tokens = createTokenManager({
     requestRefresh: async () =>

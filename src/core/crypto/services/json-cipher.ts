@@ -1,14 +1,9 @@
-import { AES_GCM, IV_BYTES } from '../algorithms.ts'
-import { base64ToBytes, bytesToBase64 } from '../bytes/base64.ts'
-import { getRandomBytes } from '../bytes/random.ts'
-import { withWiped } from '../bytes/wipe.ts'
-import { DecryptionError } from './decryption-error.ts'
-
-/** What the server stores for an entry; both fields are base64. */
-export interface EncryptedPayload {
-  iv: string
-  ciphertext: string
-}
+import { AES_GCM, IV_BYTES } from '../entities/algorithms.ts'
+import type { EncryptedPayload } from '../entities/encrypted-payload.ts'
+import { DecryptionError } from '../errors/decryption-error.ts'
+import { bytesToBase64, base64ToBytes } from '../utils/base64.ts'
+import { getRandomBytes } from '../utils/random.ts'
+import { withWiped } from '../utils/wipe.ts'
 
 /** JSON → AES-256-GCM with a fresh random IV on every call. */
 export async function encryptJson(

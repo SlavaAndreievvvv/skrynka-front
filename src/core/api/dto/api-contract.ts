@@ -1,10 +1,9 @@
 /**
  * Mirror of the skrynka-back HTTP contract (CLAUDE.md → "API").
  * The repos are separate, so this is kept in sync by hand and verified
- * end-to-end by `npm run test:integration`.
+ * end-to-end by `npm run test:integration`. Wire shapes only — paths live
+ * in entities/api-paths.ts.
  */
-
-export const API_BASE_URL = '/api'
 
 export interface KdfParamsResponse {
   kdfSalt: string

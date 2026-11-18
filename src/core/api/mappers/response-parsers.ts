@@ -1,4 +1,4 @@
-import type { EntryRecord, KdfParamsResponse } from '../contract.ts'
+import type { EntryRecord, KdfParamsResponse } from '../dto/api-contract.ts'
 import { UnexpectedResponseError } from '../errors/unexpected-response-error.ts'
 
 /**
