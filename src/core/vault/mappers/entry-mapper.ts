@@ -2,32 +2,35 @@ import type { EntryRecord } from '../../api/index.ts'
 import type { VaultEntry, VaultEntryData } from '../entities/vault-entry.ts'
 import { UnreadableEntryError } from '../errors/vault-errors.ts'
 
-function isOptionalString(fieldValue: unknown): fieldValue is string | undefined {
-  return fieldValue === undefined || typeof fieldValue === 'string'
+type JsonObject = Record<string, unknown>
+
+function isJsonObject(decrypted: unknown): decrypted is JsonObject {
+  return typeof decrypted === 'object' && decrypted !== null && !Array.isArray(decrypted)
 }
 
-/** Boundary: decrypted JSON is checked before it becomes an entry. */
+function readRequiredString(json: JsonObject, field: string): string {
+  const fieldValue = json[field]
+  if (typeof fieldValue !== 'string') throw new UnreadableEntryError()
+  return fieldValue
+}
+
+function readOptionalString(json: JsonObject, field: string): string | undefined {
+  const fieldValue = json[field]
+  if (fieldValue === undefined) return undefined
+  if (typeof fieldValue !== 'string') throw new UnreadableEntryError()
+  return fieldValue
+}
+
+/** Boundary: decrypted JSON is checked before it becomes an entry. Unknown fields are dropped. */
 export function parseEntryData(decrypted: unknown): VaultEntryData {
-  if (
-    typeof decrypted !== 'object' ||
-    decrypted === null ||
-    !('name' in decrypted) ||
-    typeof decrypted.name !== 'string' ||
-    !('label' in decrypted) ||
-    typeof decrypted.label !== 'string' ||
-    !('value' in decrypted) ||
-    typeof decrypted.value !== 'string'
-  ) {
-    throw new UnreadableEntryError()
-  }
-  const note = 'note' in decrypted ? decrypted.note : undefined
-  if (!isOptionalString(note)) throw new UnreadableEntryError()
+  if (!isJsonObject(decrypted)) throw new UnreadableEntryError()
 
   const entryData: VaultEntryData = {
-    name: decrypted.name,
-    label: decrypted.label,
-    value: decrypted.value,
+    name: readRequiredString(decrypted, 'name'),
+    label: readRequiredString(decrypted, 'label'),
+    value: readRequiredString(decrypted, 'value'),
   }
+  const note = readOptionalString(decrypted, 'note')
   return note === undefined ? entryData : { ...entryData, note }
 }
 
