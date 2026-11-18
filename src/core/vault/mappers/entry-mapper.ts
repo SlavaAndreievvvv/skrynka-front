@@ -1,36 +1,19 @@
 import type { EntryRecord } from '../../api/index.ts'
+import { readJsonObject, readOptionalString, readRequiredString } from '../../common/index.ts'
 import type { VaultEntry, VaultEntryData } from '../entities/vault-entry.ts'
 import { UnreadableEntryError } from '../errors/vault-errors.ts'
 
-type JsonObject = Record<string, unknown>
-
-function isJsonObject(decrypted: unknown): decrypted is JsonObject {
-  return typeof decrypted === 'object' && decrypted !== null && !Array.isArray(decrypted)
-}
-
-function readRequiredString(json: JsonObject, field: string): string {
-  const fieldValue = json[field]
-  if (typeof fieldValue !== 'string') throw new UnreadableEntryError()
-  return fieldValue
-}
-
-function readOptionalString(json: JsonObject, field: string): string | undefined {
-  const fieldValue = json[field]
-  if (fieldValue === undefined) return undefined
-  if (typeof fieldValue !== 'string') throw new UnreadableEntryError()
-  return fieldValue
-}
+const toUnreadableEntryError = () => new UnreadableEntryError()
 
 /** Boundary: decrypted JSON is checked before it becomes an entry. Unknown fields are dropped. */
 export function parseEntryData(decrypted: unknown): VaultEntryData {
-  if (!isJsonObject(decrypted)) throw new UnreadableEntryError()
-
+  const json = readJsonObject(decrypted, toUnreadableEntryError)
   const entryData: VaultEntryData = {
-    name: readRequiredString(decrypted, 'name'),
-    label: readRequiredString(decrypted, 'label'),
-    value: readRequiredString(decrypted, 'value'),
+    name: readRequiredString(json, 'name', toUnreadableEntryError),
+    label: readRequiredString(json, 'label', toUnreadableEntryError),
+    value: readRequiredString(json, 'value', toUnreadableEntryError),
   }
-  const note = readOptionalString(decrypted, 'note')
+  const note = readOptionalString(json, 'note', toUnreadableEntryError)
   return note === undefined ? entryData : { ...entryData, note }
 }
 

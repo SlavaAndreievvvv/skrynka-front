@@ -7,6 +7,7 @@ src/
 ├─ main.tsx          Vite entry: revokes a leftover session, mounts <App/>
 ├─ app/              App.tsx (+ .module.css), services.ts (composition root), styles/global.css
 ├─ core/             pure TypeScript, NO React — all security-relevant logic; every module uses the template below
+│  ├─ common/        utils (json readers) — shared by ≥ 2 modules, depends on nothing
 │  ├─ crypto/        entities · services · errors · utils · testing
 │  ├─ api/           dto · entities · services · mappers · errors · testing
 │  ├─ session/       entities · services · errors · testing
@@ -39,7 +40,14 @@ core/<module>/
 - **No other folder names in `core/<module>/`, and no files in the module root besides `index.ts` / `index.test.ts`.** Create a folder only once it has a file.
 - One responsibility per file. Tests sit next to the code (`*.test.ts`) in the same folder.
 - Features import only from `core/<module>` (the index). Inside a module, files import each other directly; across modules, only through the other module's `index.ts` (test helpers from `testing/` are the exception).
-- Dependency direction inside a module: `services → entities, mappers, errors, utils`; `mappers → dto, entities, errors`; `entities → utils`. `entities` never import `services`.
+- Dependency direction inside a module: `services → entities, mappers, errors, utils`; `mappers → dto, entities, errors`; `entities → errors, utils` (validation throws domain errors; error classes are leaves). `entities` never import `services` or `mappers`.
+
+## `core/common`
+
+- Holds **domain-free** code used by **at least two** core modules (today: JSON readers for untrusted data). Code used by one module stays in that module (`crypto/utils/base64`, `idle/services/scheduler`).
+- Depends on nothing else in `core`; every module may import it, only through `core/common/index.ts`.
+- No error classes of its own: helpers take an `ErrorFactory` so each module throws its own domain error.
+- Parse untrusted JSON with `readJsonObject` / `readRequiredString` / `readOptionalString` / `readRequiredNumber` — not with long `typeof … && 'x' in …` chains.
 
 | Where does it go? | |
 |---|---|
