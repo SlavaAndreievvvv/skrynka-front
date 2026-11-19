@@ -1,7 +1,7 @@
+import { browserScheduler, type Scheduler } from '#core/common/index.ts'
 import { ACTIVITY_THROTTLE_MS, IDLE_TIMEOUT_MS } from '../entities/idleConfig.ts'
 import { watchActivity } from './activityWatcher.ts'
 import { createIdleTimer } from './idleTimer.ts'
-import { browserScheduler, type Scheduler } from './scheduler.ts'
 
 export interface AutoLockOptions {
   target: EventTarget

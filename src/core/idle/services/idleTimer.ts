@@ -1,4 +1,4 @@
-import type { Scheduler } from './scheduler.ts'
+import type { Scheduler } from '#core/common/index.ts'
 
 export interface IdleTimerOptions {
   timeoutMs: number

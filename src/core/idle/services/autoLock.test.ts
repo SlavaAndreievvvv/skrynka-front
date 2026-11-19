@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
+import { createFakeScheduler } from '#core/common/testing/fakeScheduler.ts'
 import { IDLE_TIMEOUT_MS } from '../entities/idleConfig.ts'
-import { CountingEventTarget, createFakeScheduler } from '../testing/fakeScheduler.ts'
+import { CountingEventTarget } from '../testing/countingEventTarget.ts'
 import { createAutoLock } from './autoLock.ts'
 
 function setup() {

@@ -4,7 +4,7 @@ import { RegisterPage } from '#pages/RegisterPage/index.ts'
 import { VaultPage } from '#pages/VaultPage/index.ts'
 import { AuthLayout } from '../layouts/AuthLayout/index.ts'
 import { VaultLayout } from '../layouts/VaultLayout/index.ts'
-import { lastEmailStore, session } from '../services.ts'
+import { lastEmailStore, secretClipboard, session, vault } from '../services.ts'
 import { RouteGuard } from './RouteGuard/index.ts'
 import { ROUTE_PATHS } from './routePaths.ts'
 
@@ -37,7 +37,7 @@ export const router = createBrowserRouter([
         <VaultLayout />
       </RouteGuard>
     ),
-    children: [{ path: ROUTE_PATHS.vault, element: <VaultPage /> }],
+    children: [{ path: ROUTE_PATHS.vault, element: <VaultPage vault={vault} clipboard={secretClipboard} /> }],
   },
   // Anything else (including "/") → the vault; the guard sends locked visitors to /login.
   { path: '*', element: <Navigate to={ROUTE_PATHS.vault} replace /> },

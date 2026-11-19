@@ -1,0 +1,81 @@
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.header {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.name {
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.label {
+  flex-shrink: 0;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: var(--font-size-small);
+}
+
+.secret {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.value,
+.masked {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-mono);
+}
+
+/* Multi-line secrets (SSH keys) keep their line breaks. */
+.value {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.masked {
+  color: var(--muted);
+  letter-spacing: 0.1em;
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.note {
+  color: var(--muted);
+  font-size: var(--font-size-small);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.copyStatus {
+  font-size: var(--font-size-small);
+  color: var(--muted);
+}
+
+.copyStatus:empty {
+  display: none;
+}
+
+.copyStatus[data-status='failed'] {
+  color: var(--danger);
+}

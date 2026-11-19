@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { createFakeScheduler } from '../testing/fakeScheduler.ts'
+import { createFakeScheduler } from '#core/common/testing/fakeScheduler.ts'
 import { createIdleTimer } from './idleTimer.ts'
 
 function setup() {

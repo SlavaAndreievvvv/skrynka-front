@@ -1,5 +1,5 @@
+import type { Scheduler } from '#core/common/index.ts'
 import { ACTIVITY_EVENTS } from '../entities/idleConfig.ts'
-import type { Scheduler } from './scheduler.ts'
 
 export interface ActivityWatcherOptions {
   /** Usually `window`; any EventTarget in tests. */

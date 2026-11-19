@@ -1,4 +1,6 @@
+import { useEffect } from 'react'
 import { Outlet } from 'react-router'
+import { createAutoLock } from '#core/idle/index.ts'
 import { uk } from '#i18n/index.ts'
 import { Button } from '#ui/Button/index.ts'
 import { useSessionSnapshot } from '../../hooks/useSessionSnapshot.ts'
@@ -7,24 +9,35 @@ import styles from './VaultLayout.module.css'
 
 const text = uk.vault
 
-/** Frame of the unlocked app: who is signed in + lock; the page renders in <Outlet/>. */
+async function lockSession() {
+  try {
+    await session.lock()
+  } catch (error) {
+    console.error('Failed to lock the vault', error)
+  }
+}
+
+/**
+ * Frame of the unlocked app: who is signed in + lock; the page renders in
+ * <Outlet/>. While it is shown, 5 minutes without activity lock the vault.
+ */
 export function VaultLayout() {
   const sessionSnapshot = useSessionSnapshot(session)
+  const isUnlocked = sessionSnapshot.status === 'unlocked'
 
-  async function handleLock() {
-    try {
-      await session.lock()
-    } catch (error) {
-      console.error('Failed to lock the vault', error)
-    }
-  }
+  useEffect(() => {
+    if (!isUnlocked) return undefined
+    const autoLock = createAutoLock({ target: window, onIdle: lockSession })
+    autoLock.start()
+    return () => autoLock.stop()
+  }, [isUnlocked])
 
-  if (sessionSnapshot.status !== 'unlocked') return null
+  if (!isUnlocked) return null
   return (
     <div className={styles.layout}>
       <header className={styles.header}>
         <p className={styles.account}>{text.signedInAs(sessionSnapshot.email)}</p>
-        <Button variant="secondary" onClick={handleLock}>
+        <Button variant="secondary" onClick={lockSession}>
           {text.lockButton}
         </Button>
       </header>

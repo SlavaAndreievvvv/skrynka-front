@@ -57,7 +57,7 @@ core/<module>/
 
 ## `core/common`
 
-- Holds **domain-free** code used by **at least two** core modules (today: JSON readers for untrusted data). Code used by one module stays in that module (`crypto/utils/base64`, `idle/services/scheduler`).
+- Holds **domain-free** code used by **at least two** core modules (today: JSON readers for untrusted data and the injectable `Scheduler` used by idle and clipboard). Code used by one module stays in that module (`crypto/utils/base64`).
 - Depends on nothing else in `core`; every module may import it, only through `core/common/index.ts`.
 - No error classes of its own: helpers take an `ErrorFactory` so each module throws its own domain error.
 - Parse untrusted JSON with `readJsonObject` / `readRequiredString` / `readOptionalString` / `readRequiredNumber` — not with long `typeof … && 'x' in …` chains.

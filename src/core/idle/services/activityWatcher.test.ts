@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
+import { createFakeScheduler } from '#core/common/testing/fakeScheduler.ts'
 import { ACTIVITY_EVENTS } from '../entities/idleConfig.ts'
-import { CountingEventTarget, createFakeScheduler } from '../testing/fakeScheduler.ts'
+import { CountingEventTarget } from '../testing/countingEventTarget.ts'
 import { watchActivity } from './activityWatcher.ts'
 
 function setup() {

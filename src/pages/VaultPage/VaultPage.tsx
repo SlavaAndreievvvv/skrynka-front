@@ -1,7 +1,29 @@
-import { uk } from '#i18n/index.ts'
+import {
+  EntryList,
+  EntrySearch,
+  ExportBackupButton,
+  VaultProvider,
+  type EntryClipboard,
+  type VaultStore,
+} from '#features/vault/index.ts'
 import styles from './VaultPage.module.css'
 
-/** /vault content. The frame (account, lock) comes from VaultLayout. Entries arrive in stage 9. */
-export function VaultPage() {
-  return <p className={styles.placeholder}>{uk.vault.entriesComingSoon}</p>
+interface VaultPageProps {
+  vault: VaultStore
+  clipboard: EntryClipboard
+}
+
+/** /vault content. The frame (account, lock, auto-lock) comes from VaultLayout. */
+export function VaultPage({ vault, clipboard }: VaultPageProps) {
+  return (
+    <VaultProvider vault={vault} clipboard={clipboard}>
+      <div className={styles.page}>
+        <div className={styles.toolbar}>
+          <EntrySearch />
+          <ExportBackupButton />
+        </div>
+        <EntryList />
+      </div>
+    </VaultProvider>
+  )
 }
