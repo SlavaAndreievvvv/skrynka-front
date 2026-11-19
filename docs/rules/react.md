@@ -22,6 +22,8 @@
   └─ utils/        pure helpers without React (formFields.ts) + tests
   ```
   Inside a feature: `ui → hooks → utils, entities`. Domain logic does not live here — it goes to `core/`.
+  - A React context object lives in `hooks/` next to the hook that reads it (`hooks/vaultContext.ts` + `hooks/useVault.ts`); the provider component is in `ui/`.
+  - Browser-only helpers (they need `document`, e.g. `utils/downloadTextFile.ts`) may live in `utils/` without a unit test; their doc comment says so. Keep them tiny — every decision belongs in a tested pure function.
 - **A stylesheet always lives next to its component.** There are no shared `styles/` folders in features: when two components need the same layout, extract a component (e.g. `AuthForm` — the form frame used by `LoginForm` and `RegisterForm`).
 - Used by one feature → `features/<name>/ui/<Component>/`; used by several → `ui/<Component>/`.
 
