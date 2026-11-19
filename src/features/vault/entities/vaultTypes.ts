@@ -24,6 +24,11 @@ export interface VaultState {
   filter: EntryFilter
 }
 
+export interface ClipboardCountdown {
+  entryId: string
+  secondsLeft: number
+}
+
 /** What the vault components get from VaultProvider. */
 export interface VaultContextValue {
   state: VaultState
@@ -39,7 +44,9 @@ export interface VaultContextValue {
   /** An entry that is already gone counts as removed. */
   removeEntry(id: string): Promise<void>
   /** Rejects when the browser refuses to copy. */
-  copySecret(secret: string): Promise<void>
+  copySecret(entryId: string, secret: string): Promise<void>
+  /** The entry whose value is in the clipboard right now, until it is wiped. */
+  clipboardCountdown: ClipboardCountdown | null
   /** Downloads the encrypted backup file. */
   exportBackup(): Promise<void>
 }

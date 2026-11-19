@@ -79,10 +79,7 @@
   color: var(--muted);
 }
 
-.copyStatus:empty {
-  display: none;
-}
-
-.copyStatus[data-status='failed'] {
+.copyFailed {
+  font-size: var(--font-size-small);
   color: var(--danger);
 }

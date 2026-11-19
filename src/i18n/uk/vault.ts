@@ -24,7 +24,8 @@ export const vault = {
   showValue: 'Показати',
   hideValue: 'Сховати',
   copyValue: 'Копіювати',
-  copied: (seconds: number) => `Скопійовано. Буфер обміну очиститься через ${seconds} с.`,
+  copied: 'Скопійовано.',
+  clipboardClearsIn: (seconds: number) => `Буфер обміну очиститься через ${seconds} с.`,
   copyFailed: 'Не вдалося скопіювати. Дозвольте сторінці доступ до буфера обміну.',
 
   addEntryButton: 'Додати запис',

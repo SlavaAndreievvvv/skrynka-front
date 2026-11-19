@@ -1,5 +1,4 @@
-import { useEffect, useId, useState } from 'react'
-import { CLIPBOARD_CLEAR_MS } from '#core/clipboard/index.ts'
+import { useId, useState } from 'react'
 import type { VaultEntry } from '#core/vault/index.ts'
 import { uk } from '#i18n/index.ts'
 import { Button } from '#ui/Button/index.ts'
@@ -9,9 +8,6 @@ import { RemoveEntryButton } from '../RemoveEntryButton/index.ts'
 import styles from './EntryRow.module.css'
 
 const text = uk.vault
-const MS_PER_SECOND = 1000
-
-type CopyStatus = 'idle' | 'copied' | 'failed'
 
 interface EntryRowProps {
   entry: VaultEntry
@@ -23,10 +19,11 @@ interface EntryRowProps {
  * row leaves the list.
  */
 export function EntryRow({ entry }: EntryRowProps) {
-  const { copySecret } = useVault()
+  const { copySecret, clipboardCountdown } = useVault()
   const [isRevealed, setIsRevealed] = useState(false)
-  const [copyStatus, setCopyStatus] = useState<CopyStatus>('idle')
+  const [hasCopyFailed, setHasCopyFailed] = useState(false)
   const nameId = useId()
+  const isInClipboard = clipboardCountdown !== null && clipboardCountdown.entryId === entry.id
 
   function handleRevealToggle() {
     setIsRevealed((wasRevealed) => !wasRevealed)
@@ -34,26 +31,14 @@ export function EntryRow({ entry }: EntryRowProps) {
 
   async function handleCopy() {
     try {
-      await copySecret(entry.value)
-      setCopyStatus('copied')
+      await copySecret(entry.id, entry.value)
+      setHasCopyFailed(false)
     } catch {
       // The browser refused (permission or unfocused page); the user sees why below.
-      setCopyStatus('failed')
+      setHasCopyFailed(true)
     }
   }
 
-  // The "will be cleared in 30 s" notice is wrong once the clipboard is cleared.
-  useEffect(() => {
-    if (copyStatus === 'idle') return undefined
-    const timerHandle = globalThis.setTimeout(() => setCopyStatus('idle'), CLIPBOARD_CLEAR_MS)
-    return () => globalThis.clearTimeout(timerHandle)
-  }, [copyStatus])
-
-  const copyMessages: Record<CopyStatus, string> = {
-    idle: '',
-    copied: text.copied(CLIPBOARD_CLEAR_MS / MS_PER_SECOND),
-    failed: text.copyFailed,
-  }
   return (
     <article className={styles.row} aria-labelledby={nameId}>
       <header className={styles.header}>
@@ -82,9 +67,18 @@ export function EntryRow({ entry }: EntryRowProps) {
         </div>
       </div>
       {entry.note && <p className={styles.note}>{entry.note}</p>}
-      <p role="status" className={styles.copyStatus} data-status={copyStatus}>
-        {copyMessages[copyStatus]}
-      </p>
+      {isInClipboard && (
+        <p className={styles.copyStatus}>
+          <span role="status">{text.copied}</span>{' '}
+          {/* Hidden from screen readers: a number changing every second would be read out each time. */}
+          <span aria-hidden="true">{text.clipboardClearsIn(clipboardCountdown.secondsLeft)}</span>
+        </p>
+      )}
+      {hasCopyFailed && (
+        <p role="alert" className={styles.copyFailed}>
+          {text.copyFailed}
+        </p>
+      )}
     </article>
   )
 }

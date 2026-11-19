@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useReducer } from 'react'
+import { useCallback, useEffect, useMemo, useReducer, useState } from 'react'
+import { CLIPBOARD_CLEAR_MS } from '#core/clipboard/index.ts'
 import {
   buildBackupFileName,
   EntryNotFoundError,
@@ -6,8 +7,14 @@ import {
   type EntryFilter,
   type VaultEntryData,
 } from '#core/vault/index.ts'
-import type { EntryClipboard, VaultContextValue, VaultStore } from '../entities/vaultTypes.ts'
+import type {
+  ClipboardCountdown,
+  EntryClipboard,
+  VaultContextValue,
+  VaultStore,
+} from '../entities/vaultTypes.ts'
 import { downloadTextFile } from '../utils/downloadTextFile.ts'
+import { useSecondsLeft, type CountdownWindow } from './useSecondsLeft.ts'
 import {
   INITIAL_VAULT_STATE,
   selectUsedLabels,
@@ -16,6 +23,12 @@ import {
 } from '../utils/vaultReducer.ts'
 
 const BACKUP_MIME_TYPE = 'application/json'
+
+interface CopiedEntry {
+  entryId: string
+  /** From the copy until core/clipboard wipes the clipboard. */
+  countdown: CountdownWindow
+}
 
 interface VaultStateDeps {
   vault: VaultStore
@@ -29,6 +42,8 @@ interface VaultStateDeps {
  */
 export function useVaultState({ vault, clipboard }: VaultStateDeps): VaultContextValue {
   const [state, dispatch] = useReducer(vaultReducer, INITIAL_VAULT_STATE)
+  const [copiedEntry, setCopiedEntry] = useState<CopiedEntry | null>(null)
+  const secondsLeft = useSecondsLeft(copiedEntry === null ? null : copiedEntry.countdown)
   const visibleEntries = useMemo(() => selectVisibleEntries(state), [state])
   const usedLabels = useMemo(() => selectUsedLabels(state), [state])
 
@@ -86,7 +101,15 @@ export function useVaultState({ vault, clipboard }: VaultStateDeps): VaultContex
     [vault],
   )
 
-  const copySecret = useCallback((secret: string) => clipboard.copy(secret), [clipboard])
+  /** One clipboard for the whole vault: a new copy moves the countdown to that entry. */
+  const copySecret = useCallback(
+    async (entryId: string, secret: string) => {
+      await clipboard.copy(secret)
+      const copiedAt = Date.now()
+      setCopiedEntry({ entryId, countdown: { startedAt: copiedAt, deadline: copiedAt + CLIPBOARD_CLEAR_MS } })
+    },
+    [clipboard],
+  )
 
   const exportBackup = useCallback(async () => {
     const backup = await vault.exportBackup()
@@ -108,6 +131,11 @@ export function useVaultState({ vault, clipboard }: VaultStateDeps): VaultContex
     }
   }, [loadEntries])
 
+  const isCountingDown = copiedEntry !== null && secondsLeft > 0
+  const clipboardCountdown: ClipboardCountdown | null = isCountingDown
+    ? { entryId: copiedEntry.entryId, secondsLeft }
+    : null
+
   return {
     state,
     visibleEntries,
@@ -118,6 +146,7 @@ export function useVaultState({ vault, clipboard }: VaultStateDeps): VaultContex
     updateEntry,
     removeEntry,
     copySecret,
+    clipboardCountdown,
     exportBackup,
   }
 }
