@@ -13,7 +13,7 @@ import { useRegistration } from './useRegistration.ts'
 
 const text = uk.auth
 
-export function RegisterForm({ session, lastEmailStore, initialEmail }: CredentialsFormProps) {
+export const RegisterForm = ({ session, lastEmailStore, initialEmail }: CredentialsFormProps) => {
   const form = useRegistration({ session, lastEmailStore })
 
   return (

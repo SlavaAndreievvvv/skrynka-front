@@ -16,7 +16,7 @@ interface ProfilePageProps {
   backupSource: BackupSource
 }
 
-export function ProfilePage({ session, backupSource }: ProfilePageProps) {
+export const ProfilePage = ({ session, backupSource }: ProfilePageProps) => {
   const sessionSnapshot = useSessionSnapshot(session)
 
   if (sessionSnapshot.status !== 'unlocked') return null

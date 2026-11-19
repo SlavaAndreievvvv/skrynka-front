@@ -7,7 +7,7 @@ interface LoginPageProps {
   lastEmailStore: LastEmailStore
 }
 
-export function LoginPage({ session, lastEmailStore }: LoginPageProps) {
+export const LoginPage = ({ session, lastEmailStore }: LoginPageProps) => {
   const [initialEmail] = useState(() => lastEmailStore.read())
 
   return <LoginForm session={session} lastEmailStore={lastEmailStore} initialEmail={initialEmail} />

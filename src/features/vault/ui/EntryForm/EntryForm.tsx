@@ -23,7 +23,7 @@ interface EntryFormProps {
 }
 
 /** Values reach the server only encrypted (vault.create/update). */
-export function EntryForm({ entry, onDone }: EntryFormProps) {
+export const EntryForm = ({ entry, onDone }: EntryFormProps) => {
   const form = useEntryForm({ entry, onDone })
   const labelListId = useId()
   const { draft, fieldStates } = form

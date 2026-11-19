@@ -12,7 +12,7 @@ interface ListStateProps {
   children?: ReactNode
 }
 
-export function ListState({ icon, title, description, isBoxed = false, isDanger = false, children }: ListStateProps) {
+export const ListState = ({ icon, title, description, isBoxed = false, isDanger = false, children }: ListStateProps) => {
   return (
     <div className={clsx(styles.state, isBoxed && styles.boxed)}>
       <span className={clsx(styles.mark, isDanger && styles.danger)}>

@@ -8,7 +8,7 @@ const AUTH_TABS = [
   { path: ROUTE_PATHS.register, label: uk.auth.registerTab },
 ] as const
 
-export function AuthTabs() {
+export const AuthTabs = () => {
   return (
     <nav className={styles.tabs} aria-label={uk.auth.modeSwitchLabel}>
       {AUTH_TABS.map((authTab) => (

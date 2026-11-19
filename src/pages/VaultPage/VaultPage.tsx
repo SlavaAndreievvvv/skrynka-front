@@ -14,7 +14,7 @@ interface VaultPageProps {
   clipboard: EntryClipboard
 }
 
-export function VaultPage({ vault, clipboard }: VaultPageProps) {
+export const VaultPage = ({ vault, clipboard }: VaultPageProps) => {
   return (
     <VaultProvider vault={vault} clipboard={clipboard}>
       <div className={styles.page}>

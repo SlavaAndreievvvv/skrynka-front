@@ -16,7 +16,7 @@ interface RemoveEntryDialogProps {
   onClose: () => void
 }
 
-export function RemoveEntryDialog({ entry, isOpen, onClose }: RemoveEntryDialogProps) {
+export const RemoveEntryDialog = ({ entry, isOpen, onClose }: RemoveEntryDialogProps) => {
   const removal = useEntryRemoval(entry.id, onClose)
 
   return (

@@ -17,7 +17,7 @@ interface AccountOverviewProps {
   session: AccountSession
 }
 
-export function AccountOverview({ session }: AccountOverviewProps) {
+export const AccountOverview = ({ session }: AccountOverviewProps) => {
   const sessionSnapshot = useSessionSnapshot(session)
 
   if (sessionSnapshot.status !== 'unlocked') return null

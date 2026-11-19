@@ -4,7 +4,7 @@ import { Icon } from '#ui/Icon/index.ts'
 import { AuthTabs } from '../AuthTabs/index.ts'
 import styles from './AuthLayout.module.css'
 
-export function AuthLayout() {
+export const AuthLayout = () => {
   return (
     <section className={styles.page}>
       <header className={styles.header}>

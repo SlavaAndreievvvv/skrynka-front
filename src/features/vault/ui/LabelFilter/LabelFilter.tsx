@@ -6,11 +6,11 @@ import styles from './LabelFilter.module.css'
 
 const text = uk.vault
 
-export function LabelFilter() {
+export const LabelFilter = () => {
   const { state, usedLabels, changeFilter } = useVault()
   const { filter } = state
 
-  function handleLabelSelect(label: string | null) {
+  const handleLabelSelect = (label: string | null) => {
     changeFilter({ ...filter, label })
   }
 

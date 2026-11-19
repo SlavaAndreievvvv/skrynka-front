@@ -17,18 +17,18 @@ interface ImportBackupProps {
   backupSource: BackupSource
 }
 
-export function ImportBackup({ backupSource }: ImportBackupProps) {
+export const ImportBackup = ({ backupSource }: ImportBackupProps) => {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const { step, errorMessage, chooseFile, submitPassword, confirmImport, reset } =
     useBackupImport(backupSource)
 
-  function openFilePicker() {
+  const openFilePicker = () => {
     const fileInput = fileInputRef.current
     if (!fileInput) return
     fileInput.click()
   }
 
-  async function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
+  const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
     const input = event.currentTarget
     const file = input.files ? input.files.item(0) : null
     // Cleared so that picking the same file again fires `change` again.
@@ -37,7 +37,7 @@ export function ImportBackup({ backupSource }: ImportBackupProps) {
   }
 
   // Uncontrolled: the backup password is read from FormData and never kept in state.
-  async function handlePasswordSubmit(event: FormEvent<HTMLFormElement>) {
+  const handlePasswordSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const form = event.currentTarget
     const password = new FormData(form).get(BACKUP_PASSWORD_FIELD)

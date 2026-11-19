@@ -17,7 +17,7 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 /** `type` defaults to "button"; all texts share one grid cell, so the width never changes. */
-export function Button({
+export const Button = ({
   variant = 'primary',
   size = 'md',
   icon,
@@ -29,7 +29,7 @@ export function Button({
   className,
   children,
   ...buttonAttributes
-}: ButtonProps) {
+}: ButtonProps) => {
   const buttonClassName = clsx(styles.button, styles[variant], size === 'sm' && styles.small, className)
   const iconElement = icon && <Icon name={icon} />
   // Only a button that can be busy reserves room for the spinner.

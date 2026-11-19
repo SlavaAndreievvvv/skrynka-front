@@ -16,11 +16,11 @@ interface DialogProps {
 }
 
 /** Children mount only while open, so a form inside starts fresh every time. */
-export function Dialog({ isOpen, title, closeLabel, onClose, size = 'md', children }: DialogProps) {
+export const Dialog = ({ isOpen, title, closeLabel, onClose, size = 'md', children }: DialogProps) => {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const titleId = useId()
 
-  function handleCancel(event: SyntheticEvent<HTMLDialogElement>) {
+  const handleCancel = (event: SyntheticEvent<HTMLDialogElement>) => {
     // Esc: let the parent decide, so `isOpen` and the DOM never disagree.
     event.preventDefault()
     onClose()

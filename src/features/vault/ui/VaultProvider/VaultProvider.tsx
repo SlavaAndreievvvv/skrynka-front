@@ -9,7 +9,7 @@ interface VaultProviderProps {
   children: ReactNode
 }
 
-export function VaultProvider({ vault, clipboard, children }: VaultProviderProps) {
+export const VaultProvider = ({ vault, clipboard, children }: VaultProviderProps) => {
   const vaultContextValue = useVaultState({ vault, clipboard })
   return <VaultContext value={vaultContextValue}>{children}</VaultContext>
 }

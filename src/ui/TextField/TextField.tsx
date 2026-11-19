@@ -14,7 +14,7 @@ interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id
 }
 
 /** Uncontrolled by default: forms read values via FormData on submit. */
-export function TextField({
+export const TextField = ({
   label,
   name,
   error,
@@ -24,7 +24,7 @@ export function TextField({
   trailing,
   type = 'text',
   ...inputAttributes
-}: TextFieldProps) {
+}: TextFieldProps) => {
   const inputId = useId()
   const hintId = `${inputId}-hint`
   const errorId = `${inputId}-error`

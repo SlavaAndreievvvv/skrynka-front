@@ -19,7 +19,7 @@ const TONE_ICONS: Record<BannerTone, IconName> = {
   success: 'check',
 }
 
-export function Banner({ tone, title, children, role }: BannerProps) {
+export const Banner = ({ tone, title, children, role }: BannerProps) => {
   return (
     <div role={role} className={clsx(styles.banner, styles[tone])}>
       <Icon name={TONE_ICONS[tone]} className={styles.icon} />

@@ -8,7 +8,7 @@ interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id'
   error?: string
 }
 
-export function Checkbox({ label, name, error, ...inputAttributes }: CheckboxProps) {
+export const Checkbox = ({ label, name, error, ...inputAttributes }: CheckboxProps) => {
   const inputId = useId()
   const errorId = `${inputId}-error`
 

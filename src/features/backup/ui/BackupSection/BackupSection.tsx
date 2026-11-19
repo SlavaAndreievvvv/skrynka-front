@@ -13,7 +13,7 @@ interface BackupSectionProps {
   backupSource: BackupSource
 }
 
-export function BackupSection({ backupSource }: BackupSectionProps) {
+export const BackupSection = ({ backupSource }: BackupSectionProps) => {
   const { isExporting, errorMessage, exportBackup } = useBackupExport(backupSource)
   return (
     <Section title={text.backupTitle} icon="download">

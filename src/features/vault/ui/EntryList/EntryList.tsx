@@ -11,7 +11,7 @@ import styles from './EntryList.module.css'
 const text = uk.vault
 const SKELETON_CARDS = ['first', 'second', 'third'] as const
 
-export function EntryList() {
+export const EntryList = () => {
   const { state, visibleEntries, reload } = useVault()
   const titleId = useId()
   const isFirstLoad = state.loadStatus === 'loading' && state.entries.length === 0

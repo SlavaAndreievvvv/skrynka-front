@@ -10,7 +10,7 @@ interface KeyValueListProps {
   items: readonly KeyValueItem[]
 }
 
-export function KeyValueList({ items }: KeyValueListProps) {
+export const KeyValueList = ({ items }: KeyValueListProps) => {
   return (
     <dl className={styles.list}>
       {items.map((item) => (

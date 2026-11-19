@@ -20,7 +20,7 @@ interface ChangePasswordFormProps {
 }
 
 /** Replaced by a notice on success: that is what lets the browser offer to update the saved password. */
-export function ChangePasswordForm({ session, email }: ChangePasswordFormProps) {
+export const ChangePasswordForm = ({ session, email }: ChangePasswordFormProps) => {
   const passwordChange = usePasswordChange(session)
   const { fieldStates } = passwordChange
 

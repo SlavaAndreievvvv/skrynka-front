@@ -8,11 +8,11 @@ const text = uk.vault
 const SEARCH_FIELD_NAME = 'entry-search'
 
 /** The query stays in memory, never in the URL. */
-export function EntrySearch() {
+export const EntrySearch = () => {
   const { state, changeFilter } = useVault()
   const { filter } = state
 
-  function handleQueryChange(event: ChangeEvent<HTMLInputElement>) {
+  const handleQueryChange = (event: ChangeEvent<HTMLInputElement>) => {
     changeFilter({ ...filter, query: event.target.value })
   }
 

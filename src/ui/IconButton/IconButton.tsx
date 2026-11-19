@@ -14,7 +14,7 @@ interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 
   size?: IconButtonSize
 }
 
-export function IconButton({
+export const IconButton = ({
   icon,
   label,
   tone = 'neutral',
@@ -22,7 +22,7 @@ export function IconButton({
   type = 'button',
   className,
   ...buttonAttributes
-}: IconButtonProps) {
+}: IconButtonProps) => {
   const buttonClassName = clsx(
     styles.iconButton,
     tone === 'danger' && styles.danger,

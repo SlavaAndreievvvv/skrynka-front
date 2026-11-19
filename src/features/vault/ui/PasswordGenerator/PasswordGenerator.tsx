@@ -14,7 +14,7 @@ interface PasswordGeneratorProps {
   onGenerate: (password: string) => void
 }
 
-export function PasswordGenerator({ onGenerate }: PasswordGeneratorProps) {
+export const PasswordGenerator = ({ onGenerate }: PasswordGeneratorProps) => {
   const generator = usePasswordGenerator(onGenerate)
   const sliderId = useId()
   const lengthErrorId = useId()

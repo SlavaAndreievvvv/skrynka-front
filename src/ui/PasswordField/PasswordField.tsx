@@ -9,7 +9,7 @@ interface PasswordFieldProps extends Omit<ComponentProps<typeof TextField>, 'typ
 }
 
 /** Only the visibility flag is state; the secret stays in the uncontrolled input. */
-export function PasswordField({ showLabel, hideLabel, ...textFieldProps }: PasswordFieldProps) {
+export const PasswordField = ({ showLabel, hideLabel, ...textFieldProps }: PasswordFieldProps) => {
   const [isVisible, setIsVisible] = useState(false)
 
   const toggleLabel = isVisible ? hideLabel : showLabel

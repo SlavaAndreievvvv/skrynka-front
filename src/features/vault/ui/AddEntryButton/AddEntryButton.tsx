@@ -6,14 +6,14 @@ import { EntryForm } from '../EntryForm/index.ts'
 
 const text = uk.vault
 
-export function AddEntryButton() {
+export const AddEntryButton = () => {
   const [isFormOpen, setIsFormOpen] = useState(false)
 
-  function openForm() {
+  const openForm = () => {
     setIsFormOpen(true)
   }
 
-  function closeForm() {
+  const closeForm = () => {
     setIsFormOpen(false)
   }
 

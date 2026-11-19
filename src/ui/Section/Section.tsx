@@ -8,7 +8,7 @@ interface SectionProps {
   children: ReactNode
 }
 
-export function Section({ title, icon, children }: SectionProps) {
+export const Section = ({ title, icon, children }: SectionProps) => {
   const titleId = useId()
   return (
     <section className={styles.section} aria-labelledby={titleId}>

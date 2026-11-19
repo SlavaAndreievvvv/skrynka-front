@@ -7,7 +7,7 @@ interface RegisterPageProps {
   lastEmailStore: LastEmailStore
 }
 
-export function RegisterPage({ session, lastEmailStore }: RegisterPageProps) {
+export const RegisterPage = ({ session, lastEmailStore }: RegisterPageProps) => {
   const [initialEmail] = useState(() => lastEmailStore.read())
 
   return (

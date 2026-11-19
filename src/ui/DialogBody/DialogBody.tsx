@@ -5,6 +5,6 @@ interface DialogBodyProps {
   children: ReactNode
 }
 
-export function DialogBody({ children }: DialogBodyProps) {
+export const DialogBody = ({ children }: DialogBodyProps) => {
   return <div className={styles.body}>{children}</div>
 }

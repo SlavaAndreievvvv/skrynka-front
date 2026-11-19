@@ -16,7 +16,7 @@ const VAULT_TABS = [
 ] as const
 
 /** While this frame is shown, 5 minutes without activity log the user out. */
-export function VaultLayout() {
+export const VaultLayout = () => {
   const sessionSnapshot = useSessionSnapshot(session)
   const logOut = useLogout(session)
   const isUnlocked = sessionSnapshot.status === 'unlocked'

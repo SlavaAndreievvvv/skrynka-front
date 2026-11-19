@@ -4,7 +4,7 @@ interface FormErrorProps {
   message: string | undefined
 }
 
-export function FormError({ message }: FormErrorProps) {
+export const FormError = ({ message }: FormErrorProps) => {
   if (!message) return null
   return (
     <Banner tone="error" role="alert">

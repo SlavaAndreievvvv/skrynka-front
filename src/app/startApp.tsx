@@ -1,6 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import App from './App.tsx'
+import { App } from './App.tsx'
 import { secretClipboard, session } from './services.ts'
 import './styles/reset.css'
 import './styles/common.css'

@@ -22,7 +22,7 @@ interface EntryRowProps {
 }
 
 /** One entry card. The value is never put into an attribute (title, aria-label). */
-export function EntryRow({ entry }: EntryRowProps) {
+export const EntryRow = ({ entry }: EntryRowProps) => {
   const actions = useEntryActions(entry)
   const { menuContainerRef, ...menu } = useEntryMenu()
   const nameId = useId()

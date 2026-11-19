@@ -10,7 +10,7 @@ import { useLogin } from './useLogin.ts'
 
 const text = uk.auth
 
-export function LoginForm({ session, lastEmailStore, initialEmail }: CredentialsFormProps) {
+export const LoginForm = ({ session, lastEmailStore, initialEmail }: CredentialsFormProps) => {
   const form = useLogin({ session, lastEmailStore })
 
   return (

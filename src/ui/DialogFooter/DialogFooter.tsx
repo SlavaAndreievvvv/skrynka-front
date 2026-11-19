@@ -5,6 +5,6 @@ interface DialogFooterProps {
   children: ReactNode
 }
 
-export function DialogFooter({ children }: DialogFooterProps) {
+export const DialogFooter = ({ children }: DialogFooterProps) => {
   return <div className={styles.footer}>{children}</div>
 }

@@ -12,7 +12,7 @@ interface TextAreaProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>
   isMonospace?: boolean
 }
 
-export function TextArea({
+export const TextArea = ({
   label,
   name,
   error,
@@ -21,7 +21,7 @@ export function TextArea({
   isMonospace = false,
   className,
   ...textareaAttributes
-}: TextAreaProps) {
+}: TextAreaProps) => {
   const textareaId = useId()
   const hintId = `${textareaId}-hint`
   const errorId = `${textareaId}-error`

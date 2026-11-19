@@ -24,7 +24,7 @@
   ```
   Inside a feature: `ui → hooks → utils, entities`. Domain logic does not live here — it goes to `core/`.
   - **Components are thin**: markup plus one call to their hook. State, handlers, effects and calls into core live in `use<Something>.ts` **in the component's folder** when only that component uses it; a hook used by several components goes to `hooks/`. Decisions worth a test still go to `utils/` (hooks have no unit tests).
-  - **Hooks are arrow constants**, with arrow functions inside: `export const useEntryForm = ({ entry, onDone }: EntryFormOptions) => { … }`. They return one object; the component reads it as `form.handleSubmit`, `menu.isMenuOpen` (destructure a ref out of it: `const { menuContainerRef, ...menu } = useEntryMenu()`).
+  - **Components and hooks are arrow constants**, with arrow functions inside: `export const EntryForm = ({ entry, onDone }: EntryFormProps) => { … }`, `export const useEntryForm = (…) => { … }`; no `export default`. A hook returns one object; the component reads it as `form.handleSubmit`, `menu.isMenuOpen` (destructure a ref out of it: `const { menuContainerRef, ...menu } = useEntryMenu()`).
   - A React context object lives in `hooks/` next to the hook that reads it (`hooks/vaultContext.ts` + `hooks/useVault.ts`); the provider component is in `ui/`.
   - Browser-only helpers (they need `document`, e.g. `utils/downloadTextFile.ts`) may live in `utils/` without a unit test; their doc comment says so. Keep them tiny — every decision belongs in a tested pure function.
 - **A stylesheet always lives next to its component.** There are no shared `styles/` folders in features: when two components need the same layout, extract a component (e.g. `AuthForm` — the form frame used by `LoginForm` and `RegisterForm`).

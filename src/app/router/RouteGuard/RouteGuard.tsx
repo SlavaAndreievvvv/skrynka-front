@@ -9,7 +9,7 @@ interface RouteGuardProps {
   children: ReactNode
 }
 
-export function RouteGuard({ access, children }: RouteGuardProps) {
+export const RouteGuard = ({ access, children }: RouteGuardProps) => {
   const sessionSnapshot = useSessionSnapshot(session)
 
   const redirectPath = getRedirectPath(access, sessionSnapshot.status)

@@ -10,7 +10,7 @@ interface AuthFormProps {
   children: ReactNode
 }
 
-export function AuthForm({ title, onSubmit, onBlur, onChange, children }: AuthFormProps) {
+export const AuthForm = ({ title, onSubmit, onBlur, onChange, children }: AuthFormProps) => {
   return (
     <form className={styles.form} onSubmit={onSubmit} onBlur={onBlur} onChange={onChange} noValidate>
       {title && <h2 className={styles.title}>{title}</h2>}
