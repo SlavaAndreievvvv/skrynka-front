@@ -1,13 +1,13 @@
 /** User-facing text for every error class (see formatters/errorMessages.ts). */
 export const errors = {
-  invalidCredentials: 'Невірний email або майстер-пароль.',
+  invalidCredentials: 'Невірний email або пароль.',
   accountExists: 'Акаунт із цим email уже існує. Спробуйте увійти.',
   tooManyAttempts: 'Забагато спроб. Зачекайте хвилину й спробуйте знову.',
   tooManyRequests: 'Забагато запитів. Зачекайте хвилину й спробуйте знову.',
   weakMasterPassword: (minLength: number) =>
-    `Майстер-пароль має містити щонайменше ${minLength} символів.`,
+    `Пароль має містити щонайменше ${minLength} символів.`,
   sessionLocked: 'Сеанс завершено. Увійдіть знову.',
-  invalidCurrentPassword: 'Поточний майстер-пароль невірний. Нічого не змінено.',
+  invalidCurrentPassword: 'Поточний пароль невірний. Нічого не змінено.',
   vaultChanged:
     'Поки змінювався пароль, записи змінилися (можливо, в іншій вкладці). Нічого не змінено — спробуйте ще раз.',
   sessionExpired: 'Сесія завершилася. Увійдіть знову.',
