@@ -8,6 +8,11 @@ export const AUTH_PATH = {
   logout: '/auth/logout',
 } as const
 
+/** Authenticated (refreshable on 401) — deliberately not under /auth. */
+export const ACCOUNT_PATH = {
+  password: '/account/password',
+} as const
+
 export const ENTRIES_PATH = '/entries'
 
 export function buildEntryPath(id: string): string {

@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { hasFormProblems, validateLoginForm, validateRegistrationForm } from './credentialsForm.ts'
+import {
+  hasFormProblems,
+  validateLoginForm,
+  validatePasswordChangeForm,
+  validateRegistrationForm,
+} from './credentialsForm.ts'
 
 const VALID_REGISTRATION = {
   email: ' User@Example.com ',
@@ -65,5 +70,37 @@ describe('validateRegistrationForm', () => {
       'recoveryWarning',
     ])
     assert.equal(hasFormProblems(problems), true)
+  })
+})
+
+describe('validatePasswordChangeForm', () => {
+  const VALID_CHANGE = {
+    currentPassword: 'current master password',
+    newPassword: 'a brand new master password',
+    newPasswordConfirmation: 'a brand new master password',
+  }
+
+  it('accepts a present current password and a long, new, confirmed new password', () => {
+    assert.deepEqual(validatePasswordChangeForm(VALID_CHANGE), {})
+  })
+
+  it('requires the current password', () => {
+    assert.deepEqual(validatePasswordChangeForm({ ...VALID_CHANGE, currentPassword: '' }), {
+      currentPassword: 'password-missing',
+    })
+  })
+
+  it('the new password must be long enough and differ from the current one', () => {
+    const short = validatePasswordChangeForm({ ...VALID_CHANGE, newPassword: 'short', newPasswordConfirmation: 'short' })
+    assert.deepEqual(short, { newPassword: 'password-too-short' })
+    const same = { ...VALID_CHANGE, newPassword: VALID_CHANGE.currentPassword, newPasswordConfirmation: VALID_CHANGE.currentPassword }
+    assert.deepEqual(validatePasswordChangeForm(same), { newPassword: 'password-unchanged' })
+  })
+
+  it('requires the confirmation to match exactly', () => {
+    assert.deepEqual(
+      validatePasswordChangeForm({ ...VALID_CHANGE, newPasswordConfirmation: VALID_CHANGE.newPassword + ' ' }),
+      { newPasswordConfirmation: 'passwords-differ' },
+    )
   })
 })

@@ -8,6 +8,7 @@ const MESSAGE_BY_PROBLEM: Record<CredentialsFormProblem, string> = {
   'email-invalid': messages.emailInvalid,
   'password-missing': messages.passwordMissing,
   'password-too-short': messages.passwordTooShort(MIN_MASTER_PASSWORD_LENGTH),
+  'password-unchanged': messages.passwordUnchanged,
   'passwords-differ': messages.passwordsDiffer,
   'warning-not-accepted': messages.warningNotAccepted,
 }

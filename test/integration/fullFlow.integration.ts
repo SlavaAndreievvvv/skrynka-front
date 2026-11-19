@@ -125,6 +125,35 @@ describe('full flow against a running backend', {
     await assert.rejects(vault.remove(created.id), EntryNotFoundError)
   })
 
+  it('master-password change: data re-encrypted, old password and other devices stop working', async () => {
+    const newPassword = 'integration NEW master password'
+    const vault = createVault({ api, session })
+    const created = await vault.create({ name: 'PW-NAME', label: 'password', value: 'PW-SECRET 🔐' })
+
+    const otherApi = createApiClient({ fetch: createCookieJarFetch().fetch, baseUrl: BASE_URL })
+    const otherDevice = createSession(otherApi)
+    await otherDevice.unlock(email, password)
+
+    await session.changeMasterPassword(password, newPassword)
+
+    // This tab goes on with the new key; nothing was lost.
+    const { entries, unreadableCount } = await vault.load()
+    assert.deepEqual(entries.map((entry) => entry.value), ['PW-SECRET 🔐'])
+    assert.equal(unreadableCount, 0)
+
+    // The other device still holds the old key: its next request ends its session.
+    await assert.rejects(otherApi.entries.list(), SessionExpiredError)
+    assert.equal(otherDevice.getSnapshot().status, 'locked')
+
+    // Only the new password opens the vault now.
+    const freshDevice = createSession(createApiClient({ fetch: createCookieJarFetch().fetch, baseUrl: BASE_URL }))
+    await assert.rejects(freshDevice.unlock(email, password), InvalidCredentialsError)
+    await freshDevice.unlock(email, newPassword)
+    await freshDevice.lock()
+
+    await vault.remove(created.id)
+  })
+
   it('registering the same email again → conflict, session unaffected', async () => {
     const other = createSession(createApiClient({ fetch: createCookieJarFetch().fetch, baseUrl: BASE_URL }))
     await assert.rejects(other.register(email, password), AccountExistsError)

@@ -7,9 +7,11 @@ describe('core/session public API', () => {
     assert.deepEqual(Object.keys(session).sort(), [
       'AccountExistsError',
       'InvalidCredentialsError',
+      'InvalidCurrentPasswordError',
       'MIN_MASTER_PASSWORD_LENGTH',
       'SessionLockedError',
       'TooManyAttemptsError',
+      'VaultChangedError',
       'WeakMasterPasswordError',
       'createLastEmailStore',
       'createSession',
@@ -18,6 +20,7 @@ describe('core/session public API', () => {
       'isMasterPasswordLongEnough',
       'normalizeEmail',
       'validateLoginForm',
+      'validatePasswordChangeForm',
       'validateRegistrationForm',
     ])
   })

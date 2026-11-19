@@ -22,6 +22,18 @@ export const profile = {
   autoLogoutNote: (minutes: number) => `Автоматичний вихід після ${minutes} хв без активності.`,
   clipboardNote: (seconds: number) => `Скопійовані значення стираються з буфера обміну через ${seconds} с.`,
 
+  changePasswordTitle: 'Змінити майстер-пароль',
+  changePasswordNote:
+    'Усі записи буде перешифровано новим ключем прямо у вашому браузері. Інші пристрої та вкладки вийдуть з акаунта.',
+  currentPasswordLabel: 'Поточний майстер-пароль',
+  newPasswordLabel: 'Новий майстер-пароль',
+  newPasswordConfirmationLabel: 'Повторіть новий майстер-пароль',
+  changePasswordSubmit: 'Змінити пароль',
+  changePasswordBusy: 'Перешифровуємо записи…',
+  passwordChanged: 'Майстер-пароль змінено.',
+  passwordChangedBackupNote:
+    'Старі бекапи відкриваються лише старим паролем — експортуйте новий нижче.',
+
   backupTitle: 'Резервна копія',
   backupNote:
     'Файл містить лише зашифровані записи та параметри ключа. Прочитати його можна тільки з вашим майстер-паролем.',

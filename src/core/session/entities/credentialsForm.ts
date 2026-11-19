@@ -10,10 +10,17 @@ export interface RegistrationFormInput extends LoginFormInput {
   isRecoveryWarningAccepted: boolean
 }
 
+export interface PasswordChangeFormInput {
+  currentPassword: string
+  newPassword: string
+  newPasswordConfirmation: string
+}
+
 export type CredentialsFormProblem =
   | 'email-invalid'
   | 'password-missing'
   | 'password-too-short'
+  | 'password-unchanged'
   | 'passwords-differ'
   | 'warning-not-accepted'
 
@@ -23,6 +30,9 @@ export interface CredentialsFormProblems {
   password?: CredentialsFormProblem
   passwordConfirmation?: CredentialsFormProblem
   recoveryWarning?: CredentialsFormProblem
+  currentPassword?: CredentialsFormProblem
+  newPassword?: CredentialsFormProblem
+  newPasswordConfirmation?: CredentialsFormProblem
 }
 
 export function hasFormProblems(problems: CredentialsFormProblems): boolean {
@@ -45,5 +55,26 @@ export function validateRegistrationForm(input: RegistrationFormInput): Credenti
     problems.passwordConfirmation = 'passwords-differ'
   }
   if (!input.isRecoveryWarningAccepted) problems.recoveryWarning = 'warning-not-accepted'
+  return problems
+}
+
+function findNewPasswordProblem({
+  currentPassword,
+  newPassword,
+}: PasswordChangeFormInput): CredentialsFormProblem | undefined {
+  if (!isMasterPasswordLongEnough(newPassword)) return 'password-too-short'
+  if (newPassword === currentPassword) return 'password-unchanged'
+  return undefined
+}
+
+/** The current password is only checked for presence; whether it is right is the server's answer. */
+export function validatePasswordChangeForm(input: PasswordChangeFormInput): CredentialsFormProblems {
+  const problems: CredentialsFormProblems = {}
+  if (input.currentPassword === '') problems.currentPassword = 'password-missing'
+  const newPasswordProblem = findNewPasswordProblem(input)
+  if (newPasswordProblem) problems.newPassword = newPasswordProblem
+  if (input.newPasswordConfirmation !== input.newPassword) {
+    problems.newPasswordConfirmation = 'passwords-differ'
+  }
   return problems
 }

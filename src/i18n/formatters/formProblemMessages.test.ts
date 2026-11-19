@@ -9,6 +9,7 @@ describe('getFormProblemMessage', () => {
       'email-invalid',
       'password-missing',
       'password-too-short',
+      'password-unchanged',
       'passwords-differ',
       'warning-not-accepted',
     ]

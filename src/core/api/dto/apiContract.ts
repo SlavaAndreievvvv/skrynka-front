@@ -36,3 +36,18 @@ export interface EntryRecord extends EntryPayload {
   createdAt: string
   updatedAt: string
 }
+
+/** An entry encrypted with the new key during a master-password change. */
+export interface ReencryptedEntry extends EntryPayload {
+  id: string
+}
+
+export interface ChangePasswordRequest {
+  /** Fresh proof of the current master password (HKDF-derived, never the password). */
+  currentAuthKey: string
+  newAuthKey: string
+  newKdfSalt: string
+  newKdfIterations: number
+  /** Every entry of the account: re-encrypted, or unchanged when unreadable. */
+  entries: ReencryptedEntry[]
+}

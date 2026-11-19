@@ -10,8 +10,10 @@ import { DecryptionError } from '#core/crypto/index.ts'
 import {
   AccountExistsError,
   InvalidCredentialsError,
+  InvalidCurrentPasswordError,
   SessionLockedError,
   TooManyAttemptsError,
+  VaultChangedError,
   WeakMasterPasswordError,
 } from '#core/session/index.ts'
 import {
@@ -33,6 +35,8 @@ describe('getErrorMessage', () => {
       [new TooManyAttemptsError(), messages.tooManyAttempts],
       [new WeakMasterPasswordError(), messages.weakMasterPassword(10)],
       [new SessionLockedError(), messages.sessionLocked],
+      [new InvalidCurrentPasswordError(), messages.invalidCurrentPassword],
+      [new VaultChangedError(), messages.vaultChanged],
       [new EntryTooLargeError(), messages.entryTooLarge],
       [new EntryNotFoundError(), messages.entryNotFound],
       [new TooManyRequestsError(), messages.tooManyRequests],

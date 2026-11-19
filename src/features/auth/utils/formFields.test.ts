@@ -7,6 +7,7 @@ import {
   readFormFlag,
   readFormText,
   readLoginForm,
+  readPasswordChangeForm,
   readRegistrationForm,
 } from './formFields.ts'
 
@@ -53,16 +54,31 @@ describe('form readers', () => {
   })
 })
 
+describe('readPasswordChangeForm', () => {
+  it('reads the three password inputs', () => {
+    const formData = buildFormData({
+      [AUTH_FIELD.currentPassword]: 'old',
+      [AUTH_FIELD.newPassword]: 'new',
+      [AUTH_FIELD.newPasswordConfirmation]: 'new2',
+    })
+    assert.deepEqual(readPasswordChangeForm(formData), {
+      currentPassword: 'old',
+      newPassword: 'new',
+      newPasswordConfirmation: 'new2',
+    })
+  })
+})
+
 describe('field names', () => {
   it('isAuthField accepts only the auth inputs', () => {
     assert.equal(isAuthField(AUTH_FIELD.passwordConfirmation), true)
     assert.equal(isAuthField('generator-length'), false)
   })
 
-  it('isSecretField marks only the password inputs', () => {
+  it('isSecretField marks every password input and nothing else', () => {
     assert.deepEqual(
-      Object.values(AUTH_FIELD).filter(isSecretField),
-      [AUTH_FIELD.password, AUTH_FIELD.passwordConfirmation],
+      Object.values(AUTH_FIELD).filter((field) => !isSecretField(field)),
+      [AUTH_FIELD.email, AUTH_FIELD.recoveryWarning],
     )
   })
 })

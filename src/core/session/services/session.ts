@@ -1,5 +1,6 @@
-import type { ApiClient } from '#core/api/index.ts'
+import type { ApiClient, EntryRecord, ReencryptedEntry } from '#core/api/index.ts'
 import {
+  DecryptionError,
   DEFAULT_KDF_ITERATIONS,
   decryptJson,
   deriveKeys,
@@ -11,11 +12,14 @@ import {
 import { isMasterPasswordLongEnough, normalizeEmail } from '../entities/credentials.ts'
 import { LOCKED_SNAPSHOT, type SessionSnapshot } from '../entities/sessionSnapshot.ts'
 import { mapAuthError } from '../errors/mapAuthError.ts'
+import { mapPasswordChangeError } from '../errors/mapPasswordChangeError.ts'
 import { SessionLockedError } from '../errors/sessionLockedError.ts'
 import { WeakMasterPasswordError } from '../errors/weakMasterPasswordError.ts'
 
 /** The slice of the API client a session needs (easy to fake in tests). */
-export type SessionApi = Pick<ApiClient, 'auth' | 'onSessionExpired'>
+export type SessionApi = Pick<ApiClient, 'auth' | 'account' | 'onSessionExpired'> & {
+  entries: Pick<ApiClient['entries'], 'list'>
+}
 
 export interface Session {
   /** Stable object until the session changes (for useSyncExternalStore). */
@@ -25,6 +29,13 @@ export interface Session {
   register(email: string, password: string): Promise<void>
   /** prelogin → derive keys → login. Throws InvalidCredentialsError, …; stays locked on failure. */
   unlock(email: string, password: string): Promise<void>
+  /**
+   * Re-encrypts every entry with a key from `newPassword` and swaps the
+   * credentials on the server in one transaction; other sessions end.
+   * Throws WeakMasterPasswordError, InvalidCurrentPasswordError,
+   * VaultChangedError, SessionLockedError, …; on failure nothing changed.
+   */
+  changeMasterPassword(currentPassword: string, newPassword: string): Promise<void>
   /** Forgets the key and revokes the server session. Never fails; safe when already locked. */
   lock(): Promise<void>
   /** Throw SessionLockedError while locked. */
@@ -92,6 +103,53 @@ export function createSession(api: SessionApi): Session {
     await openSession({ startedIn, email, kdf, encKey: derivedEncKey })
   }
 
+  /** An entry the current key cannot read stays as it is: nothing is lost that was not lost already. */
+  async function reencryptEntry(
+    entryRecord: EntryRecord,
+    keys: { currentKey: CryptoKey; newKey: CryptoKey },
+  ): Promise<ReencryptedEntry> {
+    const { id, iv, ciphertext } = entryRecord
+    let entryData: unknown
+    try {
+      entryData = await decryptJson(keys.currentKey, entryRecord)
+    } catch (error) {
+      if (!(error instanceof DecryptionError)) throw error
+      return { id, iv, ciphertext }
+    }
+    return { id, ...(await encryptJson(keys.newKey, entryData)) }
+  }
+
+  async function rotateMasterPassword(currentPassword: string, newPassword: string) {
+    const startedIn = generation
+    const currentKey = getEncKey()
+    const openSnapshot = snapshot
+    if (openSnapshot.status !== 'unlocked') throw new SessionLockedError()
+
+    const { authKey: currentAuthKey } = await deriveKeys(currentPassword, openSnapshot.kdf)
+    const newKdf: KdfParams = { kdfSalt: generateSalt(), kdfIterations: DEFAULT_KDF_ITERATIONS }
+    const { encKey: newKey, authKey: newAuthKey } = await deriveKeys(newPassword, newKdf)
+    const entryRecords = await api.entries.list()
+    const entries = await Promise.all(
+      entryRecords.map((entryRecord) => reencryptEntry(entryRecord, { currentKey, newKey })),
+    )
+    await api.account.changePassword({
+      currentAuthKey,
+      newAuthKey,
+      newKdfSalt: newKdf.kdfSalt,
+      newKdfIterations: newKdf.kdfIterations,
+      entries,
+    })
+
+    // Locked meanwhile: the server already has the new password, but this
+    // session must not reopen — drop the token the change just stored.
+    if (startedIn !== generation) {
+      await api.auth.logout()
+      throw new SessionLockedError()
+    }
+    encKey = newKey
+    publishSnapshot({ ...openSnapshot, kdf: newKdf })
+  }
+
   function getEncKey(): CryptoKey {
     if (!encKey) throw new SessionLockedError()
     return encKey
@@ -119,6 +177,15 @@ export function createSession(api: SessionApi): Session {
         await signIn(normalizeEmail(email), password)
       } catch (error) {
         throw mapAuthError(error)
+      }
+    },
+
+    async changeMasterPassword(currentPassword, newPassword) {
+      if (!isMasterPasswordLongEnough(newPassword)) throw new WeakMasterPasswordError()
+      try {
+        await rotateMasterPassword(currentPassword, newPassword)
+      } catch (error) {
+        throw mapPasswordChangeError(error)
       }
     },
 

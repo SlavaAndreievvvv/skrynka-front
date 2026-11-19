@@ -1,4 +1,8 @@
-import type { LoginFormInput, RegistrationFormInput } from '#core/session/index.ts'
+import type {
+  LoginFormInput,
+  PasswordChangeFormInput,
+  RegistrationFormInput,
+} from '#core/session/index.ts'
 
 /** Input names shared by the auth forms (they match the keys of CredentialsFormProblems). */
 export const AUTH_FIELD = {
@@ -6,12 +10,21 @@ export const AUTH_FIELD = {
   password: 'password',
   passwordConfirmation: 'passwordConfirmation',
   recoveryWarning: 'recoveryWarning',
+  currentPassword: 'currentPassword',
+  newPassword: 'newPassword',
+  newPasswordConfirmation: 'newPasswordConfirmation',
 } as const
 
 export type AuthField = (typeof AUTH_FIELD)[keyof typeof AUTH_FIELD]
 
 const AUTH_FIELDS: readonly string[] = Object.values(AUTH_FIELD)
-const SECRET_FIELDS = [AUTH_FIELD.password, AUTH_FIELD.passwordConfirmation] as const
+const SECRET_FIELDS = [
+  AUTH_FIELD.password,
+  AUTH_FIELD.passwordConfirmation,
+  AUTH_FIELD.currentPassword,
+  AUTH_FIELD.newPassword,
+  AUTH_FIELD.newPasswordConfirmation,
+] as const
 
 export function isAuthField(name: string): name is AuthField {
   return AUTH_FIELDS.includes(name)
@@ -44,6 +57,14 @@ export function readRegistrationForm(formData: FormData): RegistrationFormInput 
     ...readLoginForm(formData),
     passwordConfirmation: readFormText(formData, AUTH_FIELD.passwordConfirmation),
     isRecoveryWarningAccepted: readFormFlag(formData, AUTH_FIELD.recoveryWarning),
+  }
+}
+
+export function readPasswordChangeForm(formData: FormData): PasswordChangeFormInput {
+  return {
+    currentPassword: readFormText(formData, AUTH_FIELD.currentPassword),
+    newPassword: readFormText(formData, AUTH_FIELD.newPassword),
+    newPasswordConfirmation: readFormText(formData, AUTH_FIELD.newPasswordConfirmation),
   }
 }
 

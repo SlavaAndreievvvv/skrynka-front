@@ -1,9 +1,15 @@
-import { ApiError, type LoginRequest, type RegisterRequest } from '#core/api/index.ts'
+import {
+  ApiError,
+  type ChangePasswordRequest,
+  type EntryRecord,
+  type LoginRequest,
+  type RegisterRequest,
+} from '#core/api/index.ts'
 import { VECTOR_V1 } from '#core/crypto/testing/vectorV1.ts'
 import type { SessionApi } from '../services/session.ts'
 
 export interface ApiCall {
-  method: 'prelogin' | 'register' | 'login' | 'logout'
+  method: 'prelogin' | 'register' | 'login' | 'logout' | 'listEntries' | 'changePassword'
   args: unknown[]
 }
 
@@ -17,6 +23,11 @@ export function createFakeSessionApi(
     beforeLogin?: () => Promise<void>
     /** Makes /auth/register fail with this HTTP status. */
     registerStatus?: number
+    /** What GET /entries returns. */
+    entryRecords?: EntryRecord[]
+    beforeChangePassword?: () => Promise<void>
+    /** Makes /account/password fail with this HTTP status. */
+    changePasswordStatus?: number
   } = {},
 ) {
   const calls: ApiCall[] = []
@@ -44,6 +55,21 @@ export function createFakeSessionApi(
         calls.push({ method: 'logout', args: [] })
       },
     },
+    account: {
+      async changePassword(request: ChangePasswordRequest) {
+        calls.push({ method: 'changePassword', args: [request] })
+        await options.beforeChangePassword?.()
+        if (options.changePasswordStatus) {
+          throw new ApiError(options.changePasswordStatus, '/account/password')
+        }
+      },
+    },
+    entries: {
+      async list() {
+        calls.push({ method: 'listEntries', args: [] })
+        return options.entryRecords ?? []
+      },
+    },
     onSessionExpired(listener) {
       expire = listener
       return () => {
@@ -56,6 +82,9 @@ export function createFakeSessionApi(
     api,
     calls,
     methods: () => calls.map((c) => c.method),
+    /** The request /account/password received (the last one). */
+    changePasswordRequest: () =>
+      calls.filter((c) => c.method === 'changePassword').at(-1)?.args[0] as ChangePasswordRequest | undefined,
     /** Simulates the API client giving up on refreshing the session. */
     expireSession: () => expire?.(),
   }

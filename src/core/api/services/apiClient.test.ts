@@ -170,6 +170,59 @@ describe('createApiClient', () => {
     })
   })
 
+  describe('account.changePassword', () => {
+    const request = {
+      currentAuthKey: 'current',
+      newAuthKey: 'new',
+      newKdfSalt: 'c2FsdA==',
+      newKdfIterations: 600000,
+      entries: [{ id: ENTRY.id, iv: ENTRY.iv, ciphertext: 'BBBB' }],
+    }
+
+    it('sends the request with the access token and continues with the token it returns', async () => {
+      let latestToken = ''
+      const { api, fake } = createFakeBackend({
+        'POST /account/password': (r) => {
+          if (r.headers.get('authorization') !== 'Bearer token-1') return { status: 401 }
+          latestToken = 'token-after-change'
+          return { status: 200, body: { accessToken: latestToken } }
+        },
+        'GET /entries': (r) =>
+          r.headers.get('authorization') === `Bearer ${latestToken}`
+            ? { status: 200, body: [] }
+            : { status: 401 },
+      })
+      await login(api)
+      await api.account.changePassword(request)
+      assert.deepEqual(fake.requests.at(-1)?.body, request)
+      assert.deepEqual(await api.entries.list(), [])
+    })
+
+    it('an expired access token is refreshed and the change retried, like any protected call', async () => {
+      const { api, fake, expireAllTokens } = createFakeBackend({
+        'POST /account/password': (r) =>
+          // expireAllTokens() skips token-2, so the refresh issues token-3.
+          r.headers.get('authorization') === 'Bearer token-3'
+            ? { status: 200, body: { accessToken: 'token-after-change' } }
+            : { status: 401 },
+      })
+      await login(api)
+      expireAllTokens()
+      await api.account.changePassword(request)
+      assert.deepEqual(
+        fake.requests.map((r) => `${r.method} ${r.path}`).slice(-3),
+        ['POST /account/password', 'POST /auth/refresh', 'POST /account/password'],
+      )
+    })
+
+    it('a 403 (wrong current password) is an error, not a refresh trigger', async () => {
+      const { api, fake } = createFakeBackend({ 'POST /account/password': () => ({ status: 403 }) })
+      await login(api)
+      await assert.rejects(api.account.changePassword(request), { name: 'ApiError', status: 403 })
+      assert.equal(fake.requests.filter((r) => r.path === '/auth/refresh').length, 0)
+    })
+  })
+
   describe('entries', () => {
     it('create sends the encrypted payload and validates the response', async () => {
       const { api, fake } = createFakeBackend()

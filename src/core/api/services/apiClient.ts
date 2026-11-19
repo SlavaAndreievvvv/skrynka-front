@@ -1,11 +1,18 @@
 import type {
+  ChangePasswordRequest,
   EntryPayload,
   EntryRecord,
   KdfParamsResponse,
   LoginRequest,
   RegisterRequest,
 } from '../dto/apiContract.ts'
-import { API_BASE_URL, AUTH_PATH, buildEntryPath, ENTRIES_PATH } from '../entities/apiPaths.ts'
+import {
+  ACCOUNT_PATH,
+  API_BASE_URL,
+  AUTH_PATH,
+  buildEntryPath,
+  ENTRIES_PATH,
+} from '../entities/apiPaths.ts'
 import { HTTP_STATUS } from '../entities/httpStatus.ts'
 import { hasStatus } from '../errors/apiError.ts'
 import { SessionExpiredError } from '../errors/sessionExpiredError.ts'
@@ -25,6 +32,13 @@ export interface ApiClient {
     login(request: LoginRequest): Promise<void>
     /** Never fails: the token is dropped locally even if the request does. */
     logout(): Promise<void>
+  }
+  account: {
+    /**
+     * Swaps credentials and every entry in one server transaction. All other
+     * sessions end; this one continues with the access token from the response.
+     */
+    changePassword(request: ChangePasswordRequest): Promise<void>
   }
   /** On an unrecoverable 401 these throw SessionExpiredError (after notifying listeners). */
   entries: {
@@ -97,6 +111,12 @@ export function createApiClient({
         } catch {
           // Best effort: locally the session is already gone.
         }
+      },
+    },
+    account: {
+      async changePassword(request) {
+        const path = ACCOUNT_PATH.password
+        tokens.set(parseAccessToken(await sendAuthorized({ method: 'POST', path, body: request }), path))
       },
     },
     entries: {

@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { deriveKeys } from '#core/crypto/index.ts'
+import { DecryptionError, decryptJson, deriveKeys } from '#core/crypto/index.ts'
 import { VECTOR_V1 as V } from '#core/crypto/testing/vectorV1.ts'
 import { AccountExistsError, InvalidCredentialsError } from '../errors/authErrors.ts'
+import { InvalidCurrentPasswordError, VaultChangedError } from '../errors/passwordChangeErrors.ts'
 import { SessionLockedError } from '../errors/sessionLockedError.ts'
 import { WeakMasterPasswordError } from '../errors/weakMasterPasswordError.ts'
 import { createFakeSessionApi } from '../testing/fakeSessionApi.ts'
@@ -148,6 +149,91 @@ describe('createSession', () => {
         email: 'new@example.com',
         kdf: { kdfSalt: request.kdfSalt, kdfIterations: 600_000 },
       })
+    })
+  })
+
+  describe('changeMasterPassword', () => {
+    const NEW_PASSWORD = 'a completely new master password'
+    const READABLE = {
+      id: '6f1c2c0e-1b7d-4c41-9a51-3f3a5a2b9c10',
+      ...V.entry,
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+    }
+    /** Not decryptable with the vector key: must travel unchanged. */
+    const UNREADABLE = { ...READABLE, id: '7a2d3d1f-2c8e-4d52-8b62-4e4b6b3cad21', ciphertext: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' }
+
+    async function setupUnlocked(options: Parameters<typeof createFakeSessionApi>[0] = {}) {
+      const context = setup({ entryRecords: [READABLE, UNREADABLE], ...options })
+      await context.session.unlock(EMAIL, V.password)
+      return context
+    }
+
+    it('re-encrypts every readable entry with the new key, keeps unreadable ones, then uses the new key', async () => {
+      const { session, calls, changePasswordRequest } = await setupUnlocked()
+      await session.changeMasterPassword(V.password, NEW_PASSWORD)
+
+      const request = changePasswordRequest()
+      assert.ok(request)
+      assert.equal(request.currentAuthKey, V.authKey)
+      assert.equal(request.newKdfIterations, 600_000)
+      assert.notEqual(request.newKdfSalt, V.kdfSalt)
+      const newKeys = await deriveKeys(NEW_PASSWORD, { kdfSalt: request.newKdfSalt, kdfIterations: 600_000 })
+      assert.equal(request.newAuthKey, newKeys.authKey)
+
+      const [reencrypted, untouched] = request.entries
+      assert.equal(reencrypted.id, READABLE.id)
+      assert.notEqual(reencrypted.iv, READABLE.iv)
+      assert.deepEqual(await decryptJson(newKeys.encKey, reencrypted), V.plaintext)
+      assert.deepEqual(untouched, { id: UNREADABLE.id, iv: UNREADABLE.iv, ciphertext: UNREADABLE.ciphertext })
+
+      // Nothing secret on the wire: neither password nor any plaintext field.
+      const wire = JSON.stringify(calls)
+      for (const secret of [V.password, NEW_PASSWORD, V.plaintext.value, V.plaintext.name, V.plaintext.note]) {
+        assert.ok(!wire.includes(secret), secret)
+      }
+
+      assert.deepEqual(session.getSnapshot(), {
+        status: 'unlocked',
+        email: EMAIL,
+        kdf: { kdfSalt: request.newKdfSalt, kdfIterations: 600_000 },
+      })
+      assert.deepEqual(await session.decrypt(reencrypted), V.plaintext)
+      await assert.rejects(session.decrypt(READABLE), DecryptionError)
+    })
+
+    it('rejects a short new password before any work', async () => {
+      const { session, methods } = await setupUnlocked()
+      await assert.rejects(session.changeMasterPassword(V.password, 'short'), WeakMasterPasswordError)
+      assert.deepEqual(methods(), ['prelogin', 'login'])
+    })
+
+    it('a wrong current password (403) → InvalidCurrentPasswordError, the old key keeps working', async () => {
+      const { session } = await setupUnlocked({ changePasswordStatus: 403 })
+      const before = session.getSnapshot()
+      await assert.rejects(session.changeMasterPassword('wrong current password', NEW_PASSWORD), InvalidCurrentPasswordError)
+      assert.equal(session.getSnapshot(), before)
+      assert.deepEqual(await session.decrypt(READABLE), V.plaintext)
+    })
+
+    it('a vault changed meanwhile (409) → VaultChangedError', async () => {
+      const { session } = await setupUnlocked({ changePasswordStatus: 409 })
+      await assert.rejects(session.changeMasterPassword(V.password, NEW_PASSWORD), VaultChangedError)
+    })
+
+    it('locked during the change: stays locked and drops the token the change stored', async () => {
+      let lockDuringChange = async () => {}
+      const { session, methods } = await setupUnlocked({ beforeChangePassword: () => lockDuringChange() })
+      lockDuringChange = () => session.lock()
+      await assert.rejects(session.changeMasterPassword(V.password, NEW_PASSWORD), SessionLockedError)
+      assert.equal(session.getSnapshot().status, 'locked')
+      assert.equal(methods().at(-1), 'logout')
+    })
+
+    it('needs an open session', async () => {
+      const { session, calls } = setup()
+      await assert.rejects(session.changeMasterPassword(V.password, NEW_PASSWORD), SessionLockedError)
+      assert.equal(calls.length, 0)
     })
   })
 })

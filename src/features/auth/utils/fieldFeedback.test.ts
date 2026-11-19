@@ -34,7 +34,7 @@ describe('touched fields', () => {
     assert.equal(addTouchedField(touched, AUTH_FIELD.email), touched)
   })
 
-  it('removeSecretFields forgets both password fields and keeps the rest', () => {
+  it('removeSecretFields forgets every password field and keeps the rest', () => {
     const touched = new Set<AuthField>(Object.values(AUTH_FIELD))
     assert.deepEqual([...removeSecretFields(touched)], [AUTH_FIELD.email, AUTH_FIELD.recoveryWarning])
   })

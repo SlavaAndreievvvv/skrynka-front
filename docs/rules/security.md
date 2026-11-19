@@ -14,6 +14,7 @@ Never break these without an explicit request from the user. If a task seems to 
 
 - `localStorage` may hold **only the last email**. No `sessionStorage`, no IndexedDB for anything sensitive.
 - Plaintext entry data goes to the server only via `session.encrypt(...)` → `{ iv, ciphertext }`.
+- Master-password change (`session.changeMasterPassword`): both passwords stay in that call; every entry is decrypted with the current key and re-encrypted with the new one inside `core/session` (unreadable ones travel unchanged); only authKeys, the new salt and ciphertext reach `/account/password`. The new key replaces the old one only after the server confirmed; a lock meanwhile wins.
 - Errors carry no secrets: `ApiError` has status + path, `DecryptionError` has no details. Do not attach request bodies, keys or plaintext to errors or logs.
 
 ## Crypto
