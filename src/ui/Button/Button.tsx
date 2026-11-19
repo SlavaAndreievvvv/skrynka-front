@@ -39,6 +39,8 @@ export function Button({
 }: ButtonProps) {
   const buttonClassName = clsx(styles.button, styles[variant], size === 'sm' && styles.small, className)
   const iconElement = icon && <Icon name={icon} />
+  // Only a button that can be busy reserves room for the spinner.
+  const canBeBusy = isBusy || busyLabel !== undefined
   return (
     <button
       {...buttonAttributes}
@@ -58,10 +60,12 @@ export function Button({
             {reservedLabel}
           </span>
         )}
-        <span className={styles.layer} aria-hidden={!isBusy}>
-          <span className={styles.spinner} />
-          {busyLabel ?? children}
-        </span>
+        {canBeBusy && (
+          <span className={styles.layer} aria-hidden={!isBusy}>
+            <span className={styles.spinner} />
+            {busyLabel ?? children}
+          </span>
+        )}
       </span>
     </button>
   )

@@ -23,7 +23,9 @@ export function RemoveEntryDialog({ entry, isOpen, onClose }: RemoveEntryDialogP
   const [isRemoving, setIsRemoving] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string>()
 
+  // Stays open while the request runs, so its outcome is never shown in a dialog opened later.
   function handleClose() {
+    if (isRemoving) return
     setErrorMessage(undefined)
     onClose()
   }
@@ -47,7 +49,7 @@ export function RemoveEntryDialog({ entry, isOpen, onClose }: RemoveEntryDialogP
         <FormError message={errorMessage} />
       </DialogBody>
       <DialogFooter>
-        <Button variant="secondary" onClick={handleClose}>
+        <Button variant="secondary" disabled={isRemoving} onClick={handleClose}>
           {text.cancelButton}
         </Button>
         <Button variant="danger" icon="trash" isBusy={isRemoving} busyLabel={text.removeBusy} onClick={handleRemove}>

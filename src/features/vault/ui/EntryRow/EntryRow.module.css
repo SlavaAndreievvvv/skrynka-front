@@ -35,7 +35,7 @@
   background: var(--surface-2);
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 0.8125em;
+  font-size: var(--font-size-small);
   line-height: 1;
   white-space: nowrap;
 }
@@ -123,6 +123,8 @@
   font-family: var(--font-mono);
   font-size: var(--font-size-small);
   letter-spacing: 0.02em;
+  /* Spaces in a secret are part of it: never collapse them. */
+  white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
@@ -138,7 +140,6 @@
   max-height: 12rem;
   padding: var(--space-2) var(--space-3);
   line-height: 1.55;
-  white-space: pre-wrap;
   overflow: auto;
 }
 
@@ -186,33 +187,32 @@
   }
 }
 
+/* A thin native <progress>: the browser parts are restyled to the design's bar. */
 .copiedBar {
+  width: 100%;
   height: 2px;
   overflow: hidden;
+  border: 0;
   border-radius: 2px;
   background: var(--border);
+  color: var(--accent);
+  appearance: none;
 
-  /* 30 s = the clipboard timeout of core/clipboard. */
-  & > span {
-    display: block;
-    height: 100%;
+  &::-webkit-progress-bar {
+    background: var(--border);
+  }
+
+  &::-webkit-progress-value {
     background: var(--accent);
-    transform-origin: left;
-    animation: drain 30s linear forwards;
+    transition: width 1s linear;
 
     @media (prefers-reduced-motion: reduce) {
-      animation-timing-function: steps(30);
+      transition: none;
     }
   }
-}
 
-@keyframes drain {
-  from {
-    transform: scaleX(1);
-  }
-
-  to {
-    transform: scaleX(0);
+  &::-moz-progress-bar {
+    background: var(--accent);
   }
 }
 

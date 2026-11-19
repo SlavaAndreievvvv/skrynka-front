@@ -11,7 +11,7 @@ import { uk } from '#i18n/index.ts'
 import { Button } from '#ui/Button/index.ts'
 import { Checkbox } from '#ui/Checkbox/index.ts'
 import { Icon } from '#ui/Icon/index.ts'
-import { hasEnabledCharset, parsePasswordLength } from '../../utils/passwordGeneratorForm.ts'
+import { clampPasswordLength, hasEnabledCharset, parsePasswordLength } from '../../utils/passwordGeneratorForm.ts'
 import styles from './PasswordGenerator.module.css'
 
 const text = uk.vault.generator
@@ -70,7 +70,7 @@ export function PasswordGenerator({ onGenerate }: PasswordGeneratorProps) {
           type="range"
           min={MIN_PASSWORD_LENGTH}
           max={MAX_PASSWORD_LENGTH}
-          value={length ?? DEFAULT_LENGTH}
+          value={clampPasswordLength(lengthText) ?? DEFAULT_LENGTH}
           onChange={handleLengthChange}
         />
         <input

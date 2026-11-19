@@ -1,12 +1,13 @@
 import { clsx } from 'clsx'
 import { useCallback, useId, useRef, useState } from 'react'
+import { CLIPBOARD_CLEAR_MS } from '#core/clipboard/index.ts'
 import type { VaultEntry } from '#core/vault/index.ts'
 import { uk } from '#i18n/index.ts'
 import { Button } from '#ui/Button/index.ts'
 import { Dialog } from '#ui/Dialog/index.ts'
 import { Icon } from '#ui/Icon/index.ts'
 import { IconButton } from '#ui/IconButton/index.ts'
-import { useMenuDismiss } from '../../hooks/useMenuDismiss.ts'
+import { focusMenuTrigger, useMenuDismiss } from '../../hooks/useMenuDismiss.ts'
 import { useVault } from '../../hooks/useVault.ts'
 import { EntryForm } from '../EntryForm/index.ts'
 import { RemoveEntryDialog } from '../RemoveEntryDialog/index.ts'
@@ -15,6 +16,10 @@ import styles from './EntryRow.module.css'
 const text = uk.vault
 
 type EntryDialogName = 'edit' | 'remove'
+
+const MS_PER_SECOND = 1000
+/** The bar follows the real countdown (seconds left), so it cannot drift from the text. */
+const CLIPBOARD_CLEAR_SECONDS = CLIPBOARD_CLEAR_MS / MS_PER_SECOND
 
 interface EntryRowProps {
   entry: VaultEntry
@@ -59,13 +64,18 @@ export function EntryRow({ entry }: EntryRowProps) {
   const closeMenu = useCallback(() => setIsMenuOpen(false), [])
 
   function openEditDialog() {
-    closeMenu()
     setOpenedDialog('edit')
   }
 
   function openRemoveDialog() {
-    closeMenu()
     setOpenedDialog('remove')
+  }
+
+  // Focus moves to "⋯" first, so the dialog returns it there when it closes.
+  function openDialogFromMenu(dialogName: EntryDialogName) {
+    focusMenuTrigger(moreRef)
+    closeMenu()
+    setOpenedDialog(dialogName)
   }
 
   function closeDialog() {
@@ -97,11 +107,15 @@ export function EntryRow({ entry }: EntryRowProps) {
           />
           {isMenuOpen && (
             <div id={menuId} className={styles.menu}>
-              <button type="button" className={styles.menuItem} onClick={openEditDialog}>
+              <button type="button" className={styles.menuItem} onClick={() => openDialogFromMenu('edit')}>
                 <Icon name="edit" />
                 {text.editButton}
               </button>
-              <button type="button" className={clsx(styles.menuItem, styles.danger)} onClick={openRemoveDialog}>
+              <button
+                type="button"
+                className={clsx(styles.menuItem, styles.danger)}
+                onClick={() => openDialogFromMenu('remove')}
+              >
                 <Icon name="trash" />
                 {text.removeButton}
               </button>
@@ -128,7 +142,7 @@ export function EntryRow({ entry }: EntryRowProps) {
       </div>
       {entry.note && <p className={styles.note}>{entry.note}</p>}
       {isInClipboard && (
-        // A new copy remounts the status, so the bar starts full again.
+        // A new copy remounts the status, so screen readers announce «Скопійовано» again.
         <div key={clipboardCountdown.startedAt} className={styles.copied}>
           <p className={styles.copiedText}>
             <Icon name="check" />
@@ -136,9 +150,12 @@ export function EntryRow({ entry }: EntryRowProps) {
             {/* Hidden from screen readers: a number changing every second would be read out each time. */}
             <span aria-hidden="true">{text.clipboardClearsIn(clipboardCountdown.secondsLeft)}</span>
           </p>
-          <div className={styles.copiedBar}>
-            <span />
-          </div>
+          <progress
+            className={styles.copiedBar}
+            value={clipboardCountdown.secondsLeft}
+            max={CLIPBOARD_CLEAR_SECONDS}
+            aria-hidden="true"
+          />
         </div>
       )}
       {hasCopyFailed && (

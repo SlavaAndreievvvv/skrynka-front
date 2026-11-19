@@ -28,6 +28,8 @@ const VALUE_ROWS = 3
 const NOTE_ROWS = 2
 
 type FieldChangeEvent = ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+/** Which value control gets focus after the user shows or hides the value. */
+type ValueFocusTarget = 'value' | 'reveal'
 
 interface EntryFormProps {
   /** `null` creates a new entry. */
@@ -48,6 +50,7 @@ export function EntryForm({ entry, onDone }: EntryFormProps) {
   const [draft, setDraft] = useState<EntryDraft>(() => buildEntryDraft(entry))
   const [touchedFields, setTouchedFields] = useState(NO_TOUCHED_FIELDS)
   const [isValueRevealed, setIsValueRevealed] = useState(entry === null)
+  const [valueFocusTarget, setValueFocusTarget] = useState<ValueFocusTarget | null>(null)
   const [isSaving, setIsSaving] = useState(false)
   const [submitErrors, setSubmitErrors] = useState<EntryFormErrors>(NO_ERRORS)
   const labelListId = useId()
@@ -79,8 +82,15 @@ export function EntryForm({ entry, onDone }: EntryFormProps) {
     return () => touchField(field)
   }
 
+  // The clicked control unmounts, so focus moves to its counterpart instead of falling to <body>.
   function revealValue() {
     setIsValueRevealed(true)
+    setValueFocusTarget('value')
+  }
+
+  function hideValue() {
+    setIsValueRevealed(false)
+    setValueFocusTarget('reveal')
   }
 
   function handleGenerate(password: string) {
@@ -117,7 +127,10 @@ export function EntryForm({ entry, onDone }: EntryFormProps) {
   const labelState = getFieldState('label')
   const valueState = getFieldState('value')
   const noteState = getFieldState('note')
-  const shouldShowValue = isValueRevealed || valueState.error !== undefined
+  const hasValueError = valueState.error !== undefined
+  // A value with an error stays visible: the user has to see what to fix.
+  const shouldShowValue = isValueRevealed || hasValueError
+  const canHideValue = !hasValueError
   return (
     <form className={styles.form} noValidate onSubmit={handleSubmit}>
       <DialogBody>
@@ -150,26 +163,40 @@ export function EntryForm({ entry, onDone }: EntryFormProps) {
           ))}
         </datalist>
         {shouldShowValue ? (
-          <TextArea
-            label={fieldNames.value}
-            name="value"
-            rows={VALUE_ROWS}
-            isMonospace
-            autoComplete="off"
-            autoCapitalize="off"
-            spellCheck={false}
-            value={draft.value}
-            error={valueState.error}
-            isValid={valueState.isValid}
-            onChange={handleFieldChange('value')}
-            onBlur={handleFieldBlur('value')}
-          />
+          <div className={styles.shownValue}>
+            <TextArea
+              label={fieldNames.value}
+              name="value"
+              rows={VALUE_ROWS}
+              isMonospace
+              autoComplete="off"
+              autoCapitalize="off"
+              spellCheck={false}
+              autoFocus={valueFocusTarget === 'value'}
+              value={draft.value}
+              error={valueState.error}
+              isValid={valueState.isValid}
+              onChange={handleFieldChange('value')}
+              onBlur={handleFieldBlur('value')}
+            />
+            {canHideValue && (
+              <Button variant="ghost" size="sm" icon="eyeOff" className={styles.hideValue} onClick={hideValue}>
+                {text.hideValue}
+              </Button>
+            )}
+          </div>
         ) : (
           <div className={styles.hiddenValue}>
             <span className={styles.hiddenValueLabel}>{fieldNames.value}</span>
             <div className={styles.maskedControl}>
               <span className={styles.masked}>{text.hiddenValue}</span>
-              <IconButton icon="eye" label={text.revealToEdit} size="sm" onClick={revealValue} />
+              <IconButton
+                icon="eye"
+                label={text.revealToEdit}
+                size="sm"
+                autoFocus={valueFocusTarget === 'reveal'}
+                onClick={revealValue}
+              />
             </div>
           </div>
         )}

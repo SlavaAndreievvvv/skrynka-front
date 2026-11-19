@@ -51,13 +51,12 @@ export function Dialog({ isOpen, title, closeLabel, onClose, size = 'md', childr
     >
       {isOpen && (
         <div className={styles.content}>
-          <div className={styles.head}>
-            <h2 id={titleId} className={styles.title}>
-              {title}
-            </h2>
-            <IconButton icon="close" label={closeLabel} onClick={onClose} />
-          </div>
+          <h2 id={titleId} className={styles.title}>
+            {title}
+          </h2>
           {children}
+          {/* Last in the DOM (drawn in the corner): showModal() focuses the first field, not ×. */}
+          <IconButton icon="close" label={closeLabel} className={styles.close} onClick={onClose} />
         </div>
       )}
     </dialog>

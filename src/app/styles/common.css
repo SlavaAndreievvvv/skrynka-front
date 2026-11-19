@@ -60,6 +60,8 @@
     'DejaVu Sans Mono', monospace;
 
   --font-size-small: clamp(0.875rem, 0.85rem + 0.1cqi, 0.9375rem); /* 14 → 15 */
+  /* Monospace looks larger than the sans text around it: a relative step down, so it follows that text. */
+  --font-size-mono: 0.9375em;
   --font-size-base: clamp(1rem, 0.97rem + 0.12cqi, 1.0625rem); /* 16 → 17 */
   --font-size-h3: clamp(1.125rem, 1.07rem + 0.25cqi, 1.25rem); /* 18 → 20 */
   --font-size-h2: clamp(1.375rem, 1.25rem + 0.55cqi, 1.75rem); /* 22 → 28 */

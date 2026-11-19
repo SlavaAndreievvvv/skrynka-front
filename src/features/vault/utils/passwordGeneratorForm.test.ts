@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from '#core/crypto/index.ts'
-import { hasEnabledCharset, parsePasswordLength } from './passwordGeneratorForm.ts'
+import { clampPasswordLength, hasEnabledCharset, parsePasswordLength } from './passwordGeneratorForm.ts'
 
 describe('parsePasswordLength', () => {
   it('accepts whole numbers within the bounds (spaces around are fine)', () => {
@@ -22,6 +22,20 @@ describe('parsePasswordLength', () => {
       'twenty',
     ]) {
       assert.equal(parsePasswordLength(lengthText), null, lengthText)
+    }
+  })
+})
+
+describe('clampPasswordLength', () => {
+  it('keeps lengths within the bounds and pins whole numbers outside them to the nearest bound', () => {
+    assert.equal(clampPasswordLength('20'), 20)
+    assert.equal(clampPasswordLength(String(MAX_PASSWORD_LENGTH + 72)), MAX_PASSWORD_LENGTH)
+    assert.equal(clampPasswordLength('0'), MIN_PASSWORD_LENGTH)
+  })
+
+  it('is null for anything that is not a whole number', () => {
+    for (const lengthText of ['', '20.5', '-20', 'twenty']) {
+      assert.equal(clampPasswordLength(lengthText), null, lengthText)
     }
   })
 })

@@ -8,10 +8,18 @@ interface MenuDismissOptions {
 }
 
 /**
- * Closes an open menu on Esc or on a press outside `containerRef`. Esc also
- * returns focus to the container's first button (the trigger), so keyboard
- * focus is not lost with the menu.
+ * Moves focus to the menu trigger (the first button of the container). Call it
+ * before the menu unmounts with the focused item in it: otherwise focus falls
+ * to <body>, and a dialog opened from the menu would return focus there too.
  */
+export function focusMenuTrigger(containerRef: RefObject<HTMLElement | null>) {
+  const container = containerRef.current
+  if (container === null) return
+  const trigger = container.querySelector('button')
+  if (trigger) trigger.focus()
+}
+
+/** Closes an open menu on Esc (focus goes back to the trigger) or on a press outside `containerRef`. */
 export function useMenuDismiss({ containerRef, isOpen, onDismiss }: MenuDismissOptions) {
   useEffect(() => {
     if (!isOpen) return undefined
@@ -24,11 +32,8 @@ export function useMenuDismiss({ containerRef, isOpen, onDismiss }: MenuDismissO
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key !== 'Escape') return
+      focusMenuTrigger(containerRef)
       onDismiss()
-      const container = containerRef.current
-      if (container === null) return
-      const trigger = container.querySelector('button')
-      if (trigger) trigger.focus()
     }
 
     document.addEventListener('pointerdown', handlePointerDown)
