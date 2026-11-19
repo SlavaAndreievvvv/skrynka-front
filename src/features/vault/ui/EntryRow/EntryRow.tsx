@@ -42,10 +42,12 @@ export function EntryRow({ entry }: EntryRowProps) {
   return (
     <article className={styles.row} aria-labelledby={nameId}>
       <header className={styles.header}>
-        <h3 id={nameId} className={styles.name}>
-          {entry.name}
-        </h3>
-        <span className={styles.label}>{entry.label}</span>
+        <div className={styles.title}>
+          <h3 id={nameId} className={styles.name}>
+            {entry.name}
+          </h3>
+          <span className={styles.label}>{entry.label}</span>
+        </div>
         <div className={styles.manage}>
           <EditEntryButton entry={entry} />
           <RemoveEntryButton entry={entry} />

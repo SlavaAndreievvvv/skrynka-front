@@ -20,7 +20,9 @@ export function VaultPage({ vault, clipboard }: VaultPageProps) {
       <div className={styles.page}>
         <div className={styles.toolbar}>
           <EntrySearch />
-          <AddEntryButton />
+          <div className={styles.add}>
+            <AddEntryButton />
+          </div>
         </div>
         <EntryList />
       </div>

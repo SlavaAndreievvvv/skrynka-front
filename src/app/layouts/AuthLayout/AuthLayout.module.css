@@ -1,10 +1,10 @@
 .page {
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
+  gap: var(--layout-gap);
   max-width: 26rem;
   margin: 0 auto;
-  padding: var(--space-6) var(--space-4);
+  padding: var(--layout-gap) var(--page-gutter);
 }
 
 .header {
@@ -12,7 +12,7 @@
 }
 
 .appName {
-  font-size: 2rem;
+  font-size: var(--font-size-h1);
 }
 
 .tagline {
@@ -24,8 +24,9 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
-  padding: var(--space-6);
+  padding: var(--card-padding);
   border: 1px solid var(--border);
   border-radius: calc(var(--radius) * 1.5);
   background: var(--surface);
 }
+

@@ -1,6 +1,8 @@
 .dialog {
-  width: min(36rem, calc(100vw - 2 * var(--space-4)));
-  max-height: calc(100vh - 2 * var(--space-4));
+  width: min(36rem, calc(100vw - 2 * var(--page-gutter)));
+  max-height: calc(100vh - 2 * var(--page-gutter));
+  /* dvh follows the mobile browser bars; vh above is the fallback. */
+  max-height: calc(100dvh - 2 * var(--page-gutter));
   margin: auto;
   padding: 0;
   border: 1px solid var(--border);
@@ -13,13 +15,15 @@
   background: color-mix(in srgb, var(--fg) 45%, transparent);
 }
 
+/* Buttons inside adapt to the dialog width (@container), not the window. */
 .content {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  padding: var(--space-6);
+  padding: var(--card-padding);
 }
 
 .title {
-  font-size: 1.25rem;
+  font-size: var(--font-size-h2);
 }

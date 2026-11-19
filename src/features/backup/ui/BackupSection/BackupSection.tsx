@@ -18,9 +18,11 @@ export function BackupSection({ backupSource }: BackupSectionProps) {
   return (
     <Section title={text.backupTitle}>
       <p className={styles.note}>{text.backupNote}</p>
-      <Button variant="secondary" isBusy={isExporting} busyLabel={text.exportBusy} onClick={exportBackup}>
-        {text.exportButton}
-      </Button>
+      <div className={styles.actions}>
+        <Button variant="secondary" isBusy={isExporting} busyLabel={text.exportBusy} onClick={exportBackup}>
+          {text.exportButton}
+        </Button>
+      </div>
       <FormError message={errorMessage} />
     </Section>
   )

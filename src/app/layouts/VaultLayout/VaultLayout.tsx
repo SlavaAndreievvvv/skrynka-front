@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { NavLink, Outlet } from 'react-router'
 import { createAutoLock } from '#core/idle/index.ts'
-import { LogoutButton, useLogout, useSessionSnapshot } from '#features/account/index.ts'
+import { useLogout, useSessionSnapshot } from '#features/account/index.ts'
 import { uk } from '#i18n/index.ts'
 import { ROUTE_PATHS } from '../../router/routePaths.ts'
 import { session } from '../../services.ts'
@@ -15,8 +15,9 @@ const VAULT_TABS = [
 ] as const
 
 /**
- * Frame of the unlocked app: navigation + logout; the page renders in
- * <Outlet/>. While it is shown, 5 minutes without activity log the user out.
+ * Frame of the unlocked app: brand + navigation; the page renders in
+ * <Outlet/>. "Вийти" lives on the profile page. While this frame is shown,
+ * 5 minutes without activity log the user out.
  */
 export function VaultLayout() {
   const sessionSnapshot = useSessionSnapshot(session)
@@ -42,7 +43,6 @@ export function VaultLayout() {
             </NavLink>
           ))}
         </nav>
-        <LogoutButton session={session} />
       </header>
       <main className={styles.content}>
         <Outlet />

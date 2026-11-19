@@ -2,3 +2,15 @@
   color: var(--muted);
   font-size: var(--font-size-small);
 }
+
+.actions {
+  display: flex;
+}
+
+
+/* A narrow dialog / card: buttons share its full width. */
+@container (max-width: 26rem) {
+  .actions > * {
+    flex: 1 1 auto;
+  }
+}

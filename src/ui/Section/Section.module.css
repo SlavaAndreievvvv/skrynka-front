@@ -1,14 +1,15 @@
+/* Content adapts to the card width (@container), not the window. */
 .section {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
   gap: var(--space-3);
-  padding: var(--space-4) var(--space-6) var(--space-6);
+  padding: var(--space-4) var(--card-padding) var(--card-padding);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
 }
 
 .title {
-  font-size: 1.125rem;
+  font-size: var(--font-size-h3);
 }

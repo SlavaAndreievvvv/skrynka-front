@@ -2,7 +2,8 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  flex: 1;
+  /* Grows 999× faster than its neighbour: the neighbour only stretches once it wraps. */
+  flex: 999 1 18rem;
   min-width: 0;
 }
 

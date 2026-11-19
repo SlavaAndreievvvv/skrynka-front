@@ -1,13 +1,22 @@
 .page {
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
+  gap: var(--layout-gap);
 }
 
+/* Search and "Додати запис" share a row while there is room; then the button wraps below at full width. */
 .toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
-  justify-content: space-between;
   gap: var(--space-4);
+}
+
+.add {
+  display: flex;
+  flex: 1 1 auto;
+}
+
+.add > * {
+  flex: 1 1 auto;
 }
