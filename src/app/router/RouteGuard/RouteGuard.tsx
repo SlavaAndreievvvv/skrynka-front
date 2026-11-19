@@ -9,7 +9,6 @@ interface RouteGuardProps {
   children: ReactNode
 }
 
-/** Re-evaluates on every lock/unlock: the session snapshot drives navigation. */
 export function RouteGuard({ access, children }: RouteGuardProps) {
   const sessionSnapshot = useSessionSnapshot(session)
 

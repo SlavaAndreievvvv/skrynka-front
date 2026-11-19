@@ -1,7 +1,4 @@
-/**
- * A 2xx response whose body breaks the API contract (unreadable or wrong
- * shape). Not an ApiError: the HTTP status itself was fine.
- */
+/** A 2xx body that breaks the contract; not an ApiError, the status was fine. */
 export class UnexpectedResponseError extends Error {
   readonly path: string
 

@@ -1,7 +1,4 @@
-/**
- * Wrong key, tampered data or a malformed payload. Deliberately carries
- * no details: no plaintext, key material or underlying DOMException.
- */
+/** Wrong key, tampering or a malformed payload; deliberately carries no details. */
 export class DecryptionError extends Error {
   constructor() {
     super('Unable to decrypt data')

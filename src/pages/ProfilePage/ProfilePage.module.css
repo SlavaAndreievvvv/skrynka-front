@@ -13,7 +13,6 @@
   letter-spacing: -0.015em;
 }
 
-/* Two columns while both fit 22rem; otherwise one under the other. */
 .columns {
   display: flex;
   flex-wrap: wrap;

@@ -14,7 +14,6 @@ export interface AutoLockOptions {
 export interface AutoLock {
   /** Idempotent: a second start() while running does nothing. */
   start(): void
-  /** Removes every listener and timer. */
   stop(): void
 }
 

@@ -7,10 +7,7 @@ export interface TextFile {
 /** Some browsers resolve the blob: URL after click() returns, so it is revoked a moment later. */
 const REVOKE_DELAY_MS = 1000
 
-/**
- * Browser-only (needs `document`), so it has no unit test. A blob: URL is
- * same-origin and works under the production CSP.
- */
+/** Browser-only (needs `document`), no unit test; a blob: URL works under the CSP. */
 export function downloadTextFile({ fileName, text, mimeType }: TextFile): void {
   const url = URL.createObjectURL(new Blob([text], { type: mimeType }))
   const link = document.createElement('a')

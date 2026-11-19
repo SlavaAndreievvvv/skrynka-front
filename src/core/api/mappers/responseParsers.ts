@@ -7,11 +7,7 @@ import {
 import type { EntryRecord, KdfParamsResponse } from '../dto/apiContract.ts'
 import { UnexpectedResponseError } from '../errors/unexpectedResponseError.ts'
 
-/**
- * Minimal runtime checks of 2xx bodies: the client must not act on data of
- * the wrong shape. A mismatch throws UnexpectedResponseError for `path`.
- * Only contract fields are copied; anything extra is dropped.
- */
+/** Runtime shape checks of 2xx bodies; only contract fields are copied. */
 
 function buildUnexpectedResponseError(path: string): ErrorFactory {
   return () => new UnexpectedResponseError(path)

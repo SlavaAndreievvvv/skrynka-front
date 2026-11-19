@@ -3,18 +3,13 @@ import { getSecondsLeft } from '../utils/countdown.ts'
 
 const TICK_MS = 1000
 
-/** A countdown window in ms since epoch. */
 export interface CountdownWindow {
   startedAt: number
   deadline: number
 }
 
-/**
- * Live seconds left in `countdown`; 0 without one or once it has passed.
- * Counting from `startedAt` until the first tick keeps a stale clock from
- * showing more than the full time right after a new countdown starts.
- */
-export function useSecondsLeft(countdown: CountdownWindow | null): number {
+/** Counting from `startedAt` until the first tick keeps a stale clock from showing more than the full time. */
+export const useSecondsLeft = (countdown: CountdownWindow | null): number => {
   const [now, setNow] = useState(() => Date.now())
   const deadline = countdown === null ? null : countdown.deadline
 

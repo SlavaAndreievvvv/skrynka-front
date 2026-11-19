@@ -16,10 +16,6 @@ interface ProfilePageProps {
   backupSource: BackupSource
 }
 
-/**
- * /profile content: account, encryption, security, password change, backup,
- * logout. The frame comes from VaultLayout.
- */
 export function ProfilePage({ session, backupSource }: ProfilePageProps) {
   const sessionSnapshot = useSessionSnapshot(session)
 

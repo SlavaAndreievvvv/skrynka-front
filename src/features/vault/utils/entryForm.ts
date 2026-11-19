@@ -11,7 +11,6 @@ import type { EntryDraft, EntryFormErrors } from '../entities/vaultTypes.ts'
 
 export const EMPTY_ENTRY_DRAFT: EntryDraft = Object.freeze({ name: '', label: '', value: '', note: '' })
 
-/** Starting values of the form: empty for a new entry, a copy of the entry when editing. */
 export function buildEntryDraft(entry: VaultEntry | null): EntryDraft {
   if (!entry) return EMPTY_ENTRY_DRAFT
   return { name: entry.name, label: entry.label, value: entry.value, note: entry.note ?? '' }
@@ -37,7 +36,6 @@ export interface EntryFieldCheck {
   touchedFields: ReadonlySet<EntryField>
 }
 
-/** Silent until the field was left (or the form submitted); then live on every keystroke. */
 export function getEntryFieldFeedback({ field, draft, problems, touchedFields }: EntryFieldCheck): EntryFieldFeedback {
   if (!touchedFields.has(field)) return NEUTRAL
   const problem = problems[field]

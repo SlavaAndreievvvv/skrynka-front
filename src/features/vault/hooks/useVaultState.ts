@@ -17,7 +17,6 @@ import {
 
 interface CopiedEntry {
   entryId: string
-  /** From the copy until core/clipboard wipes the clipboard. */
   countdown: CountdownWindow
 }
 
@@ -26,12 +25,8 @@ interface VaultStateDeps {
   clipboard: EntryClipboard
 }
 
-/**
- * State of the vault screen: loads and decrypts the entries when the screen
- * opens. If the session expires meanwhile, core has already locked it and the
- * route guard leaves the screen — nothing to handle here.
- */
-export function useVaultState({ vault, clipboard }: VaultStateDeps): VaultContextValue {
+/** A session that expires meanwhile is already locked by core; the route guard leaves the screen. */
+export const useVaultState = ({ vault, clipboard }: VaultStateDeps): VaultContextValue => {
   const [state, dispatch] = useReducer(vaultReducer, INITIAL_VAULT_STATE)
   const [copiedEntry, setCopiedEntry] = useState<CopiedEntry | null>(null)
   const secondsLeft = useSecondsLeft(copiedEntry === null ? null : copiedEntry.countdown)
@@ -104,7 +99,7 @@ export function useVaultState({ vault, clipboard }: VaultStateDeps): VaultContex
 
   useEffect(() => {
     let isCancelled = false
-    async function loadOnOpen() {
+    const loadOnOpen = async () => {
       await loadEntries(() => isCancelled)
     }
     loadOnOpen()

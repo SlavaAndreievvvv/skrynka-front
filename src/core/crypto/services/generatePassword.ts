@@ -6,10 +6,7 @@ import {
 } from '../entities/passwordOptions.ts'
 import { pickRandomItem, shuffle } from '../utils/random.ts'
 
-/**
- * Uniformly random password with at least one character from every enabled
- * set. MIN_PASSWORD_LENGTH ≥ number of sets, so the guarantee always fits.
- */
+/** Uniformly random, with at least one character of every enabled set. */
 export function generatePassword(
   options: PasswordOptions = DEFAULT_PASSWORD_OPTIONS,
 ): string {

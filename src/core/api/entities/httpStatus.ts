@@ -1,4 +1,3 @@
-/** HTTP statuses the client reasons about (`as const` instead of enum: erasable syntax only). */
 export const HTTP_STATUS = {
   NO_CONTENT: 204,
   BAD_REQUEST: 400,

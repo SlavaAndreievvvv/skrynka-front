@@ -16,12 +16,15 @@
   ```
   features/<name>/
   ├─ index.ts      public API: the building blocks pages use
-  ├─ ui/           components of the feature, each in its own folder
-  ├─ hooks/        React state + calls into core (useAuthSubmit.ts)
+  ├─ ui/           components, each in its own folder — with its own hook when the logic serves only it
+  │                (ui/EntryForm/EntryForm.tsx + useEntryForm.ts)
+  ├─ hooks/        hooks shared by several components of the feature (useVault.ts, useAuthSubmit.ts)
   ├─ entities/     the feature's types (authTypes.ts)
   └─ utils/        pure helpers without React (formFields.ts) + tests
   ```
   Inside a feature: `ui → hooks → utils, entities`. Domain logic does not live here — it goes to `core/`.
+  - **Components are thin**: markup plus one call to their hook. State, handlers, effects and calls into core live in `use<Something>.ts` **in the component's folder** when only that component uses it; a hook used by several components goes to `hooks/`. Decisions worth a test still go to `utils/` (hooks have no unit tests).
+  - **Hooks are arrow constants**, with arrow functions inside: `export const useEntryForm = ({ entry, onDone }: EntryFormOptions) => { … }`. They return one object; the component reads it as `form.handleSubmit`, `menu.isMenuOpen` (destructure a ref out of it: `const { menuContainerRef, ...menu } = useEntryMenu()`).
   - A React context object lives in `hooks/` next to the hook that reads it (`hooks/vaultContext.ts` + `hooks/useVault.ts`); the provider component is in `ui/`.
   - Browser-only helpers (they need `document`, e.g. `utils/downloadTextFile.ts`) may live in `utils/` without a unit test; their doc comment says so. Keep them tiny — every decision belongs in a tested pure function.
 - **A stylesheet always lives next to its component.** There are no shared `styles/` folders in features: when two components need the same layout, extract a component (e.g. `AuthForm` — the form frame used by `LoginForm` and `RegisterForm`).
@@ -41,7 +44,7 @@
 - **Fluid by default.** Layouts adapt on their own: flex/grid with `flex-wrap`, intrinsic sizes and the "999 trick" (`flex: 999 1 <min>` on the text, `flex: 1 1 auto` on its buttons — the buttons stretch only after they wrap). Spacing and **all font sizes are fluid tokens** built with `clamp()` in `common.css` (`--font-size-*`, `--page-gutter`, `--layout-gap`, `--card-padding`); components never hard-code a font size. Media queries only for device capabilities (`prefers-color-scheme`, `pointer: coarse`), never for widths; when a component must change at a size, use a container query on its own box (`Dialog` and `Section` are `container-type: inline-size`). **Queries are nested inside the rule they change** (native CSS nesting, SCSS-style: `.actions > * { @container (max-width: 26rem) { … } }`, `:root { @media (pointer: coarse) { … } }`) — never a separate top-level block; a phone-width media query, if one is ever really needed, uses `@media (max-width: 40rem)` the same way. The build lowers nesting for older browsers.
 - **Dialogs**: `Dialog` draws the title and ×; its content is `DialogBody` (the only part that scrolls, without a visible scrollbar) and `DialogFooter` (the actions; buttons share the width in a narrow dialog). A form inside a dialog wraps both (`<form>` as a flex column with `min-height: 0`), so its submit button sits in the footer. A dialog opened from a menu belongs to the component that owns the menu (the card), never to the menu itself — the menu closes, the dialog must stay.
 - **Buttons never change width when their text changes**: a button that toggles its text passes the other one as `reservedLabel`; `busyLabel` is reserved automatically (every text sits in one grid cell, the hidden ones keep their space).
-- **Menus ("⋯")**: an absolutely positioned list inside a `position: relative` wrapper next to its trigger (`aria-expanded`, `aria-controls`); Esc, a press outside or a choice closes it (`useMenuDismiss`, Esc returns focus to the trigger). A card with an open menu is lifted with `z-index` — cards with `container-type` are stacking contexts, so the next card would cover the menu. No native `popover` + CSS anchor positioning: it did not resolve in our browsers and fell back to the corner of the screen.
+- **Menus ("⋯")**: an absolutely positioned list inside a `position: relative` wrapper next to its trigger (`aria-expanded`, `aria-controls`); Esc, a press outside or a choice closes it and returns focus to the trigger (`ui/EntryRow/useEntryMenu.ts`). A card with an open menu is lifted with `z-index` — cards with `container-type` are stacking contexts, so the next card would cover the menu. No native `popover` + CSS anchor positioning: it did not resolve in our browsers and fell back to the corner of the screen.
 - Every visible string comes from `i18n` (`uk`, `getErrorMessage`, `getFormProblemMessage`). Presentational `ui/` components take their texts as props.
 - Async handlers and effects follow `errors.md` (try/catch, no `void`).
 

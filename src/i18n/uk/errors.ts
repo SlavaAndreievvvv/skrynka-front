@@ -1,4 +1,3 @@
-/** User-facing text for every error class (see formatters/errorMessages.ts). */
 export const errors = {
   invalidCredentials: 'Невірний email або пароль.',
   accountExists: 'Акаунт із цим email уже існує. Спробуйте увійти.',

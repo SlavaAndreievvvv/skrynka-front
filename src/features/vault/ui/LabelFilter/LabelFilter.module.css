@@ -41,7 +41,6 @@
   }
 }
 
-/* Type names are identifiers (api-key, ssh-key): monospace, like the badge on a card. */
 .mono {
   font-family: var(--font-mono);
 }

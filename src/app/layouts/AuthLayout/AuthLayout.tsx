@@ -4,7 +4,6 @@ import { Icon } from '#ui/Icon/index.ts'
 import { AuthTabs } from '../AuthTabs/index.ts'
 import styles from './AuthLayout.module.css'
 
-/** Frame of /login and /register: mark, app name, tabs, card; the page renders in <Outlet/>. */
 export function AuthLayout() {
   return (
     <section className={styles.page}>

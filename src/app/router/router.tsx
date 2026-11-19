@@ -9,11 +9,7 @@ import { lastEmailStore, secretClipboard, session, vault } from '../services.ts'
 import { RouteGuard } from './RouteGuard/index.ts'
 import { ROUTE_PATHS } from './routePaths.ts'
 
-/**
- * Route table. Layout routes own the frame (header, tabs, lock button) and
- * render the page through <Outlet/>; pages only render their content and
- * receive dependencies as props right here.
- */
+/** Layout routes own the frame; pages get their dependencies as props right here. */
 export const router = createBrowserRouter([
   {
     element: (

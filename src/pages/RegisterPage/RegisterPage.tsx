@@ -7,7 +7,6 @@ interface RegisterPageProps {
   lastEmailStore: LastEmailStore
 }
 
-/** /register content; the frame is AuthLayout. After signing up, the route guard opens /vault. */
 export function RegisterPage({ session, lastEmailStore }: RegisterPageProps) {
   const [initialEmail] = useState(() => lastEmailStore.read())
 

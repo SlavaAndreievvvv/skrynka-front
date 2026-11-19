@@ -8,7 +8,6 @@
   border-top: var(--border-width) solid var(--border);
 }
 
-/* A narrow dialog: the buttons share its full width. */
 .footer > * {
   @container (max-width: 34rem) {
     flex: 1 1 8rem;

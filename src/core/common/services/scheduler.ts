@@ -1,6 +1,5 @@
 /** Time source + one-shot timers, injectable so tests can move time by hand. */
 export interface Scheduler {
-  /** Runs `callback` after `delayMs`; returns a function that cancels it. */
   schedule(callback: () => void, delayMs: number): () => void
   now(): number
 }

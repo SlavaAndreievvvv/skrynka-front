@@ -1,8 +1,4 @@
-/**
- * Passes sensitive bytes to `action`, then overwrites them with zeros —
- * whether `action` resolves or throws. Web Crypto copies key material on
- * import, so the caller's copy can be wiped right after.
- */
+/** Zeroes the bytes after `action`, even if it throws (Web Crypto keeps its own copy). */
 export async function withWiped<B extends Uint8Array, T>(
   bytes: B,
   action: (bytes: B) => T | Promise<T>,

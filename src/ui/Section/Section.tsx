@@ -4,12 +4,10 @@ import styles from './Section.module.css'
 
 interface SectionProps {
   title: string
-  /** Decorative icon before the title. */
   icon?: IconName
   children: ReactNode
 }
 
-/** A titled card on a settings-like page; the title labels the region for assistive tech. */
 export function Section({ title, icon, children }: SectionProps) {
   const titleId = useId()
   return (

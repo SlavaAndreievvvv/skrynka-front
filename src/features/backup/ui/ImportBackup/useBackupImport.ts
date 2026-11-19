@@ -1,21 +1,17 @@
 import { useState } from 'react'
 import { BackupPasswordError, MAX_BACKUP_BYTES, parseBackup, type VaultBackup } from '#core/vault/index.ts'
 import { getErrorMessage, uk } from '#i18n/index.ts'
-import type { BackupSource, ImportStep } from '../entities/backupTypes.ts'
+import type { BackupSource, ImportStep } from '../../entities/backupTypes.ts'
 
 const BYTES_PER_MEGABYTE = 1024 * 1024
 const IDLE: ImportStep = { kind: 'idle' }
 
-/**
- * Restore from a backup file: read → (ask for the backup's password) → check
- * and preview → import in batches. Nothing reaches the server before the user
- * confirms the preview.
- */
-export function useBackupImport(backupSource: BackupSource) {
+/** Nothing reaches the server before the user confirms the preview. */
+export const useBackupImport = (backupSource: BackupSource) => {
   const [step, setStep] = useState<ImportStep>(IDLE)
   const [errorMessage, setErrorMessage] = useState<string>()
 
-  async function checkBackup(backup: VaultBackup, password: string | null) {
+  const checkBackup = async (backup: VaultBackup, password: string | null) => {
     setStep({ kind: 'checking', backup })
     setErrorMessage(undefined)
     try {
@@ -27,7 +23,7 @@ export function useBackupImport(backupSource: BackupSource) {
     }
   }
 
-  async function chooseFile(file: File) {
+  const chooseFile = async (file: File) => {
     setErrorMessage(undefined)
     if (file.size > MAX_BACKUP_BYTES) {
       setErrorMessage(uk.profile.importTooLarge(MAX_BACKUP_BYTES / BYTES_PER_MEGABYTE))
@@ -47,13 +43,12 @@ export function useBackupImport(backupSource: BackupSource) {
     }
   }
 
-  /** The password lives only in this call; a wrong one keeps the password step with an error. */
-  async function submitPassword(password: string) {
+  const submitPassword = async (password: string) => {
     if (step.kind !== 'needs-password') return
     await checkBackup(step.backup, password)
   }
 
-  async function confirmImport() {
+  const confirmImport = async () => {
     if (step.kind !== 'ready') return
     const { plan } = step
     setStep({ kind: 'importing', plan, importedCount: 0 })
@@ -69,7 +64,7 @@ export function useBackupImport(backupSource: BackupSource) {
     }
   }
 
-  function reset() {
+  const reset = () => {
     setErrorMessage(undefined)
     setStep(IDLE)
   }

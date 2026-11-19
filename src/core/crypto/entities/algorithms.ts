@@ -1,4 +1,3 @@
-/** Web Crypto identifiers and sizes shared across core/crypto. */
 export const HASH = 'SHA-256'
 export const PBKDF2 = 'PBKDF2'
 export const HKDF = 'HKDF'

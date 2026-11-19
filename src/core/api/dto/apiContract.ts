@@ -1,9 +1,4 @@
-/**
- * Mirror of the skrynka-back HTTP contract (CLAUDE.md → "API").
- * The repos are separate, so this is kept in sync by hand and verified
- * end-to-end by `npm run test:integration`. Wire shapes only — paths live
- * in entities/api-paths.ts.
- */
+/** Hand-kept mirror of the skrynka-back contract, verified by `npm run test:integration`. */
 
 export interface KdfParamsResponse {
   kdfSalt: string
@@ -37,7 +32,6 @@ export interface EntryRecord extends EntryPayload {
   updatedAt: string
 }
 
-/** An entry encrypted with the new key during a master-password change. */
 export interface ReencryptedEntry extends EntryPayload {
   id: string
 }

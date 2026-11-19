@@ -55,11 +55,7 @@ export interface Vault {
   exportBackup(): Promise<VaultBackup>
   /** False when the backup was made with the current key (no password to ask for). */
   isBackupPasswordNeeded(backup: VaultBackup): boolean
-  /**
-   * Decrypts the backup (current key, or a key from `password`), skips
-   * duplicates and unreadable entries and re-encrypts the rest with the
-   * current key. Sends nothing. Throws BackupPasswordError, InvalidBackupError.
-   */
+  /** Decrypts, skips duplicates and unreadable entries, re-encrypts with the current key. Sends nothing. */
   prepareImport(backup: VaultBackup, password: string | null): Promise<ImportPlan>
   /** Sends the plan in batches; `onProgress` gets the number imported so far. Throws StaleImportError. */
   importBackup(plan: ImportPlan, onProgress?: (importedCount: number) => void): Promise<number>
@@ -70,10 +66,7 @@ interface EncryptedDraft {
   payload: EntryPayload
 }
 
-/**
- * Stateless: the decrypted entries for rendering live in the UI state.
- * Plaintext reaches the API only as `session.encrypt(...)` output.
- */
+/** Stateless; plaintext reaches the API only as session.encrypt output. */
 export function createVault({ api, session, now = () => new Date() }: VaultDeps): Vault {
   async function requestApi<T>(request: () => Promise<T>): Promise<T> {
     try {

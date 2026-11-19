@@ -1,10 +1,7 @@
 import { ApiError, HTTP_STATUS } from '#core/api/index.ts'
 import { EntryNotFoundError, TooManyRequestsError } from './vaultErrors.ts'
 
-/**
- * The only place where /entries HTTP statuses get a domain meaning.
- * Everything else (SessionExpiredError, NetworkError, …) passes through.
- */
+/** The only place /entries statuses get a meaning; anything else passes through. */
 export function mapVaultError(error: unknown): unknown {
   if (!(error instanceof ApiError)) return error
 

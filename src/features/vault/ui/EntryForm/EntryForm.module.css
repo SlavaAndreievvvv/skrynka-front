@@ -1,4 +1,3 @@
-/* Fills the dialog: DialogBody scrolls, DialogFooter stays at the bottom. */
 .form {
   display: flex;
   flex: 1 1 auto;

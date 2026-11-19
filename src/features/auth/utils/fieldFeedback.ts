@@ -2,18 +2,13 @@ import type { CredentialsFormProblem, CredentialsFormProblems } from '#core/sess
 import { isSecretField, type AuthField } from './formFields.ts'
 
 export interface FieldFeedback {
-  /** Shown next to the field. */
   problem: CredentialsFormProblem | undefined
-  /** Green frame: the field was checked and is fine. */
   isValid: boolean
 }
 
 const NEUTRAL: FieldFeedback = Object.freeze({ problem: undefined, isValid: false })
 
-/**
- * A field says nothing until the user has left it (or submitted); after that
- * it shows its problem, or that it is valid, and follows every keystroke.
- */
+/** Silent until the field was left (or submitted), then live on every keystroke. */
 export function getFieldFeedback(
   field: AuthField,
   problems: CredentialsFormProblems,

@@ -97,7 +97,6 @@
     gap: var(--space-1);
   }
 
-  /* Hidden layers still take space (that is their job) but are not seen or read out. */
   &[aria-hidden='true'] {
     visibility: hidden;
   }

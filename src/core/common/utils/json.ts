@@ -1,8 +1,4 @@
-/**
- * Readers for untrusted JSON (server responses, decrypted payloads).
- * Each reader takes the caller's error factory: every module throws its own
- * domain error (UnexpectedResponseError, UnreadableEntryError, …).
- */
+/** Readers for untrusted JSON; each takes the caller's error factory, so modules throw their own errors. */
 
 export type JsonObject = Record<string, unknown>
 export type ErrorFactory = () => Error

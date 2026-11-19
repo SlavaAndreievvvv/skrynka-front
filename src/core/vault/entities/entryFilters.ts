@@ -15,10 +15,7 @@ function normalizeForSearch(text: string): string {
   return text.normalize('NFKC').toLocaleLowerCase(UKRAINIAN).trim()
 }
 
-/**
- * The secret `value` is deliberately NOT searchable: otherwise typing one
- * character at a time in the search box would reveal it through the UI.
- */
+/** `value` is NOT searchable: typing one character at a time would reveal it. */
 function getSearchableTexts(entry: VaultEntry): string[] {
   return [entry.name, entry.label, entry.note ?? '']
 }
@@ -34,7 +31,6 @@ export function filterEntries(entries: readonly VaultEntry[], filter: EntryFilte
   })
 }
 
-/** Distinct labels in use, sorted for a filter list. */
 export function getUsedLabels(entries: readonly VaultEntry[]): string[] {
   const labels = new Set(entries.map((entry) => entry.label))
   return [...labels].sort((left, right) => left.localeCompare(right, UKRAINIAN))

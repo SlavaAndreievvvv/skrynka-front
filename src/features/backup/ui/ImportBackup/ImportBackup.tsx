@@ -6,7 +6,7 @@ import { FormError } from '#ui/FormError/index.ts'
 import { KeyValueList } from '#ui/KeyValueList/index.ts'
 import { PasswordField } from '#ui/PasswordField/index.ts'
 import type { BackupSource } from '../../entities/backupTypes.ts'
-import { useBackupImport } from '../../hooks/useBackupImport.ts'
+import { useBackupImport } from './useBackupImport.ts'
 import styles from './ImportBackup.module.css'
 
 const text = uk.profile
@@ -17,7 +17,6 @@ interface ImportBackupProps {
   backupSource: BackupSource
 }
 
-/** Restores entries from a backup file; the steps live in useBackupImport. */
 export function ImportBackup({ backupSource }: ImportBackupProps) {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const { step, errorMessage, chooseFile, submitPassword, confirmImport, reset } =

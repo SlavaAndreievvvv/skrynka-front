@@ -6,10 +6,7 @@ import type { VaultEntryData } from './vaultEntry.ts'
 /** A backup file larger than this is refused before it is read. */
 export const MAX_BACKUP_BYTES = 25 * 1024 * 1024
 
-/**
- * One POST /entries/import: the server accepts at most 500 entries and 4 MB;
- * ~3 MB leaves room for JSON overhead and stays under serverless limits.
- */
+/** Per request the server allows 500 entries / 4 MB; ~3 MB leaves room for overhead. */
 export const IMPORT_BATCH_LIMITS = { maxCount: 500, maxBytes: 3_000_000 } as const
 
 /** `{"iv":"","ciphertext":""},` around the base64 values. */
@@ -29,10 +26,7 @@ function buildEntryFingerprint(entryData: VaultEntryData): string {
   return JSON.stringify([entryData.name, entryData.label, entryData.value, entryData.note ?? ''])
 }
 
-/**
- * Skips entries identical (name, label, value, note) to one already in the
- * vault or earlier in the backup, so importing the same file twice adds nothing.
- */
+/** Skips entries identical to one in the vault or earlier in the file: re-importing adds nothing. */
 export function findNewEntries(
   candidates: readonly VaultEntryData[],
   existing: readonly VaultEntryData[],

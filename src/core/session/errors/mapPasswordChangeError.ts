@@ -2,11 +2,7 @@ import { ApiError, HTTP_STATUS } from '#core/api/index.ts'
 import { TooManyAttemptsError } from './authErrors.ts'
 import { InvalidCurrentPasswordError, VaultChangedError } from './passwordChangeErrors.ts'
 
-/**
- * The only place where /account/password statuses get a domain meaning.
- * A 401 never reaches here as such: the API client refreshes, and an
- * unrecoverable one is a SessionExpiredError (the session is already locked).
- */
+/** The only place /account/password statuses get a meaning; a 401 arrives as SessionExpiredError. */
 export function mapPasswordChangeError(error: unknown): unknown {
   if (!(error instanceof ApiError)) return error
 

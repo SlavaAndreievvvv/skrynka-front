@@ -2,18 +2,13 @@ import { base64ToBytes } from '../utils/base64.ts'
 
 /** Same shape as the /auth/prelogin response. */
 export interface KdfParams {
-  /** base64 of KDF_SALT_BYTES random bytes */
   kdfSalt: string
   kdfIterations: number
 }
 
 export const KDF_SALT_BYTES = 16
 export const DEFAULT_KDF_ITERATIONS = 600_000
-/**
- * The server enforces the same bounds. They are checked on the client too:
- * the params come from /auth/prelogin, and a hostile server must not be able
- * to weaken key derivation (e.g. by sending 1 iteration).
- */
+/** Checked on the client too: a hostile server must not weaken key derivation via prelogin. */
 export const MIN_KDF_ITERATIONS = 100_000
 export const MAX_KDF_ITERATIONS = 5_000_000
 

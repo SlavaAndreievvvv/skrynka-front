@@ -42,11 +42,7 @@ function assertSupportedCrypto(kdfAlgorithm: string, cipher: string): void {
   if (!isSupported) throw new InvalidBackupError('unsupported-version')
 }
 
-/**
- * Boundary: a backup file is untrusted input. Checks the whole shape; the KDF
- * parameter bounds are enforced later by deriveKeys (a hostile file cannot
- * weaken or stall key derivation). Unknown fields are dropped.
- */
+/** Untrusted file: the whole shape is checked here, the KDF bounds later by deriveKeys. */
 export function parseBackup(text: string): VaultBackup {
   const json = readJsonObject(parseJson(text), toNotSkrynka)
   if (json.app !== BACKUP_APP) throw toNotSkrynka()

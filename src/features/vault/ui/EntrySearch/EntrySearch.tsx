@@ -7,7 +7,7 @@ import styles from './EntrySearch.module.css'
 const text = uk.vault
 const SEARCH_FIELD_NAME = 'entry-search'
 
-/** Search box. The query stays in memory, never in the URL. */
+/** The query stays in memory, never in the URL. */
 export function EntrySearch() {
   const { state, changeFilter } = useVault()
   const { filter } = state

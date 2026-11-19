@@ -1,4 +1,3 @@
-/* Content adapts to the card width (@container, cqi tokens), not the window. */
 .section {
   container-type: inline-size;
   display: flex;

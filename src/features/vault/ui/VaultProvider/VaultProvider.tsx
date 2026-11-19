@@ -9,7 +9,6 @@ interface VaultProviderProps {
   children: ReactNode
 }
 
-/** Loads the vault once and shares its state with the components inside. */
 export function VaultProvider({ vault, clipboard, children }: VaultProviderProps) {
   const vaultContextValue = useVaultState({ vault, clipboard })
   return <VaultContext value={vaultContextValue}>{children}</VaultContext>

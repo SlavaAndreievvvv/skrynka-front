@@ -1,12 +1,8 @@
 import { useCallback, useState } from 'react'
 import { getErrorMessage } from '#i18n/index.ts'
 
-/**
- * Busy flag + user-facing error for an async auth action. Key derivation
- * (600k PBKDF2 iterations) takes a noticeable moment, so the UI must show it.
- * `submit` resolves to whether the action succeeded; it never rejects.
- */
-export function useAuthSubmit() {
+/** Key derivation takes a noticeable moment, so the UI shows it; `submit` never rejects. */
+export const useAuthSubmit = () => {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string>()
 

@@ -19,30 +19,25 @@ function readAuthField(target: EventTarget): AuthField | null {
   return isInput && isAuthField(target.name) ? target.name : null
 }
 
-/**
- * Live validation of an uncontrolled credentials form. Values are read from
- * FormData only for the moment of a check — React state holds nothing but
- * problems and which fields were left already, never a password.
- * A field speaks up after it loses focus, then follows every keystroke.
- */
-export function useFieldValidation(validateForm: ValidateForm) {
+/** Values are read from FormData only for the check: state holds problems and touched fields, never a password. */
+export const useFieldValidation = (validateForm: ValidateForm) => {
   const [touchedFields, setTouchedFields] = useState(NO_TOUCHED_FIELDS)
   const [problems, setProblems] = useState<CredentialsFormProblems>({})
 
-  function checkForm(form: HTMLFormElement): CredentialsFormProblems {
+  const checkForm = (form: HTMLFormElement): CredentialsFormProblems => {
     const formProblems = validateForm(new FormData(form))
     setProblems(formProblems)
     return formProblems
   }
 
-  function handleBlur(event: FocusEvent<HTMLFormElement>) {
+  const handleBlur = (event: FocusEvent<HTMLFormElement>) => {
     const field = readAuthField(event.target)
     if (!field) return
     setTouchedFields((previous) => addTouchedField(previous, field))
     checkForm(event.currentTarget)
   }
 
-  function handleChange(event: FormEvent<HTMLFormElement>) {
+  const handleChange = (event: FormEvent<HTMLFormElement>) => {
     // A checkbox is "left" the moment it is clicked.
     const field = readAuthField(event.target)
     const isCheckbox = event.target instanceof HTMLInputElement && event.target.type === 'checkbox'
@@ -50,19 +45,18 @@ export function useFieldValidation(validateForm: ValidateForm) {
     checkForm(event.currentTarget)
   }
 
-  /** On submit: every field speaks up. Returns whether the form may be sent. */
-  function validateAllFields(form: HTMLFormElement): boolean {
+  const validateAllFields = (form: HTMLFormElement): boolean => {
     setTouchedFields(ALL_FIELDS)
     return !hasFormProblems(checkForm(form))
   }
 
   /** The password inputs were just emptied (clearSecretFields): they start over. */
-  function forgetSecretFields() {
+  const forgetSecretFields = () => {
     setTouchedFields(removeSecretFields)
     setProblems({})
   }
 
-  function getFieldState(field: AuthField): FieldState {
+  const getFieldState = (field: AuthField): FieldState => {
     const feedback = getFieldFeedback(field, problems, touchedFields)
     return { error: getFormProblemMessage(feedback.problem), isValid: feedback.isValid }
   }

@@ -3,14 +3,12 @@ import { HTTP_STATUS } from '../entities/httpStatus.ts'
 import { isAbortError, NetworkError } from '../errors/networkError.ts'
 import { UnexpectedResponseError } from '../errors/unexpectedResponseError.ts'
 
-/** Narrow fetch signature: easy to fake in tests, satisfied by window.fetch. */
 export type FetchFn = (url: string, init: RequestInit) => Promise<Response>
 
 export type HttpMethod = 'GET' | 'POST' | 'PATCH' | 'DELETE'
 
 export interface HttpRequest {
   method: HttpMethod
-  /** Path below the API base URL, e.g. `/entries`. */
   path: string
   body?: unknown
   accessToken?: string
@@ -18,10 +16,7 @@ export interface HttpRequest {
 
 export type SendFn = <T>(request: HttpRequest) => Promise<T>
 
-/**
- * JSON over fetch. Failures: no response → NetworkError (AbortError passes
- * through untouched), non-2xx → ApiError, unreadable body → UnexpectedResponseError.
- */
+/** JSON over fetch: no response → NetworkError, non-2xx → ApiError, bad body → UnexpectedResponseError. */
 export function createHttpClient(fetchFn: FetchFn, baseUrl: string): SendFn {
   return async function send<T>(request: HttpRequest): Promise<T> {
     const response = await fetchResponse(fetchFn, baseUrl, request)

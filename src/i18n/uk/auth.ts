@@ -1,4 +1,3 @@
-/** Login and registration screens. */
 export const auth = {
   modeSwitchLabel: 'Вхід або реєстрація',
   loginTab: 'Вхід',

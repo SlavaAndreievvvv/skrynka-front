@@ -6,7 +6,6 @@ import styles from './LabelFilter.module.css'
 
 const text = uk.vault
 
-/** Type chips: «Усі» plus every type in use. Nothing to show while there are no entries. */
 export function LabelFilter() {
   const { state, usedLabels, changeFilter } = useVault()
   const { filter } = state

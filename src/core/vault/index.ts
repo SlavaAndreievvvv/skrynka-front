@@ -1,4 +1,3 @@
-/** Public API of core/vault. */
 export {
   EMPTY_FILTER,
   filterEntries,

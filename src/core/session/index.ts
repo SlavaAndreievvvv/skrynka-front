@@ -1,4 +1,3 @@
-/** Public API of core/session. */
 export {
   isEmailWellFormed,
   isMasterPasswordLongEnough,

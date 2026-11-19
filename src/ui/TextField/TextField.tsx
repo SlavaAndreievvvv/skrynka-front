@@ -6,14 +6,10 @@ import styles from './TextField.module.css'
 interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id'> {
   label: string
   name: string
-  /** Shown under the field with an icon; also marks the input invalid for assistive tech. */
   error?: string
-  /** Marks a checked, valid value (green frame + check); ignored while `error` is set. */
   isValid?: boolean
   hint?: string
-  /** Decorative icon inside the field on the left (e.g. search). */
   leadIcon?: IconName
-  /** Rendered inside the field on the right (e.g. a show/hide button). */
   trailing?: ReactNode
 }
 

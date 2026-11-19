@@ -1,4 +1,3 @@
-/** Vault screens. */
 export const vault = {
   /** Plural forms of «запис» for Intl.PluralRules('uk') categories. */
   entryCountWords: { one: 'запис', few: 'записи', many: 'записів', other: 'запису' },

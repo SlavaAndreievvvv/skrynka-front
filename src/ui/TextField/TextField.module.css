@@ -57,15 +57,11 @@
     opacity: 1;
   }
 
-  /* The control draws the focus ring for the whole field. */
   &:focus-visible {
     outline: none;
   }
 
-  /*
-   * Browser autofill paints its own (blue/yellow) background that ignores
-   * `background`; an inset shadow in the field colour covers it.
-   */
+  /* Autofill paints its own background; an inset shadow in the field colour covers it. */
   &:-webkit-autofill,
   &:-webkit-autofill:hover,
   &:-webkit-autofill:focus {

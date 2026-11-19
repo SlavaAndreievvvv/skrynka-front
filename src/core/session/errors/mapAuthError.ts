@@ -1,10 +1,7 @@
 import { ApiError, HTTP_STATUS } from '#core/api/index.ts'
 import { AccountExistsError, InvalidCredentialsError, TooManyAttemptsError } from './authErrors.ts'
 
-/**
- * The only place where auth HTTP statuses get a domain meaning.
- * Anything else (NetworkError, RangeError from KDF checks, …) passes through.
- */
+/** The only place auth statuses get a meaning; anything else passes through. */
 export function mapAuthError(error: unknown): unknown {
   if (!(error instanceof ApiError)) return error
 

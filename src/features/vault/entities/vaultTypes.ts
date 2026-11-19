@@ -8,13 +8,12 @@ import type {
   VaultLoadResult,
 } from '#core/vault/index.ts'
 
-/** What the vault screen needs from core — passed down as props. */
 export type VaultStore = Pick<Vault, 'load' | 'create' | 'update' | 'remove'>
 export type EntryClipboard = Pick<SecretClipboard, 'copy'>
 
 export type VaultLoadStatus = 'loading' | 'ready' | 'failed'
 
-/** Decrypted entries for rendering live here, in memory only. */
+/** Decrypted entries live here, in memory only. */
 export interface VaultState {
   loadStatus: VaultLoadStatus
   entries: VaultEntry[]
@@ -26,15 +25,12 @@ export interface VaultState {
 
 export interface ClipboardCountdown {
   entryId: string
-  /** When this copy happened: a new copy restarts the draining bar. */
   startedAt: number
   secondsLeft: number
 }
 
-/** What the vault components get from VaultProvider. */
 export interface VaultContextValue {
   state: VaultState
-  /** Filtered by the current search/label and sorted by name. */
   visibleEntries: VaultEntry[]
   usedLabels: string[]
   reload(): Promise<void>
@@ -47,7 +43,6 @@ export interface VaultContextValue {
   removeEntry(id: string): Promise<void>
   /** Rejects when the browser refuses to copy. */
   copySecret(entryId: string, secret: string): Promise<void>
-  /** The entry whose value is in the clipboard right now, until it is wiped. */
   clipboardCountdown: ClipboardCountdown | null
 }
 
@@ -63,7 +58,6 @@ export type VaultAction =
 /** The entry form keeps the note as a string; an empty note is dropped on save. */
 export type EntryDraft = Required<VaultEntryData>
 
-/** Errors of one save attempt: next to a field, or above the form. */
 export interface EntryFormErrors {
   fieldErrors: Partial<Record<EntryField, string>>
   formError?: string

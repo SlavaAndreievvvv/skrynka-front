@@ -35,10 +35,7 @@ export interface ApiClient {
     logout(): Promise<void>
   }
   account: {
-    /**
-     * Swaps credentials and every entry in one server transaction. All other
-     * sessions end; this one continues with the access token from the response.
-     */
+    /** One server transaction; other sessions end, this one continues with the returned token. */
     changePassword(request: ChangePasswordRequest): Promise<void>
   }
   /** On an unrecoverable 401 these throw SessionExpiredError (after notifying listeners). */
@@ -50,7 +47,6 @@ export interface ApiClient {
     /** Stores the whole batch or nothing (one INSERT on the server). */
     importBatch(payloads: EntryPayload[]): Promise<EntryRecord[]>
   }
-  /** Fires when the session can no longer be refreshed. Returns an unsubscribe function. */
   onSessionExpired(listener: () => void): () => void
 }
 

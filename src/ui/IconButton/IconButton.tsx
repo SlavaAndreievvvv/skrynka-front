@@ -8,13 +8,12 @@ type IconButtonSize = 'md' | 'sm'
 
 interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'aria-label'> {
   icon: IconName
-  /** The accessible name (and tooltip). Never put a secret here. */
+  /** Accessible name and tooltip: never a secret. */
   label: string
   tone?: IconButtonTone
   size?: IconButtonSize
 }
 
-/** A button that shows only an icon; `label` names it for screen readers and as a tooltip. */
 export function IconButton({
   icon,
   label,

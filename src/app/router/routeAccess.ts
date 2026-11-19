@@ -1,13 +1,9 @@
 import type { SessionSnapshot } from '#core/session/index.ts'
 import { ROUTE_PATHS } from './routePaths.ts'
 
-/** Who may open a route: only a locked visitor, or only an unlocked user. */
 export type RouteAccess = 'locked' | 'unlocked'
 
-/**
- * Where to send the user instead of rendering the route; `null` = render it.
- * Locking (manual, idle or a page reload) therefore always lands on /login.
- */
+/** `null` = render the route; locking (manual, idle, reload) therefore always lands on /login. */
 export function getRedirectPath(
   access: RouteAccess,
   sessionStatus: SessionSnapshot['status'],

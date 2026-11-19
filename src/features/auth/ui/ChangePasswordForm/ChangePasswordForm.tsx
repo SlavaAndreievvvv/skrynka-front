@@ -1,5 +1,4 @@
-import { useState, type FormEvent } from 'react'
-import { MIN_MASTER_PASSWORD_LENGTH, validatePasswordChangeForm } from '#core/session/index.ts'
+import { MIN_MASTER_PASSWORD_LENGTH } from '#core/session/index.ts'
 import { uk } from '#i18n/index.ts'
 import { Banner } from '#ui/Banner/index.ts'
 import { Button } from '#ui/Button/index.ts'
@@ -7,17 +6,12 @@ import { FormError } from '#ui/FormError/index.ts'
 import { PasswordField } from '#ui/PasswordField/index.ts'
 import { AuthForm } from '../AuthForm/index.ts'
 import type { PasswordChangeSession } from '../../entities/authTypes.ts'
-import { useAuthSubmit } from '../../hooks/useAuthSubmit.ts'
-import { useFieldValidation } from '../../hooks/useFieldValidation.ts'
-import { AUTH_FIELD, clearSecretFields, readPasswordChangeForm } from '../../utils/formFields.ts'
+import { AUTH_FIELD } from '../../utils/formFields.ts'
+import { usePasswordChange } from './usePasswordChange.ts'
 import styles from './ChangePasswordForm.module.css'
 
 const text = uk.profile
 const authText = uk.auth
-
-function validatePasswordChangeFormData(formData: FormData) {
-  return validatePasswordChangeForm(readPasswordChangeForm(formData))
-}
 
 interface ChangePasswordFormProps {
   session: PasswordChangeSession
@@ -25,36 +19,12 @@ interface ChangePasswordFormProps {
   email: string
 }
 
-/**
- * Uncontrolled like the other credential forms: passwords are read from
- * FormData and never enter React state. On success the form is replaced by a
- * notice — its disappearance is what lets the browser offer to update the
- * saved password.
- */
+/** Replaced by a notice on success: that is what lets the browser offer to update the saved password. */
 export function ChangePasswordForm({ session, email }: ChangePasswordFormProps) {
-  const [isChanged, setIsChanged] = useState(false)
-  const { isSubmitting, errorMessage, submit } = useAuthSubmit()
-  const validation = useFieldValidation(validatePasswordChangeFormData)
-  const currentPasswordState = validation.getFieldState(AUTH_FIELD.currentPassword)
-  const newPasswordState = validation.getFieldState(AUTH_FIELD.newPassword)
-  const confirmationState = validation.getFieldState(AUTH_FIELD.newPasswordConfirmation)
+  const passwordChange = usePasswordChange(session)
+  const { fieldStates } = passwordChange
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const form = event.currentTarget
-    if (!validation.validateAllFields(form)) return
-
-    const { currentPassword, newPassword } = readPasswordChangeForm(new FormData(form))
-    const isSuccess = await submit(() => session.changeMasterPassword(currentPassword, newPassword))
-    if (isSuccess) {
-      setIsChanged(true)
-      return
-    }
-    clearSecretFields(form)
-    validation.forgetSecretFields()
-  }
-
-  if (isChanged) {
+  if (passwordChange.isChanged) {
     return (
       <Banner tone="success" title={text.passwordChanged} role="status">
         {text.passwordChangedBackupNote}
@@ -62,7 +32,11 @@ export function ChangePasswordForm({ session, email }: ChangePasswordFormProps) 
     )
   }
   return (
-    <AuthForm onSubmit={handleSubmit} onBlur={validation.handleBlur} onChange={validation.handleChange}>
+    <AuthForm
+      onSubmit={passwordChange.handleSubmit}
+      onBlur={passwordChange.handleBlur}
+      onChange={passwordChange.handleChange}
+    >
       <p className={styles.note}>{text.changePasswordNote}</p>
       <input
         className={styles.username}
@@ -79,8 +53,8 @@ export function ChangePasswordForm({ session, email }: ChangePasswordFormProps) 
         autoComplete="current-password"
         showLabel={authText.showPassword}
         hideLabel={authText.hidePassword}
-        error={currentPasswordState.error}
-        isValid={currentPasswordState.isValid}
+        error={fieldStates.currentPassword.error}
+        isValid={fieldStates.currentPassword.isValid}
       />
       <PasswordField
         label={text.newPasswordLabel}
@@ -89,8 +63,8 @@ export function ChangePasswordForm({ session, email }: ChangePasswordFormProps) 
         hint={authText.masterPasswordHint(MIN_MASTER_PASSWORD_LENGTH)}
         showLabel={authText.showPassword}
         hideLabel={authText.hidePassword}
-        error={newPasswordState.error}
-        isValid={newPasswordState.isValid}
+        error={fieldStates.newPassword.error}
+        isValid={fieldStates.newPassword.isValid}
       />
       <PasswordField
         label={text.newPasswordConfirmationLabel}
@@ -98,11 +72,11 @@ export function ChangePasswordForm({ session, email }: ChangePasswordFormProps) 
         autoComplete="new-password"
         showLabel={authText.showPassword}
         hideLabel={authText.hidePassword}
-        error={confirmationState.error}
-        isValid={confirmationState.isValid}
+        error={fieldStates.confirmation.error}
+        isValid={fieldStates.confirmation.isValid}
       />
-      <FormError message={errorMessage} />
-      <Button type="submit" isBusy={isSubmitting} busyLabel={text.changePasswordBusy}>
+      <FormError message={passwordChange.errorMessage} />
+      <Button type="submit" isBusy={passwordChange.isSubmitting} busyLabel={text.changePasswordBusy}>
         {text.changePasswordSubmit}
       </Button>
     </AuthForm>

@@ -17,7 +17,6 @@
   }
 }
 
-/* Custom box (appearance: none) with a CSS check mark; still a real checkbox for assistive tech. */
 .box {
   appearance: none;
   display: grid;

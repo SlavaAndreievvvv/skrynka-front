@@ -10,7 +10,6 @@ interface KeyValueListProps {
   items: readonly KeyValueItem[]
 }
 
-/** Two aligned columns «назва — значення» (a <dl>); values in monospace. */
 export function KeyValueList({ items }: KeyValueListProps) {
   return (
     <dl className={styles.list}>

@@ -7,7 +7,6 @@ interface LogoutButtonProps {
   session: LogoutSession
 }
 
-/** «Вийти»: the same action as the auto-logout after inactivity. */
 export function LogoutButton({ session }: LogoutButtonProps) {
   const logOut = useLogout(session)
   return (

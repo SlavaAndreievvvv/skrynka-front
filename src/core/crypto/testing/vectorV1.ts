@@ -1,11 +1,4 @@
-/**
- * Shared crypto test vector v1. MUST stay identical to
- * skrynka-back/test/fixtures/crypto-vector-v1.ts — both repos check it,
- * which proves the client and the server-side test helper derive the same keys.
- *
- * authKey cross-checked with node:crypto pbkdf2Sync + hkdfSync.
- * The password contains Cyrillic and the "ﬁ" ligature (U+FB01) → NFKC "fi".
- */
+/** Shared vector v1: MUST stay identical to skrynka-back/test/fixtures/crypto-vector-v1.ts. The password has Cyrillic and "ﬁ" (NFKC → "fi"). */
 export const VECTOR_V1 = {
   password: 'Скринька ﬁ 2026!',
   passwordNfkcEquivalent: 'Скринька fi 2026!',

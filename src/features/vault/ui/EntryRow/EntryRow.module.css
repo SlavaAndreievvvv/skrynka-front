@@ -40,7 +40,6 @@
   white-space: nowrap;
 }
 
-/* Wide card: «Редагувати / Видалити» as icons; narrow card: behind "⋯". */
 .secondary {
   display: flex;
   gap: 2px;
@@ -59,10 +58,7 @@
   }
 }
 
-/*
- * The card's containment makes it a stacking context, so a menu hanging below
- * it would be painted under the next card: the card with an open menu is lifted.
- */
+/* Cards with containment are stacking contexts: lift the one with an open menu above the next card. */
 .raised {
   position: relative;
   z-index: 1;
@@ -133,7 +129,6 @@
   letter-spacing: 0.16em;
 }
 
-/* Multi-line secrets (SSH keys) keep their line breaks and get the full width. */
 .multiline {
   display: block;
   flex-basis: 100%;
@@ -187,7 +182,6 @@
   }
 }
 
-/* A thin native <progress>: the browser parts are restyled to the design's bar. */
 .copiedBar {
   width: 100%;
   height: 2px;

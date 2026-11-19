@@ -7,7 +7,6 @@
   padding: var(--card-padding);
   overflow: auto;
   overscroll-behavior: contain;
-  /* Scrolls by wheel, touch and focus, without a scrollbar track inside the card. */
   scrollbar-width: none;
 
   &::-webkit-scrollbar {

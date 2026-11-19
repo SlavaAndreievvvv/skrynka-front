@@ -1,4 +1,3 @@
-/** Public API of core/api. */
 export { createApiClient, type ApiClient, type ApiClientOptions } from './services/apiClient.ts'
 export type {
   ChangePasswordRequest,

@@ -17,10 +17,7 @@ export async function encryptJson(
   return { iv: bytesToBase64(iv), ciphertext: bytesToBase64(new Uint8Array(ciphertext)) }
 }
 
-/**
- * Any failure — malformed payload, wrong key, tampering, invalid JSON —
- * surfaces as a single DecryptionError.
- */
+/** Any failure (wrong key, tampering, bad JSON) is one DecryptionError. */
 export async function decryptJson<T>(
   key: CryptoKey,
   payload: EncryptedPayload,

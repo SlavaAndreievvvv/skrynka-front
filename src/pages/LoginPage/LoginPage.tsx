@@ -7,7 +7,6 @@ interface LoginPageProps {
   lastEmailStore: LastEmailStore
 }
 
-/** /login content; the frame is AuthLayout. After unlocking, the route guard opens /vault. */
 export function LoginPage({ session, lastEmailStore }: LoginPageProps) {
   const [initialEmail] = useState(() => lastEmailStore.read())
 

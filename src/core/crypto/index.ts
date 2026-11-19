@@ -1,7 +1,3 @@
-/**
- * Public API of core/crypto. Features import from here only;
- * everything else in this folder is an implementation detail.
- */
 export { CIPHER, KDF_ALGORITHM } from './entities/algorithms.ts'
 export { CHARSET_NAMES, type CharsetName } from './entities/charsets.ts'
 export type { EncryptedPayload } from './entities/encryptedPayload.ts'

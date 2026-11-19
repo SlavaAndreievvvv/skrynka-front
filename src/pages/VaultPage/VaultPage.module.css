@@ -13,7 +13,6 @@
   gap: var(--space-3);
 }
 
-/* The button lines up with the search input; on a narrow page it takes its own full-width row. */
 .toolbarRow {
   display: flex;
   flex-wrap: wrap;

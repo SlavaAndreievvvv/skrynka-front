@@ -1,8 +1,3 @@
-/**
- * Domain errors of signing in / signing up. Mapped from HTTP statuses in one
- * place (map-auth-error.ts); the original ApiError is kept in `cause`.
- */
-
 /** Wrong email or master password (401 from /auth/login). */
 export class InvalidCredentialsError extends Error {
   constructor(options?: ErrorOptions) {

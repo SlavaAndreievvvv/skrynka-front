@@ -1,4 +1,3 @@
-/** Field-level problems of the credentials forms. */
 export const formProblems = {
   emailInvalid: 'Введіть коректний email.',
   passwordMissing: 'Введіть пароль.',

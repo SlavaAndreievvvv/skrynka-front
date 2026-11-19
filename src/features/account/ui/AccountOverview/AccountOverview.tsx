@@ -17,7 +17,6 @@ interface AccountOverviewProps {
   session: AccountSession
 }
 
-/** Who is signed in and how the vault is protected. Reads only the session snapshot. */
 export function AccountOverview({ session }: AccountOverviewProps) {
   const sessionSnapshot = useSessionSnapshot(session)
 

@@ -54,12 +54,7 @@ async function buildBackupDecryptor({ backup, session, password }: BackupReadOpt
   return { decrypt: (record) => decryptJson(backupKey, record), usesCurrentKey: false }
 }
 
-/**
- * Decrypts every entry of a backup: with the current key when the backup was
- * made with it, otherwise with a key from `password` (which lives only in this
- * call). Entries that cannot be decrypted or are not valid entries are counted,
- * not imported. If a password opens none of them, it is the wrong password.
- */
+/** Unreadable entries are counted, not imported; a password that opens none is wrong. */
 export async function readBackupContents(options: BackupReadOptions): Promise<BackupContents> {
   const { decrypt, usesCurrentKey } = await buildBackupDecryptor(options)
   const entries: VaultEntryData[] = []

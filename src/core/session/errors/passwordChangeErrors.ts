@@ -1,8 +1,3 @@
-/**
- * Domain errors of a master-password change, mapped from HTTP statuses in
- * mapPasswordChangeError.ts; the original ApiError is kept in `cause`.
- */
-
 /** The "current master password" was wrong (403 from /account/password). Nothing changed. */
 export class InvalidCurrentPasswordError extends Error {
   constructor(options?: ErrorOptions) {

@@ -8,7 +8,6 @@ const AUTH_TABS = [
   { path: ROUTE_PATHS.register, label: uk.auth.registerTab },
 ] as const
 
-/** Login / registration switch. The active tab gets aria-current="page" from NavLink. */
 export function AuthTabs() {
   return (
     <nav className={styles.tabs} aria-label={uk.auth.modeSwitchLabel}>

@@ -15,11 +15,7 @@ const VAULT_TABS = [
   { path: ROUTE_PATHS.profile, label: text.profileTab },
 ] as const
 
-/**
- * Frame of the unlocked app: brand + navigation; the page renders in
- * <Outlet/>. "Вийти" lives on the profile page. While this frame is shown,
- * 5 minutes without activity log the user out.
- */
+/** While this frame is shown, 5 minutes without activity log the user out. */
 export function VaultLayout() {
   const sessionSnapshot = useSessionSnapshot(session)
   const logOut = useLogout(session)

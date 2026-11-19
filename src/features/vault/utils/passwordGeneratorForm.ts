@@ -16,18 +16,13 @@ export function parsePasswordLength(lengthText: string): number | null {
   return isWithinBounds ? length : null
 }
 
-/**
- * Where the slider stands for the typed length: a whole number out of range
- * pins it to the nearest bound (so it never jumps away from what was typed);
- * `null` for anything that is not a whole number.
- */
+/** A whole number out of range pins the slider to the nearest bound instead of jumping away. */
 export function clampPasswordLength(lengthText: string): number | null {
   const trimmed = lengthText.trim()
   if (!DECIMAL_DIGITS.test(trimmed)) return null
   return Math.min(MAX_PASSWORD_LENGTH, Math.max(MIN_PASSWORD_LENGTH, Number(trimmed)))
 }
 
-/** A password needs at least one character set. */
 export function hasEnabledCharset(charsets: Record<CharsetName, boolean>): boolean {
   return CHARSET_NAMES.some((name) => charsets[name])
 }

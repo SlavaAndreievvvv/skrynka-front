@@ -4,7 +4,6 @@ import type {
   RegistrationFormInput,
 } from '#core/session/index.ts'
 
-/** Input names shared by the auth forms (they match the keys of CredentialsFormProblems). */
 export const AUTH_FIELD = {
   email: 'email',
   password: 'password',
@@ -44,7 +43,6 @@ export function readFormFlag(formData: FormData, field: string): boolean {
   return formData.get(field) !== null
 }
 
-/** Values for validateLoginForm / session.unlock — read on demand, never kept in state. */
 export function readLoginForm(formData: FormData): LoginFormInput {
   return {
     email: readFormText(formData, AUTH_FIELD.email),
@@ -68,10 +66,7 @@ export function readPasswordChangeForm(formData: FormData): PasswordChangeFormIn
   }
 }
 
-/**
- * Empties the master-password inputs after a failed attempt, so a rejected
- * secret does not linger in the DOM. On success the form unmounts anyway.
- */
+/** A rejected secret must not linger in the DOM; on success the form unmounts anyway. */
 export function clearSecretFields(form: HTMLFormElement): void {
   for (const field of SECRET_FIELDS) {
     const input = form.elements.namedItem(field)

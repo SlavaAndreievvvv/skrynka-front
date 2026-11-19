@@ -8,17 +8,13 @@ export interface SecretClipboardOptions {
 }
 
 export interface SecretClipboard {
-  /** Copies the secret and schedules its wiping. Rejects when the browser refuses to copy. */
+  /** Rejects when the browser refuses to copy. */
   copy(secret: string): Promise<void>
   /** Wipes a secret we copied right now (e.g. on lock). Never rejects. */
   clear(): Promise<void>
 }
 
-/**
- * Copies secrets so they do not stay in the clipboard: each copy restarts the
- * timer, and only the last one is wiped. The clipboard cannot be read without
- * a permission prompt, so whatever is there after the timeout is overwritten.
- */
+/** Only the last copy is wiped; the clipboard cannot be read, so it is overwritten blindly. */
 export function createSecretClipboard({
   clipboard,
   scheduler = browserScheduler,
@@ -38,8 +34,7 @@ export function createSecretClipboard({
     try {
       await clipboard.writeText('')
     } catch {
-      // Best effort: browsers refuse clipboard writes while the page is not
-      // focused, and there is nothing else we can do about it.
+      // Best effort: browsers refuse writes while the page is unfocused.
     }
   }
 

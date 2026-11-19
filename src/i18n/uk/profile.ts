@@ -1,4 +1,3 @@
-/** Profile screen, navigation of the unlocked app and logout. */
 export const profile = {
   navLabel: 'Розділи',
   vaultTab: 'Сховище',

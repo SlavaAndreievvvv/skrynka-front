@@ -19,7 +19,6 @@ const TONE_ICONS: Record<BannerTone, IconName> = {
   success: 'check',
 }
 
-/** A tinted message box with an icon: form errors, warnings, confirmations. */
 export function Banner({ tone, title, children, role }: BannerProps) {
   return (
     <div role={role} className={clsx(styles.banner, styles[tone])}>

@@ -1,9 +1,6 @@
 import type { ReactNode } from 'react'
 
-/**
- * Hand-drawn 24×24 line icons (stroke = currentColor, see Icon.module.css).
- * Inline SVG: no icon font, no package, nothing loaded at runtime (CSP 'self').
- */
+/** Inline SVG: no icon font or package, nothing loaded at runtime (CSP). */
 export const ICON_SHAPES = {
   box: (
     <>

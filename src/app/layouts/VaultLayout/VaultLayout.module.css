@@ -32,7 +32,6 @@
   gap: var(--space-1);
 }
 
-/* Page navigation: the current page gets an accent underline. */
 .tab {
   position: relative;
   display: inline-flex;
@@ -68,7 +67,7 @@
   }
 }
 
-/* Only the gutters: each page sets its own width (the profile is wider than the vault). */
+/* Gutters only: each page sets its own width. */
 .content {
   padding: var(--space-5) var(--page-gutter) var(--space-6);
 }

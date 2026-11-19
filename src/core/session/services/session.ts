@@ -29,12 +29,7 @@ export interface Session {
   register(email: string, password: string): Promise<void>
   /** prelogin → derive keys → login. Throws InvalidCredentialsError, …; stays locked on failure. */
   unlock(email: string, password: string): Promise<void>
-  /**
-   * Re-encrypts every entry with a key from `newPassword` and swaps the
-   * credentials on the server in one transaction; other sessions end.
-   * Throws WeakMasterPasswordError, InvalidCurrentPasswordError,
-   * VaultChangedError, SessionLockedError, …; on failure nothing changed.
-   */
+  /** Re-encrypts every entry with the new key in one server transaction; other sessions end, nothing changes on failure. */
   changeMasterPassword(currentPassword: string, newPassword: string): Promise<void>
   /** Forgets the key and revokes the server session. Never fails; safe when already locked. */
   lock(): Promise<void>
@@ -43,7 +38,6 @@ export interface Session {
   decrypt<T>(payload: EncryptedPayload): Promise<T>
 }
 
-/** A successful sign-in/up, about to become the open session. */
 interface SignedInSession {
   /** `generation` when the sign-in started (see createSession). */
   startedIn: number
@@ -52,10 +46,7 @@ interface SignedInSession {
   encKey: CryptoKey
 }
 
-/**
- * The encryption key lives only in this closure and is never returned:
- * callers get encrypt/decrypt instead.
- */
+/** The encryption key lives only in this closure: callers get encrypt/decrypt. */
 export function createSession(api: SessionApi): Session {
   let encKey: CryptoKey | undefined
   let snapshot: SessionSnapshot = LOCKED_SNAPSHOT
@@ -140,8 +131,7 @@ export function createSession(api: SessionApi): Session {
       entries,
     })
 
-    // Locked meanwhile: the server already has the new password, but this
-    // session must not reopen — drop the token the change just stored.
+    // Locked meanwhile: the server has the new password, but this session must not reopen.
     if (startedIn !== generation) {
       await api.auth.logout()
       throw new SessionLockedError()

@@ -6,7 +6,6 @@ import { EntryForm } from '../EntryForm/index.ts'
 
 const text = uk.vault
 
-/** Opens an empty entry form in a dialog. */
 export function AddEntryButton() {
   const [isFormOpen, setIsFormOpen] = useState(false)
 

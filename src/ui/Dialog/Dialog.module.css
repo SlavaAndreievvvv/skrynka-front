@@ -10,7 +10,6 @@
   background: var(--surface);
   color: var(--fg);
   box-shadow: var(--shadow-pop);
-  /* Only DialogBody scrolls: head and footer stay in place. */
   overflow: hidden;
 
   &[open] {
@@ -27,7 +26,6 @@
   width: min(28rem, calc(100vw - 2 * var(--page-gutter)));
 }
 
-/* Children adapt to the dialog width (@container, cqi tokens), not the window. */
 .content {
   container-type: inline-size;
   position: relative;
@@ -37,7 +35,6 @@
   min-height: 0;
 }
 
-/* Leaves room on the right for × in the corner. */
 .title {
   padding: var(--card-padding) calc(var(--card-padding) + var(--control-height)) 0 var(--card-padding);
   font-size: var(--font-size-h3);

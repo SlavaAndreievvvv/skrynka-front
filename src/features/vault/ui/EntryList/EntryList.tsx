@@ -11,7 +11,6 @@ import styles from './EntryList.module.css'
 const text = uk.vault
 const SKELETON_CARDS = ['first', 'second', 'third'] as const
 
-/** The entries that match the current filter, plus loading / error / empty states. */
 export function EntryList() {
   const { state, visibleEntries, reload } = useVault()
   const titleId = useId()

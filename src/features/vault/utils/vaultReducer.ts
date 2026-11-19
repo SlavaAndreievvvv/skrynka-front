@@ -57,12 +57,10 @@ export function vaultReducer(state: VaultState, action: VaultAction): VaultState
   }
 }
 
-/** Entries the list shows: filtered by search and label, sorted by name. */
 export function selectVisibleEntries(state: VaultState): VaultEntry[] {
   return sortEntriesByName(filterEntries(state.entries, state.filter))
 }
 
-/** Labels for the filter chips: only the ones that are actually used. */
 export function selectUsedLabels(state: VaultState): string[] {
   return getUsedLabels(state.entries)
 }

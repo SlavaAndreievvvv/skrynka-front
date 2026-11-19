@@ -1,4 +1,3 @@
-/** Public API of features/auth: the master-password forms (login, registration, change). No routing knowledge. */
 export type {
   AuthSession,
   CredentialsFormProps,

@@ -27,11 +27,7 @@ export type EntryField = keyof typeof ENTRY_FIELD_LIMITS
 /** At most one problem per field, so a form can show it next to that field. */
 export type EntryProblems = Partial<Record<EntryField, InvalidEntryProblem>>
 
-/**
- * Server limit for the base64 ciphertext. Field limits keep normal entries far
- * below it, but JSON escapes (e.g. "\u0001" = 6 bytes) can still exceed it,
- * so the encrypted size is checked once more after encryption.
- */
+/** Server limit for the ciphertext; JSON escapes can exceed it, so it is checked after encryption. */
 export const MAX_CIPHERTEXT_LENGTH = 100_000
 
 /** Field order of the form: the first problem in this order is the one thrown. */
@@ -42,10 +38,7 @@ function countCodePoints(text: string): number {
   return [...text].length
 }
 
-/**
- * Trims name, label and note. The value is kept byte-for-byte — secrets may
- * contain spaces. The note is always a string here; empty means "no note".
- */
+/** Trims name, label and note; the value stays byte-for-byte (secrets may contain spaces). */
 function normalizeEntryFields(draft: VaultEntryData): Record<EntryField, string> {
   return {
     name: draft.name.trim(),
@@ -72,10 +65,7 @@ export function findEntryProblems(draft: VaultEntryData): EntryProblems {
   return problems
 }
 
-/**
- * Normalizes a draft before encryption (see normalizeEntryFields) and drops an
- * empty note. Throws InvalidEntryError for the first problem in form order.
- */
+/** Normalizes, drops an empty note; throws InvalidEntryError for the first problem. */
 export function validateEntryData(draft: VaultEntryData): VaultEntryData {
   const problems = findEntryProblems(draft)
   for (const field of ENTRY_FIELDS) {

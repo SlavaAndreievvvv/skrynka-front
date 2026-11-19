@@ -2,25 +2,15 @@ import { hasStatus } from '../errors/apiError.ts'
 import { HTTP_STATUS } from '../entities/httpStatus.ts'
 
 export interface TokenManagerOptions {
-  /** Calls /auth/refresh and returns the new access token. */
   requestRefresh: () => Promise<string>
-  /** Called once when a live session turns out to be unrecoverable. */
   onExpired: () => void
 }
 
 export interface TokenManager {
   current(): string | undefined
-  /** Starts a new session (login / register). */
   set(token: string): void
-  /** Ends the session quietly (logout / lock). */
   clear(): void
-  /**
-   * Gets a usable token after `staleToken` was rejected with 401:
-   * - another request already renewed it → returns that token, no refresh;
-   * - otherwise refreshes, sharing ONE in-flight refresh between all callers
-   *   (the server rotates refresh tokens, so a second refresh would fail).
-   * Resolves to `undefined` when the session has expired.
-   */
+  /** After a 401: reuses a token renewed meanwhile, else shares ONE refresh (the server rotates refresh tokens). */
   renew(staleToken: string | undefined): Promise<string | undefined>
   /** Drops the token and notifies once — only if a session was live. */
   expire(): void
@@ -32,8 +22,7 @@ export function createTokenManager({
   onExpired,
 }: TokenManagerOptions): TokenManager {
   let token: string | undefined
-  // Bumped on every set/clear, so a refresh that started in an older
-  // session can never overwrite the token of a newer (or ended) one.
+  // Bumped on every set/clear: a refresh from an older session cannot overwrite a newer token.
   let generation = 0
   let inFlight: Promise<string | undefined> | undefined
 
@@ -71,7 +60,6 @@ export function createTokenManager({
     expire,
     renew(staleToken) {
       if (token !== undefined && token !== staleToken) return Promise.resolve(token)
-      // `.finally` here only resets closure-local state (allowed by errors.md).
       inFlight ??= refresh().finally(() => {
         inFlight = undefined
       })

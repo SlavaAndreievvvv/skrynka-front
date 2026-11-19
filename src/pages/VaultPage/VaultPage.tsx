@@ -14,7 +14,6 @@ interface VaultPageProps {
   clipboard: EntryClipboard
 }
 
-/** /vault content. The frame (navigation, auto-logout) comes from VaultLayout. */
 export function VaultPage({ vault, clipboard }: VaultPageProps) {
   return (
     <VaultProvider vault={vault} clipboard={clipboard}>

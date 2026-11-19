@@ -1,8 +1,4 @@
-/**
- * The server answered with a non-2xx status. Carries only the status and the
- * request path — never the server's message or the request body. Domain layers
- * map it to their own errors; UI text comes from i18n.
- */
+/** A non-2xx answer: only status and path, never the server message or the request body. */
 export class ApiError extends Error {
   readonly status: number
   readonly path: string

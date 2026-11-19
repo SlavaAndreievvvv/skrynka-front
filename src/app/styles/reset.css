@@ -1,8 +1,4 @@
-/*
- * Browser reset. Every selector is wrapped in :where() → zero specificity,
- * so any component class wins regardless of load order. Component modules
- * never repeat these resets (margin: 0, border: none, …).
- */
+/* Every selector in :where() → zero specificity, so any component class wins. */
 
 :where(*, *::before, *::after) {
   box-sizing: border-box;

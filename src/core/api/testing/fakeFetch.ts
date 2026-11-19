@@ -2,7 +2,6 @@ import type { FetchFn } from '../services/httpClient.ts'
 
 export interface RecordedRequest {
   method: string
-  /** Path below the base URL, e.g. `/entries`. */
   path: string
   headers: Headers
   body: unknown

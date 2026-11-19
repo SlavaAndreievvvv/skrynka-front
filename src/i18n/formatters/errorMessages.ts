@@ -44,10 +44,7 @@ function getApiErrorMessage(error: ApiError): string {
   return messages.requestRejected
 }
 
-/**
- * Ukrainian, user-facing text for any thrown value. Never echoes the error's
- * own message. Order: domain errors → crypto → transport → anything else.
- */
+/** Never echoes the error's own message. Order: domain → crypto → transport → anything. */
 export function getErrorMessage(error: unknown): string {
   if (error instanceof InvalidCredentialsError) return messages.invalidCredentials
   if (error instanceof AccountExistsError) return messages.accountExists

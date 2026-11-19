@@ -1,7 +1,4 @@
-/**
- * The request got no response (offline, DNS, CORS, server down).
- * Not an ApiError: there is no status. The original error is kept in `cause`.
- */
+/** No response at all (offline, DNS, CORS); the original error is in `cause`. */
 export class NetworkError extends Error {
   readonly path: string
 
@@ -12,7 +9,7 @@ export class NetworkError extends Error {
   }
 }
 
-/** A cancelled request is not an application error: callers let it pass through untouched. */
+/** A cancel is not an error: callers let it pass. */
 export function isAbortError(error: unknown): boolean {
   return error instanceof DOMException && error.name === 'AbortError'
 }

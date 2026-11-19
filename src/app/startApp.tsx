@@ -7,10 +7,7 @@ import './styles/common.css'
 
 const ROOT_ELEMENT_ID = 'root'
 
-/**
- * A page load always starts locked (keys live only in memory). Revoke any
- * refresh token left behind by a previous page so it cannot linger for 30 days.
- */
+/** A page load always starts locked: revoke a refresh token left by a previous page. */
 async function revokeLeftoverSession() {
   try {
     await session.lock()
@@ -34,7 +31,6 @@ function getRootElement(): HTMLElement {
   return rootElement
 }
 
-/** Startup: revoke a leftover session, wire the clipboard to locking, then render the app. */
 export function startApp(): void {
   revokeLeftoverSession()
   clearClipboardOnLock()
