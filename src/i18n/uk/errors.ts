@@ -17,6 +17,12 @@ export const errors = {
   entryFieldTooLong: (fieldName: string, maxLength: number) =>
     `Поле «${fieldName}» може містити не більше ${maxLength} символів.`,
   decryption: 'Не вдалося розшифрувати дані.',
+  backupNotJson: 'Файл пошкоджений або це не JSON.',
+  backupNotSkrynka: 'Це не файл бекапу Skrynka.',
+  backupUnsupportedVersion: 'Цей бекап створено несумісною версією Skrynka.',
+  backupMalformed: 'Файл бекапу пошкоджений.',
+  backupPassword: 'Пароль не підходить до цього бекапу.',
+  staleImport: 'Пароль змінився після перевірки файлу. Виберіть файл ще раз.',
   network: 'Немає зв’язку із сервером. Перевірте інтернет.',
   unexpectedResponse: 'Сервер відповів у неочікуваному форматі.',
   requestRejected: 'Сервер відхилив запит.',

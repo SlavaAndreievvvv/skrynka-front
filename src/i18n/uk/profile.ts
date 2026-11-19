@@ -37,6 +37,24 @@ export const profile = {
   backupTitle: 'Резервна копія',
   backupNote:
     'Файл містить лише зашифровані записи та параметри ключа. Прочитати його можна тільки з вашим паролем.',
+  importButton: 'Імпортувати бекап',
+  importChecking: 'Перевіряємо файл…',
+  importTooLarge: (maxMegabytes: number) => `Файл завеликий: максимум ${maxMegabytes} МБ.`,
+  importPasswordNote: (date: string) =>
+    `Цей бекап (${date}) зроблено з іншим паролем. Введіть пароль, який діяв на момент експорту.`,
+  importPasswordLabel: 'Пароль бекапу',
+  importCheckButton: 'Перевірити',
+  importSummary: (date: string, email: string) => `Бекап від ${date} (${email})`,
+  importNewCount: (count: number) => `Нові: ${count}`,
+  importDuplicateCount: (count: number) => `Уже є у сховищі: ${count}`,
+  importUnreadableCount: (count: number) => `Не вдалося прочитати: ${count}`,
+  importNothingNew: 'Нових записів немає — усе вже є у сховищі.',
+  importConfirm: (entryCount: string) => `Імпортувати ${entryCount}`,
+  importProgress: (importedCount: number, totalCount: number) => `Імпортовано ${importedCount} з ${totalCount}…`,
+  importDone: (entryCount: string) => `Імпортовано ${entryCount}.`,
+  doneButton: 'Готово',
+  cancelButton: 'Скасувати',
+
   exportButton: 'Експортувати бекап',
   exportBusy: 'Готуємо бекап…',
 } as const

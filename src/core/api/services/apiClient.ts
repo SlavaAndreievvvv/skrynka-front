@@ -11,6 +11,7 @@ import {
   API_BASE_URL,
   AUTH_PATH,
   buildEntryPath,
+  ENTRIES_IMPORT_PATH,
   ENTRIES_PATH,
 } from '../entities/apiPaths.ts'
 import { HTTP_STATUS } from '../entities/httpStatus.ts'
@@ -46,6 +47,8 @@ export interface ApiClient {
     create(payload: EntryPayload): Promise<EntryRecord>
     update(id: string, payload: EntryPayload): Promise<EntryRecord>
     remove(id: string): Promise<void>
+    /** Stores the whole batch or nothing (one INSERT on the server). */
+    importBatch(payloads: EntryPayload[]): Promise<EntryRecord[]>
   }
   /** Fires when the session can no longer be refreshed. Returns an unsubscribe function. */
   onSessionExpired(listener: () => void): () => void
@@ -134,6 +137,11 @@ export function createApiClient({
       },
       async remove(id) {
         await sendAuthorized({ method: 'DELETE', path: buildEntryPath(id) })
+      },
+      async importBatch(payloads) {
+        const path = ENTRIES_IMPORT_PATH
+        const body = await sendAuthorized({ method: 'POST', path, body: { entries: payloads } })
+        return parseEntries(body, path)
       },
     },
     onSessionExpired(listener) {

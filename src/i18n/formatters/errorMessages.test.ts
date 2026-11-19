@@ -17,9 +17,12 @@ import {
   WeakMasterPasswordError,
 } from '#core/session/index.ts'
 import {
+  BackupPasswordError,
   EntryNotFoundError,
   EntryTooLargeError,
+  InvalidBackupError,
   InvalidEntryError,
+  StaleImportError,
   TooManyRequestsError,
 } from '#core/vault/index.ts'
 import { getErrorMessage } from './errorMessages.ts'
@@ -40,6 +43,12 @@ describe('getErrorMessage', () => {
       [new EntryTooLargeError(), messages.entryTooLarge],
       [new EntryNotFoundError(), messages.entryNotFound],
       [new TooManyRequestsError(), messages.tooManyRequests],
+      [new InvalidBackupError('not-json'), messages.backupNotJson],
+      [new InvalidBackupError('not-skrynka'), messages.backupNotSkrynka],
+      [new InvalidBackupError('unsupported-version'), messages.backupUnsupportedVersion],
+      [new InvalidBackupError('malformed'), messages.backupMalformed],
+      [new BackupPasswordError(), messages.backupPassword],
+      [new StaleImportError(), messages.staleImport],
       [new DecryptionError(), messages.decryption],
       [new SessionExpiredError('/entries'), messages.sessionExpired],
       [new UnexpectedResponseError('/entries'), messages.unexpectedResponse],

@@ -1,6 +1,7 @@
 import type { ApiClient, EntryPayload, EntryRecord } from '#core/api/index.ts'
 import { DecryptionError } from '#core/crypto/index.ts'
 import { SessionLockedError, type Session } from '#core/session/index.ts'
+import { findNewEntries, isSameKdf, splitIntoBatches } from '../entities/backupImport.ts'
 import { buildBackup, type VaultBackup } from '../entities/vaultBackup.ts'
 import {
   MAX_CIPHERTEXT_LENGTH,
@@ -8,9 +9,11 @@ import {
   type VaultEntry,
   type VaultEntryData,
 } from '../entities/vaultEntry.ts'
+import { StaleImportError } from '../errors/backupErrors.ts'
 import { mapVaultError } from '../errors/mapVaultError.ts'
 import { EntryTooLargeError, UnreadableEntryError } from '../errors/vaultErrors.ts'
 import { parseEntryData, toVaultEntry } from '../mappers/entryMapper.ts'
+import { readBackupContents } from './backupReader.ts'
 
 /** The slices of the api client and session the vault needs (easy to fake). */
 export type VaultApi = Pick<ApiClient, 'entries'>
@@ -29,6 +32,19 @@ export interface VaultLoadResult {
   unreadableCount: number
 }
 
+/** A checked backup, ready to import. Holds ciphertext only (already encrypted with the current key). */
+export interface ImportPlan {
+  exportedAt: string
+  email: string
+  totalCount: number
+  duplicateCount: number
+  unreadableCount: number
+  /** The new entries, encrypted with the current key, in backup order. */
+  payloads: readonly EntryPayload[]
+  /** Salt of the key the payloads use: a password change before the import makes the plan stale. */
+  kdfSalt: string
+}
+
 export interface Vault {
   load(): Promise<VaultLoadResult>
   /** Throws InvalidEntryError / EntryTooLargeError before anything is sent. */
@@ -37,6 +53,16 @@ export interface Vault {
   remove(id: string): Promise<void>
   /** Fresh ciphertext from the server + KDF metadata; nothing is decrypted. */
   exportBackup(): Promise<VaultBackup>
+  /** False when the backup was made with the current key (no password to ask for). */
+  isBackupPasswordNeeded(backup: VaultBackup): boolean
+  /**
+   * Decrypts the backup (current key, or a key from `password`), skips
+   * duplicates and unreadable entries and re-encrypts the rest with the
+   * current key. Sends nothing. Throws BackupPasswordError, InvalidBackupError.
+   */
+  prepareImport(backup: VaultBackup, password: string | null): Promise<ImportPlan>
+  /** Sends the plan in batches; `onProgress` gets the number imported so far. Throws StaleImportError. */
+  importBackup(plan: ImportPlan, onProgress?: (importedCount: number) => void): Promise<number>
 }
 
 interface EncryptedDraft {
@@ -64,6 +90,12 @@ export function createVault({ api, session, now = () => new Date() }: VaultDeps)
     return { entryData, payload }
   }
 
+  function getOpenSnapshot() {
+    const snapshot = session.getSnapshot()
+    if (snapshot.status !== 'unlocked') throw new SessionLockedError()
+    return snapshot
+  }
+
   /** `null` for an entry that cannot be read; a locked session still throws. */
   async function decryptRecord(record: EntryRecord): Promise<VaultEntry | null> {
     try {
@@ -75,13 +107,15 @@ export function createVault({ api, session, now = () => new Date() }: VaultDeps)
     }
   }
 
+  async function loadEntries(): Promise<VaultLoadResult> {
+    const records = await requestApi(() => api.entries.list())
+    const decrypted = await Promise.all(records.map(decryptRecord))
+    const entries = decrypted.filter((entry): entry is VaultEntry => entry !== null)
+    return { entries, unreadableCount: records.length - entries.length }
+  }
+
   return {
-    async load() {
-      const records = await requestApi(() => api.entries.list())
-      const decrypted = await Promise.all(records.map(decryptRecord))
-      const entries = decrypted.filter((entry): entry is VaultEntry => entry !== null)
-      return { entries, unreadableCount: records.length - entries.length }
-    },
+    load: loadEntries,
 
     async create(draft) {
       const { entryData, payload } = await encryptDraft(draft)
@@ -100,8 +134,7 @@ export function createVault({ api, session, now = () => new Date() }: VaultDeps)
     },
 
     async exportBackup() {
-      const snapshot = session.getSnapshot()
-      if (snapshot.status !== 'unlocked') throw new SessionLockedError()
+      const snapshot = getOpenSnapshot()
       const entryRecords = await requestApi(() => api.entries.list())
       return buildBackup({
         email: snapshot.email,
@@ -109,6 +142,39 @@ export function createVault({ api, session, now = () => new Date() }: VaultDeps)
         entryRecords,
         exportedAt: now(),
       })
+    },
+
+    isBackupPasswordNeeded(backup) {
+      return !isSameKdf(backup, getOpenSnapshot().kdf)
+    },
+
+    async prepareImport(backup, password) {
+      const { kdf } = getOpenSnapshot()
+      const contents = await readBackupContents({ backup, session, password })
+      const { entries: existingEntries } = await loadEntries()
+      const { newEntries, duplicateCount } = findNewEntries(contents.entries, existingEntries)
+      const payloads: EntryPayload[] = []
+      for (const entryData of newEntries) payloads.push((await encryptDraft(entryData)).payload)
+      return {
+        exportedAt: backup.exportedAt,
+        email: backup.email,
+        totalCount: backup.entries.length,
+        duplicateCount,
+        unreadableCount: contents.unreadableCount,
+        payloads,
+        kdfSalt: kdf.kdfSalt,
+      }
+    },
+
+    async importBackup(plan, onProgress) {
+      if (getOpenSnapshot().kdf.kdfSalt !== plan.kdfSalt) throw new StaleImportError()
+      let importedCount = 0
+      for (const batch of splitIntoBatches(plan.payloads)) {
+        await requestApi(() => api.entries.importBatch(batch))
+        importedCount += batch.length
+        onProgress?.(importedCount)
+      }
+      return importedCount
     },
   }
 }

@@ -17,7 +17,7 @@ import {
   type EntryRecord,
 } from '#core/api/index.ts'
 import { AccountExistsError, createSession, InvalidCredentialsError } from '#core/session/index.ts'
-import { createVault, EntryNotFoundError } from '#core/vault/index.ts'
+import { BackupPasswordError, createVault, EntryNotFoundError } from '#core/vault/index.ts'
 import { createCookieJarFetch } from './cookieJarFetch.ts'
 import { createRequestProbe } from './requestProbe.ts'
 
@@ -49,6 +49,7 @@ describe('full flow against a running backend', {
 
   const email = `it-${Date.now().toString(36)}-${crypto.randomUUID().slice(0, 6)}@example.test`
   const password = 'integration master password'
+  const newPassword = 'integration NEW master password'
   const secret = { name: 'Пошта', label: 'password', value: 's3cr3t — 🔐', note: 'it' }
   let entry: EntryRecord
 
@@ -126,7 +127,6 @@ describe('full flow against a running backend', {
   })
 
   it('master-password change: data re-encrypted, old password and other devices stop working', async () => {
-    const newPassword = 'integration NEW master password'
     const vault = createVault({ api, session })
     const created = await vault.create({ name: 'PW-NAME', label: 'password', value: 'PW-SECRET 🔐' })
 
@@ -152,6 +152,38 @@ describe('full flow against a running backend', {
     await freshDevice.lock()
 
     await vault.remove(created.id)
+  })
+
+  it('backup import: restores deleted entries; a backup from before a password change opens with the old password', async () => {
+    const latestPassword = 'integration LATEST master password'
+    const vault = createVault({ api, session })
+    const created = await vault.create({ name: 'BK-NAME', label: 'token', value: 'BK-SECRET 🔑', note: 'BK-NOTE' })
+    const backup = await vault.exportBackup()
+
+    // Same key: no password needed; a deleted entry comes back, a second import adds nothing.
+    await vault.remove(created.id)
+    assert.equal(vault.isBackupPasswordNeeded(backup), false)
+    assert.equal(await vault.importBackup(await vault.prepareImport(backup, null)), 1)
+    assert.equal((await vault.prepareImport(backup, null)).duplicateCount, 1)
+    const [restored] = (await vault.load()).entries
+    assert.deepEqual(
+      { name: restored.name, label: restored.label, value: restored.value, note: restored.note },
+      { name: 'BK-NAME', label: 'token', value: 'BK-SECRET 🔑', note: 'BK-NOTE' },
+    )
+
+    // After a password change the old backup needs the password it was made with.
+    await session.changeMasterPassword(newPassword, latestPassword)
+    await vault.remove(restored.id)
+    assert.equal(vault.isBackupPasswordNeeded(backup), true)
+    await assert.rejects(vault.prepareImport(backup, 'not the right one'), BackupPasswordError)
+    const plan = await vault.prepareImport(backup, newPassword)
+    assert.doesNotMatch(JSON.stringify(plan), /BK-/)
+    assert.equal(await vault.importBackup(plan), 1)
+    const { entries, unreadableCount } = await vault.load()
+    assert.deepEqual(entries.map((entry) => entry.value), ['BK-SECRET 🔑'])
+    assert.equal(unreadableCount, 0)
+
+    await vault.remove(entries[0].id)
   })
 
   it('registering the same email again → conflict, session unaffected', async () => {

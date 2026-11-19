@@ -15,6 +15,9 @@ export const ACCOUNT_PATH = {
 
 export const ENTRIES_PATH = '/entries'
 
+/** A batch of entries restored from a backup (1–500 per request, ≤ 4 MB). */
+export const ENTRIES_IMPORT_PATH = '/entries/import'
+
 export function buildEntryPath(id: string): string {
   return `${ENTRIES_PATH}/${encodeURIComponent(id)}`
 }

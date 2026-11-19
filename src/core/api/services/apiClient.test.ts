@@ -244,6 +244,16 @@ describe('createApiClient', () => {
       )
     })
 
+    it('importBatch posts the batch to /entries/import and validates the created records', async () => {
+      const { api, fake } = createFakeBackend({
+        'POST /entries/import': () => ({ status: 201, body: [ENTRY, ENTRY] }),
+      })
+      await login(api)
+      const payload = { iv: ENTRY.iv, ciphertext: ENTRY.ciphertext }
+      assert.deepEqual(await api.entries.importBatch([payload, payload]), [ENTRY, ENTRY])
+      assert.deepEqual(fake.requests.at(-1)?.body, { entries: [payload, payload] })
+    })
+
     it('rejects entries of the wrong shape', async () => {
       const { api } = createFakeBackend({ 'GET /entries': () => ({ status: 200, body: [{ id: 1 }] }) })
       await login(api)
