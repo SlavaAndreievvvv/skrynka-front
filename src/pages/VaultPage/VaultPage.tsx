@@ -1,4 +1,5 @@
 import {
+  AddEntryButton,
   EntryList,
   EntrySearch,
   ExportBackupButton,
@@ -20,7 +21,10 @@ export function VaultPage({ vault, clipboard }: VaultPageProps) {
       <div className={styles.page}>
         <div className={styles.toolbar}>
           <EntrySearch />
-          <ExportBackupButton />
+          <div className={styles.actions}>
+            <AddEntryButton />
+            <ExportBackupButton />
+          </div>
         </div>
         <EntryList />
       </div>

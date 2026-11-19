@@ -1,8 +1,15 @@
 import type { SecretClipboard } from '#core/clipboard/index.ts'
-import type { EntryFilter, Vault, VaultEntry, VaultLoadResult } from '#core/vault/index.ts'
+import type {
+  EntryField,
+  EntryFilter,
+  Vault,
+  VaultEntry,
+  VaultEntryData,
+  VaultLoadResult,
+} from '#core/vault/index.ts'
 
 /** What the vault screen needs from core — passed down as props. */
-export type VaultStore = Pick<Vault, 'load' | 'exportBackup'>
+export type VaultStore = Pick<Vault, 'load' | 'create' | 'update' | 'remove' | 'exportBackup'>
 export type EntryClipboard = Pick<SecretClipboard, 'copy'>
 
 export type VaultLoadStatus = 'loading' | 'ready' | 'failed'
@@ -25,6 +32,12 @@ export interface VaultContextValue {
   usedLabels: string[]
   reload(): Promise<void>
   changeFilter(filter: EntryFilter): void
+  /** Encrypts and stores a new entry. Throws InvalidEntryError, EntryTooLargeError, … */
+  createEntry(draft: VaultEntryData): Promise<void>
+  /** Throws like createEntry; an entry deleted elsewhere also leaves the list. */
+  updateEntry(id: string, draft: VaultEntryData): Promise<void>
+  /** An entry that is already gone counts as removed. */
+  removeEntry(id: string): Promise<void>
   /** Rejects when the browser refuses to copy. */
   copySecret(secret: string): Promise<void>
   /** Downloads the encrypted backup file. */
@@ -36,3 +49,15 @@ export type VaultAction =
   | { type: 'loadSucceeded'; result: VaultLoadResult }
   | { type: 'loadFailed'; error: unknown }
   | { type: 'filterChanged'; filter: EntryFilter }
+  | { type: 'entryCreated'; entry: VaultEntry }
+  | { type: 'entryUpdated'; entry: VaultEntry }
+  | { type: 'entryRemoved'; id: string }
+
+/** The entry form keeps the note as a string; an empty note is dropped on save. */
+export type EntryDraft = Required<VaultEntryData>
+
+/** Errors of one save attempt: next to a field, or above the form. */
+export interface EntryFormErrors {
+  fieldErrors: Partial<Record<EntryField, string>>
+  formError?: string
+}

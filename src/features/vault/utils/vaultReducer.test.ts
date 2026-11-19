@@ -71,6 +71,38 @@ describe('vaultReducer', () => {
   })
 })
 
+describe('vaultReducer: changes made on this screen', () => {
+  it('a created entry is added to the list', () => {
+    const state = vaultReducer(buildReadyState([mail]), { type: 'entryCreated', entry: github })
+    assert.deepEqual(state.entries, [mail, github])
+  })
+
+  it('an updated entry replaces the old one in place', () => {
+    const renamed = { ...mail, name: 'Пошта (робоча)' }
+    const state = vaultReducer(buildReadyState([mail, github]), { type: 'entryUpdated', entry: renamed })
+    assert.deepEqual(state.entries, [renamed, github])
+  })
+
+  it('a removed entry leaves the list; removing an unknown id changes nothing', () => {
+    const state = vaultReducer(buildReadyState([mail, github]), { type: 'entryRemoved', id: '1' })
+    assert.deepEqual(state.entries, [github])
+    const unchanged = vaultReducer(state, { type: 'entryRemoved', id: 'missing' })
+    assert.deepEqual(unchanged.entries, [github])
+  })
+
+  it('removing or relabelling the last entry of a label drops that label filter', () => {
+    const filtered = vaultReducer(buildReadyState([mail, bank]), {
+      type: 'filterChanged',
+      filter: { query: '', label: 'pin' },
+    })
+    const removed = vaultReducer(filtered, { type: 'entryRemoved', id: bank.id })
+    assert.equal(removed.filter.label, null)
+
+    const relabelled = vaultReducer(filtered, { type: 'entryUpdated', entry: { ...bank, label: 'password' } })
+    assert.equal(relabelled.filter.label, null)
+  })
+})
+
 describe('vault selectors', () => {
   it('visible entries are filtered and sorted by name (Cyrillic first)', () => {
     const state = buildReadyState([mail, github, bank])

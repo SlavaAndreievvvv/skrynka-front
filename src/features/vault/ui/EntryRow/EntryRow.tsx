@@ -4,6 +4,8 @@ import type { VaultEntry } from '#core/vault/index.ts'
 import { uk } from '#i18n/index.ts'
 import { Button } from '#ui/Button/index.ts'
 import { useVault } from '../../hooks/useVault.ts'
+import { EditEntryButton } from '../EditEntryButton/index.ts'
+import { RemoveEntryButton } from '../RemoveEntryButton/index.ts'
 import styles from './EntryRow.module.css'
 
 const text = uk.vault
@@ -59,6 +61,10 @@ export function EntryRow({ entry }: EntryRowProps) {
           {entry.name}
         </h3>
         <span className={styles.label}>{entry.label}</span>
+        <div className={styles.manage}>
+          <EditEntryButton entry={entry} />
+          <RemoveEntryButton entry={entry} />
+        </div>
       </header>
       <div className={styles.secret}>
         {isRevealed ? (

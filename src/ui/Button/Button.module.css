@@ -32,3 +32,12 @@
 .secondary:hover:not(:disabled) {
   border-color: var(--accent);
 }
+
+.danger {
+  background: var(--danger);
+  color: var(--surface);
+}
+
+.danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--danger) 85%, var(--fg));
+}

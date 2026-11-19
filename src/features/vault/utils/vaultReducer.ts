@@ -22,8 +22,24 @@ function keepUsedLabel(filter: EntryFilter, entries: readonly VaultEntry[]): Ent
   return isLabelGone ? { ...filter, label: null } : filter
 }
 
+function replaceEntries(state: VaultState, entries: VaultEntry[]): VaultState {
+  return { ...state, entries, filter: keepUsedLabel(state.filter, entries) }
+}
+
 export function vaultReducer(state: VaultState, action: VaultAction): VaultState {
   switch (action.type) {
+    case 'entryCreated':
+      return replaceEntries(state, [...state.entries, action.entry])
+    case 'entryUpdated':
+      return replaceEntries(
+        state,
+        state.entries.map((entry) => (entry.id === action.entry.id ? action.entry : entry)),
+      )
+    case 'entryRemoved':
+      return replaceEntries(
+        state,
+        state.entries.filter((entry) => entry.id !== action.id),
+      )
     case 'loadStarted':
       return { ...state, loadStatus: 'loading', loadError: null }
     case 'loadSucceeded':

@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useMemo, useReducer } from 'react'
-import { buildBackupFileName, serializeBackup, type EntryFilter } from '#core/vault/index.ts'
+import {
+  buildBackupFileName,
+  EntryNotFoundError,
+  serializeBackup,
+  type EntryFilter,
+  type VaultEntryData,
+} from '#core/vault/index.ts'
 import type { EntryClipboard, VaultContextValue, VaultStore } from '../entities/vaultTypes.ts'
 import { downloadTextFile } from '../utils/downloadTextFile.ts'
 import {
@@ -45,6 +51,41 @@ export function useVaultState({ vault, clipboard }: VaultStateDeps): VaultContex
     dispatch({ type: 'filterChanged', filter })
   }, [])
 
+  const createEntry = useCallback(
+    async (draft: VaultEntryData) => {
+      const entry = await vault.create(draft)
+      dispatch({ type: 'entryCreated', entry })
+    },
+    [vault],
+  )
+
+  const updateEntry = useCallback(
+    async (id: string, draft: VaultEntryData) => {
+      try {
+        const entry = await vault.update(id, draft)
+        dispatch({ type: 'entryUpdated', entry })
+      } catch (error) {
+        // Deleted in another tab: drop it here too, and still tell the user why the save failed.
+        if (error instanceof EntryNotFoundError) dispatch({ type: 'entryRemoved', id })
+        throw error
+      }
+    },
+    [vault],
+  )
+
+  const removeEntry = useCallback(
+    async (id: string) => {
+      try {
+        await vault.remove(id)
+      } catch (error) {
+        // Already deleted elsewhere — exactly what the user asked for.
+        if (!(error instanceof EntryNotFoundError)) throw error
+      }
+      dispatch({ type: 'entryRemoved', id })
+    },
+    [vault],
+  )
+
   const copySecret = useCallback((secret: string) => clipboard.copy(secret), [clipboard])
 
   const exportBackup = useCallback(async () => {
@@ -67,5 +108,16 @@ export function useVaultState({ vault, clipboard }: VaultStateDeps): VaultContex
     }
   }, [loadEntries])
 
-  return { state, visibleEntries, usedLabels, reload, changeFilter, copySecret, exportBackup }
+  return {
+    state,
+    visibleEntries,
+    usedLabels,
+    reload,
+    changeFilter,
+    createEntry,
+    updateEntry,
+    removeEntry,
+    copySecret,
+    exportBackup,
+  }
 }

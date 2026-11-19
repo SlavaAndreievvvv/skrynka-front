@@ -1,0 +1,63 @@
+import { useState } from 'react'
+import type { VaultEntry } from '#core/vault/index.ts'
+import { getErrorMessage, uk } from '#i18n/index.ts'
+import { Button } from '#ui/Button/index.ts'
+import { Dialog } from '#ui/Dialog/index.ts'
+import { FormError } from '#ui/FormError/index.ts'
+import { useVault } from '../../hooks/useVault.ts'
+import styles from './RemoveEntryButton.module.css'
+
+const text = uk.vault
+
+interface RemoveEntryButtonProps {
+  entry: VaultEntry
+}
+
+/** Asks for confirmation in a dialog, then deletes the entry. */
+export function RemoveEntryButton({ entry }: RemoveEntryButtonProps) {
+  const { removeEntry } = useVault()
+  const [isConfirmOpen, setIsConfirmOpen] = useState(false)
+  const [isRemoving, setIsRemoving] = useState(false)
+  const [errorMessage, setErrorMessage] = useState<string>()
+
+  function openConfirm() {
+    setErrorMessage(undefined)
+    setIsConfirmOpen(true)
+  }
+
+  function closeConfirm() {
+    setIsConfirmOpen(false)
+  }
+
+  // On success the row (and this dialog) leaves the list, so there is no state to reset.
+  async function handleRemove() {
+    setIsRemoving(true)
+    setErrorMessage(undefined)
+    try {
+      await removeEntry(entry.id)
+    } catch (error) {
+      setErrorMessage(getErrorMessage(error))
+      setIsRemoving(false)
+    }
+  }
+
+  return (
+    <>
+      <Button variant="secondary" onClick={openConfirm}>
+        {text.removeButton}
+      </Button>
+      <Dialog isOpen={isConfirmOpen} title={text.removeTitle} onClose={closeConfirm}>
+        <p className={styles.warning}>{text.removeWarning(entry.name)}</p>
+        <FormError message={errorMessage} />
+        <div className={styles.actions}>
+          <Button variant="secondary" onClick={closeConfirm}>
+            {text.cancelButton}
+          </Button>
+          <Button variant="danger" isBusy={isRemoving} busyLabel={text.removeBusy} onClick={handleRemove}>
+            {text.removeButton}
+          </Button>
+        </div>
+      </Dialog>
+    </>
+  )
+}

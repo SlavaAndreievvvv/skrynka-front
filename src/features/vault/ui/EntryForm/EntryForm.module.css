@@ -1,0 +1,35 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.hiddenValue {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.hiddenValueLabel {
+  font-weight: 600;
+}
+
+.masked {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  letter-spacing: 0.1em;
+}
+
+.valueActions {
+  display: flex;
+  margin-top: calc(-1 * var(--space-2));
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}

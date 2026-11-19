@@ -27,6 +27,36 @@ export const vault = {
   copied: (seconds: number) => `Скопійовано. Буфер обміну очиститься через ${seconds} с.`,
   copyFailed: 'Не вдалося скопіювати. Дозвольте сторінці доступ до буфера обміну.',
 
+  addEntryButton: 'Додати запис',
+  editButton: 'Редагувати',
+  removeButton: 'Видалити',
+  cancelButton: 'Скасувати',
+
+  createTitle: 'Новий запис',
+  editTitle: 'Редагувати запис',
+  labelHint: 'Оберіть зі списку або введіть свій тип.',
+  revealToEdit: 'Показати, щоб змінити',
+  saveButton: 'Зберегти',
+  saveBusy: 'Шифруємо…',
+
+  removeTitle: 'Видалити запис?',
+  removeWarning: (entryName: string) => `Запис «${entryName}» буде видалено назавжди. Це не можна скасувати.`,
+  removeBusy: 'Видаляємо…',
+
+  generator: {
+    title: 'Генератор паролів',
+    lengthLabel: 'Довжина',
+    lengthRange: (min: number, max: number) => `Ціле число від ${min} до ${max}.`,
+    charsetNames: {
+      lower: 'Малі літери (a–z)',
+      upper: 'Великі літери (A–Z)',
+      digits: 'Цифри (0–9)',
+      symbols: 'Символи (!@#…)',
+    },
+    noCharsets: 'Оберіть хоча б один набір символів.',
+    generateButton: 'Згенерувати',
+  },
+
   exportButton: 'Експортувати бекап',
   exportBusy: 'Готуємо бекап…',
   exportHint: 'Файл містить лише зашифровані записи.',
