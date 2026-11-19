@@ -20,7 +20,9 @@ export function AddEntryButton() {
 
   return (
     <>
-      <Button onClick={openForm}>{text.addEntryButton}</Button>
+      <Button icon="plus" onClick={openForm}>
+        {text.addEntryButton}
+      </Button>
       <Dialog isOpen={isFormOpen} title={text.createTitle} closeLabel={uk.app.closeDialog} onClose={closeForm}>
         <EntryForm entry={null} onDone={closeForm} />
       </Dialog>

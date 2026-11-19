@@ -1,43 +1,36 @@
+/* Fills the dialog: DialogBody scrolls, DialogFooter stays at the bottom. */
 .form {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
-  gap: var(--space-4);
+  min-height: 0;
 }
 
 .hiddenValue {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: 0.375rem;
 }
 
 .hiddenValueLabel {
+  font-size: var(--font-size-small);
   font-weight: 600;
 }
 
-.masked {
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--border);
+.maskedControl {
+  display: flex;
+  align-items: center;
+  min-height: var(--control-height);
+  padding-right: 2px;
+  border: var(--border-width) solid var(--border-mid);
   border-radius: var(--radius);
+  background: var(--surface-2);
+}
+
+.masked {
+  flex: 1;
+  padding: 0 var(--space-3);
   color: var(--muted);
   font-family: var(--font-mono);
-  letter-spacing: 0.1em;
-}
-
-.valueActions {
-  display: flex;
-  margin-top: calc(-1 * var(--space-2));
-}
-
-.actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--space-2);
-}
-
-
-.actions > * {
-  /* A narrow dialog / card: buttons share its full width. */
-  @container (max-width: 26rem) {
-    flex: 1 1 auto;
-  }
+  letter-spacing: 0.12em;
 }

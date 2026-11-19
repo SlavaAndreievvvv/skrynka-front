@@ -115,7 +115,7 @@ export function useVaultState({ vault, clipboard }: VaultStateDeps): VaultContex
 
   const isCountingDown = copiedEntry !== null && secondsLeft > 0
   const clipboardCountdown: ClipboardCountdown | null = isCountingDown
-    ? { entryId: copiedEntry.entryId, secondsLeft }
+    ? { entryId: copiedEntry.entryId, startedAt: copiedEntry.countdown.startedAt, secondsLeft }
     : null
 
   return {

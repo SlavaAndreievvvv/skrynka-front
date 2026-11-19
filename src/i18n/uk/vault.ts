@@ -8,8 +8,10 @@ export const vault = {
   loading: 'Розшифровуємо записи…',
   loadFailed: 'Не вдалося завантажити записи.',
   retryButton: 'Спробувати ще раз',
-  empty: 'У сховищі ще немає записів.',
-  noMatches: 'Нічого не знайдено.',
+  emptyTitle: 'У сховищі ще немає записів',
+  emptyText: 'Додайте пароль, ключ чи токен. Він шифрується ще в браузері, сервер бачить лише шифротекст.',
+  noMatches: 'Нічого не знайдено',
+  noMatchesText: 'Спробуйте іншу назву або оберіть «Усі» у фільтрі.',
   unreadableEntries: (entryCount: string) =>
     `Не вдалося розшифрувати: ${entryCount}. Решта записів доступна.`,
 
@@ -30,7 +32,7 @@ export const vault = {
   editButton: 'Редагувати',
   removeButton: 'Видалити',
   cancelButton: 'Скасувати',
-  moreActions: 'Більше дій',
+  moreActions: 'Дії із записом',
 
   createTitle: 'Новий запис',
   editTitle: 'Редагувати запис',

@@ -2,7 +2,10 @@ import { useId, useMemo, useState, type ChangeEvent, type FormEvent } from 'reac
 import { findEntryProblems, type EntryField, type VaultEntry } from '#core/vault/index.ts'
 import { getEntryProblemMessage, uk } from '#i18n/index.ts'
 import { Button } from '#ui/Button/index.ts'
+import { DialogBody } from '#ui/DialogBody/index.ts'
+import { DialogFooter } from '#ui/DialogFooter/index.ts'
 import { FormError } from '#ui/FormError/index.ts'
+import { IconButton } from '#ui/IconButton/index.ts'
 import { TextArea } from '#ui/TextArea/index.ts'
 import { TextField } from '#ui/TextField/index.ts'
 import type { EntryDraft, EntryFormErrors } from '../../entities/vaultTypes.ts'
@@ -76,8 +79,8 @@ export function EntryForm({ entry, onDone }: EntryFormProps) {
     return () => touchField(field)
   }
 
-  function handleValueVisibilityToggle() {
-    setIsValueRevealed((wasRevealed) => !wasRevealed)
+  function revealValue() {
+    setIsValueRevealed(true)
   }
 
   function handleGenerate(password: string) {
@@ -117,79 +120,79 @@ export function EntryForm({ entry, onDone }: EntryFormProps) {
   const shouldShowValue = isValueRevealed || valueState.error !== undefined
   return (
     <form className={styles.form} noValidate onSubmit={handleSubmit}>
-      <FormError message={submitErrors.formError} />
-      <TextField
-        label={fieldNames.name}
-        name="name"
-        autoComplete="off"
-        value={draft.name}
-        error={nameState.error}
-        isValid={nameState.isValid}
-        onChange={handleFieldChange('name')}
-        onBlur={handleFieldBlur('name')}
-      />
-      <TextField
-        label={fieldNames.label}
-        name="label"
-        autoComplete="off"
-        list={labelListId}
-        hint={text.labelHint}
-        value={draft.label}
-        error={labelState.error}
-        isValid={labelState.isValid}
-        onChange={handleFieldChange('label')}
-        onBlur={handleFieldBlur('label')}
-      />
-      <datalist id={labelListId}>
-        {labelSuggestions.map((label) => (
-          <option key={label} value={label} />
-        ))}
-      </datalist>
-      {shouldShowValue ? (
-        <TextArea
-          label={fieldNames.value}
-          name="value"
-          rows={VALUE_ROWS}
-          isMonospace
+      <DialogBody>
+        <FormError message={submitErrors.formError} />
+        <TextField
+          label={fieldNames.name}
+          name="name"
           autoComplete="off"
-          autoCapitalize="off"
-          spellCheck={false}
-          value={draft.value}
-          error={valueState.error}
-          isValid={valueState.isValid}
-          onChange={handleFieldChange('value')}
-          onBlur={handleFieldBlur('value')}
+          value={draft.name}
+          error={nameState.error}
+          isValid={nameState.isValid}
+          onChange={handleFieldChange('name')}
+          onBlur={handleFieldBlur('name')}
         />
-      ) : (
-        <div className={styles.hiddenValue}>
-          <span className={styles.hiddenValueLabel}>{fieldNames.value}</span>
-          <span className={styles.masked}>{text.hiddenValue}</span>
-        </div>
-      )}
-      <div className={styles.valueActions}>
-        <Button variant="secondary" onClick={handleValueVisibilityToggle}>
-          {shouldShowValue ? text.hideValue : text.revealToEdit}
-        </Button>
-      </div>
-      <PasswordGenerator onGenerate={handleGenerate} />
-      <TextArea
-        label={fieldNames.note}
-        name="note"
-        rows={NOTE_ROWS}
-        value={draft.note}
-        error={noteState.error}
-        isValid={noteState.isValid}
-        onChange={handleFieldChange('note')}
-        onBlur={handleFieldBlur('note')}
-      />
-      <div className={styles.actions}>
+        <TextField
+          label={fieldNames.label}
+          name="label"
+          autoComplete="off"
+          list={labelListId}
+          hint={text.labelHint}
+          value={draft.label}
+          error={labelState.error}
+          isValid={labelState.isValid}
+          onChange={handleFieldChange('label')}
+          onBlur={handleFieldBlur('label')}
+        />
+        <datalist id={labelListId}>
+          {labelSuggestions.map((label) => (
+            <option key={label} value={label} />
+          ))}
+        </datalist>
+        {shouldShowValue ? (
+          <TextArea
+            label={fieldNames.value}
+            name="value"
+            rows={VALUE_ROWS}
+            isMonospace
+            autoComplete="off"
+            autoCapitalize="off"
+            spellCheck={false}
+            value={draft.value}
+            error={valueState.error}
+            isValid={valueState.isValid}
+            onChange={handleFieldChange('value')}
+            onBlur={handleFieldBlur('value')}
+          />
+        ) : (
+          <div className={styles.hiddenValue}>
+            <span className={styles.hiddenValueLabel}>{fieldNames.value}</span>
+            <div className={styles.maskedControl}>
+              <span className={styles.masked}>{text.hiddenValue}</span>
+              <IconButton icon="eye" label={text.revealToEdit} size="sm" onClick={revealValue} />
+            </div>
+          </div>
+        )}
+        <PasswordGenerator onGenerate={handleGenerate} />
+        <TextArea
+          label={fieldNames.note}
+          name="note"
+          rows={NOTE_ROWS}
+          value={draft.note}
+          error={noteState.error}
+          isValid={noteState.isValid}
+          onChange={handleFieldChange('note')}
+          onBlur={handleFieldBlur('note')}
+        />
+      </DialogBody>
+      <DialogFooter>
         <Button variant="secondary" onClick={onDone}>
           {text.cancelButton}
         </Button>
         <Button type="submit" isBusy={isSaving} busyLabel={text.saveBusy}>
           {text.saveButton}
         </Button>
-      </div>
+      </DialogFooter>
     </form>
   )
 }

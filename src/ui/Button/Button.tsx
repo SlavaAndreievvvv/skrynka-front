@@ -11,16 +11,24 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   size?: ButtonSize
   /** Shown before the label (decorative: the label carries the meaning). */
   icon?: IconName
+  /** The other text this button can switch to (e.g. «Сховати» for «Показати»): its width is reserved. */
+  reservedLabel?: string
   /** Disables the button and shows a spinner + `busyLabel` instead of the children. */
   isBusy?: boolean
   busyLabel?: string
 }
 
-/** `type` defaults to "button": only an explicit `type="submit"` submits a form. */
+/**
+ * `type` defaults to "button": only an explicit `type="submit"` submits a form.
+ * Every text the button can show sits in the same grid cell (hidden ones keep
+ * their space), so the button is as wide as the longest one and never jumps
+ * when its text changes.
+ */
 export function Button({
   variant = 'primary',
   size = 'md',
   icon,
+  reservedLabel,
   isBusy = false,
   busyLabel,
   type = 'button',
@@ -30,7 +38,7 @@ export function Button({
   ...buttonAttributes
 }: ButtonProps) {
   const buttonClassName = clsx(styles.button, styles[variant], size === 'sm' && styles.small, className)
-  const isShowingBusyLabel = isBusy && busyLabel !== undefined
+  const iconElement = icon && <Icon name={icon} />
   return (
     <button
       {...buttonAttributes}
@@ -39,9 +47,22 @@ export function Button({
       disabled={disabled || isBusy}
       aria-busy={isBusy}
     >
-      {isBusy && <span className={styles.spinner} aria-hidden="true" />}
-      {!isBusy && icon && <Icon name={icon} />}
-      {isShowingBusyLabel ? busyLabel : children}
+      <span className={styles.layers}>
+        <span className={styles.layer} aria-hidden={isBusy}>
+          {iconElement}
+          {children}
+        </span>
+        {reservedLabel !== undefined && (
+          <span className={styles.layer} aria-hidden="true">
+            {iconElement}
+            {reservedLabel}
+          </span>
+        )}
+        <span className={styles.layer} aria-hidden={!isBusy}>
+          <span className={styles.spinner} />
+          {busyLabel ?? children}
+        </span>
+      </span>
     </button>
   )
 }

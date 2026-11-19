@@ -1,32 +1,39 @@
-import { useId, useRef, useState } from 'react'
+import { clsx } from 'clsx'
+import { useId, useState } from 'react'
 import type { VaultEntry } from '#core/vault/index.ts'
 import { uk } from '#i18n/index.ts'
 import { Button } from '#ui/Button/index.ts'
+import { Dialog } from '#ui/Dialog/index.ts'
 import { Icon } from '#ui/Icon/index.ts'
 import { IconButton } from '#ui/IconButton/index.ts'
 import { useVault } from '../../hooks/useVault.ts'
-import { EditEntryButton } from '../EditEntryButton/index.ts'
-import { RemoveEntryButton } from '../RemoveEntryButton/index.ts'
+import { EntryForm } from '../EntryForm/index.ts'
+import { RemoveEntryDialog } from '../RemoveEntryDialog/index.ts'
 import styles from './EntryRow.module.css'
 
 const text = uk.vault
+
+type EntryDialogName = 'edit' | 'remove'
 
 interface EntryRowProps {
   entry: VaultEntry
 }
 
 /**
- * One entry. The value is hidden until "Показати" and is never put into an
- * attribute (title, aria-label); revealing is local, so it resets when the
- * row leaves the list.
+ * One entry card. The value is hidden until "Показати" and is never put into
+ * an attribute (title, aria-label); revealing is local, so it resets when the
+ * card leaves the list. In a narrow card «Редагувати / Видалити» move into the
+ * "⋯" menu (a native popover: Esc and an outside click close it).
  */
 export function EntryRow({ entry }: EntryRowProps) {
   const { copySecret, clipboardCountdown } = useVault()
   const [isRevealed, setIsRevealed] = useState(false)
   const [hasCopyFailed, setHasCopyFailed] = useState(false)
-  const popoverRef = useRef<HTMLDivElement>(null)
+  const [openedDialog, setOpenedDialog] = useState<EntryDialogName | null>(null)
   const nameId = useId()
+  const menuId = useId()
   const isInClipboard = clipboardCountdown !== null && clipboardCountdown.entryId === entry.id
+  const isMultiline = isRevealed && entry.value.includes('\n')
 
   function handleRevealToggle() {
     setIsRevealed((wasRevealed) => !wasRevealed)
@@ -37,107 +44,108 @@ export function EntryRow({ entry }: EntryRowProps) {
       await copySecret(entry.id, entry.value)
       setHasCopyFailed(false)
     } catch {
+      // The browser refused (permission or unfocused page); the user sees why below.
       setHasCopyFailed(true)
     }
   }
 
-  function handleMenuToggle() {
-    if (popoverRef.current?.hasAttribute('open')) {
-      popoverRef.current.hidePopover()
-    } else {
-      popoverRef.current?.showPopover()
-    }
+  function openEditDialog() {
+    setOpenedDialog('edit')
   }
 
-  function handleMenuClose() {
-    popoverRef.current?.hidePopover()
+  function openRemoveDialog() {
+    setOpenedDialog('remove')
   }
 
+  function closeDialog() {
+    setOpenedDialog(null)
+  }
+
+  const valueClassName = clsx(styles.value, !isRevealed && styles.isHidden, isMultiline && styles.multiline)
   return (
-    <article className={styles.row} aria-labelledby={nameId}>
-      <header className={styles.header}>
-        <div className={styles.title}>
-          <h3 id={nameId} className={styles.name}>
-            {entry.name}
-          </h3>
-          <span className={styles.label}>{entry.label}</span>
+    <article className={styles.entry} aria-labelledby={nameId}>
+      <header className={styles.head}>
+        <h3 id={nameId} className={styles.name}>
+          {entry.name}
+        </h3>
+        <span className={styles.badge}>{entry.label}</span>
+        <div className={styles.secondary}>
+          <IconButton icon="edit" label={text.editButton} size="sm" onClick={openEditDialog} />
+          <IconButton icon="trash" label={text.removeButton} size="sm" tone="danger" onClick={openRemoveDialog} />
         </div>
-        <div className={styles.manage}>
-          <EditEntryButton entry={entry} />
-          <RemoveEntryButton entry={entry} />
-          <div className={styles.moreMenu}>
-            <IconButton
-              icon="more"
-              label={text.moreActions}
-              onClick={handleMenuToggle}
-            />
-            <div
-              ref={popoverRef}
-              popover="auto"
-              className={styles.popover}
+        <div className={styles.more}>
+          <IconButton icon="more" label={text.moreActions} size="sm" popoverTarget={menuId} />
+          <div id={menuId} popover="auto" className={styles.menu}>
+            <button
+              type="button"
+              className={styles.menuItem}
+              popoverTarget={menuId}
+              popoverTargetAction="hide"
+              onClick={openEditDialog}
             >
-              <button
-                type="button"
-                className={styles.popoverItem}
-                onClick={() => {
-                  setIsRevealed(!isRevealed)
-                  handleMenuClose()
-                }}
-              >
-                <Icon name={isRevealed ? 'eyeOff' : 'eye'} />
-                {isRevealed ? text.hideValue : text.showValue}
-              </button>
-              <button
-                type="button"
-                className={styles.popoverItem}
-                onClick={() => {
-                  handleCopy()
-                  handleMenuClose()
-                }}
-              >
-                <Icon name="copy" />
-                {text.copyValue}
-              </button>
-              <EditEntryButton entry={entry} variant="popover" onClose={handleMenuClose} />
-              <RemoveEntryButton entry={entry} variant="popover" onClose={handleMenuClose} />
-            </div>
+              <Icon name="edit" />
+              {text.editButton}
+            </button>
+            <button
+              type="button"
+              className={clsx(styles.menuItem, styles.danger)}
+              popoverTarget={menuId}
+              popoverTargetAction="hide"
+              onClick={openRemoveDialog}
+            >
+              <Icon name="trash" />
+              {text.removeButton}
+            </button>
           </div>
         </div>
       </header>
       <div className={styles.secret}>
-        <div className={styles.secretContent}>
-          {isRevealed ? (
-            <code className={styles.value}>{entry.value}</code>
-          ) : (
-            <span className={styles.masked}>{text.hiddenValue}</span>
-          )}
-        </div>
+        <div className={valueClassName}>{isRevealed ? entry.value : text.hiddenValue}</div>
         <div className={styles.actions}>
-          <Button variant="secondary" size="sm" onClick={handleRevealToggle}>
+          <Button
+            variant="secondary"
+            size="sm"
+            icon={isRevealed ? 'eyeOff' : 'eye'}
+            reservedLabel={isRevealed ? text.showValue : text.hideValue}
+            onClick={handleRevealToggle}
+          >
             {isRevealed ? text.hideValue : text.showValue}
           </Button>
-          <Button variant="secondary" size="sm" onClick={handleCopy}>
+          <Button variant="secondary" size="sm" icon="copy" onClick={handleCopy}>
             {text.copyValue}
           </Button>
         </div>
       </div>
       {entry.note && <p className={styles.note}>{entry.note}</p>}
       {isInClipboard && (
-        <div className={styles.copyStatus}>
-          <span role="status">{text.copied}</span>
-          <div
-            className={styles.copyBar}
-            style={{
-              animationDuration: `${clipboardCountdown.secondsLeft}s`,
-            }}
-          />
+        // A new copy remounts the status, so the bar starts full again.
+        <div key={clipboardCountdown.startedAt} className={styles.copied}>
+          <p className={styles.copiedText}>
+            <Icon name="check" />
+            <span role="status">{text.copied}</span>
+            {/* Hidden from screen readers: a number changing every second would be read out each time. */}
+            <span aria-hidden="true">{text.clipboardClearsIn(clipboardCountdown.secondsLeft)}</span>
+          </p>
+          <div className={styles.copiedBar}>
+            <span />
+          </div>
         </div>
       )}
       {hasCopyFailed && (
         <p role="alert" className={styles.copyFailed}>
+          <Icon name="alert" />
           {text.copyFailed}
         </p>
       )}
+      <Dialog
+        isOpen={openedDialog === 'edit'}
+        title={text.editTitle}
+        closeLabel={uk.app.closeDialog}
+        onClose={closeDialog}
+      >
+        <EntryForm entry={entry} onDone={closeDialog} />
+      </Dialog>
+      <RemoveEntryDialog entry={entry} isOpen={openedDialog === 'remove'} onClose={closeDialog} />
     </article>
   )
 }

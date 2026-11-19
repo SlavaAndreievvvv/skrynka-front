@@ -1,22 +1,33 @@
 .page {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: var(--layout-gap);
 }
 
-/* Search and "Додати запис" share a row while there is room; then the button wraps below at full width. */
 .toolbar {
   display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* The button lines up with the search input; on a narrow page it takes its own full-width row. */
+.toolbarRow {
+  display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
-  gap: var(--space-4);
+  align-items: flex-end;
+  gap: var(--space-3);
 }
 
 .add {
   display: flex;
-  flex: 1 1 auto;
-}
+  flex: 0 0 auto;
 
-.add > * {
-  flex: 1 1 auto;
+  @container (max-width: 36rem) {
+    flex: 1 1 100%;
+  }
+
+  & > * {
+    flex: 1 1 auto;
+  }
 }

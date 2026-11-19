@@ -26,6 +26,8 @@ export interface VaultState {
 
 export interface ClipboardCountdown {
   entryId: string
+  /** When this copy happened: a new copy restarts the draining bar. */
+  startedAt: number
   secondsLeft: number
 }
 

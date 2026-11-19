@@ -19,7 +19,8 @@ interface DialogProps {
 
 /**
  * Native modal <dialog>: focus stays inside, the page behind is inert.
- * Children mount only while open, so a form inside starts fresh every time.
+ * Children (DialogBody + DialogFooter, possibly wrapped in a <form>) mount only
+ * while open, so a form inside starts fresh every time.
  * Browsers may still close a dialog on their own (e.g. a repeated Esc), so the
  * native `close` event calls onClose too; a second call is harmless.
  */
@@ -56,7 +57,7 @@ export function Dialog({ isOpen, title, closeLabel, onClose, size = 'md', childr
             </h2>
             <IconButton icon="close" label={closeLabel} onClick={onClose} />
           </div>
-          <div className={styles.body}>{children}</div>
+          {children}
         </div>
       )}
     </dialog>
