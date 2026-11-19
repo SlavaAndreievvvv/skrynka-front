@@ -30,12 +30,15 @@ export function LoginForm({ session, lastEmailStore, initialEmail }: Credentials
     if (!validation.validateAllFields(form)) return
 
     const { email, password } = readLoginForm(new FormData(form))
-    clearSecretFields(form)
-    validation.forgetSecretFields()
-    await submit(async () => {
+    const isSuccess = await submit(async () => {
       await session.unlock(email, password)
       lastEmailStore.save(email)
     })
+    // On success the form unmounts with the page. The password stays in the input until then
+    // on purpose: browser password managers only offer to save what a successful form held.
+    if (isSuccess) return
+    clearSecretFields(form)
+    validation.forgetSecretFields()
   }
 
   return (

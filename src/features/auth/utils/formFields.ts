@@ -48,8 +48,8 @@ export function readRegistrationForm(formData: FormData): RegistrationFormInput 
 }
 
 /**
- * Empties the master-password inputs right after a submit attempt, so the
- * secret does not linger in the DOM while the vault is open or the form waits.
+ * Empties the master-password inputs after a failed attempt, so a rejected
+ * secret does not linger in the DOM. On success the form unmounts anyway.
  */
 export function clearSecretFields(form: HTMLFormElement): void {
   for (const field of SECRET_FIELDS) {
