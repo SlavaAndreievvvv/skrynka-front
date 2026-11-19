@@ -48,17 +48,13 @@
   --card-padding: clamp(var(--space-4), 4vw, var(--space-6));
   --card-padding-compact: clamp(var(--space-3), 3vw, var(--space-4));
   --control-height: 2.5rem;
-}
 
-/* Touch screens: ~44px tap targets. */
-@media (pointer: coarse) {
-  :root {
+  /* Touch screens: ~44px tap targets. Queries are nested in the rule they change (SCSS-style). */
+  @media (pointer: coarse) {
     --control-height: 2.75rem;
   }
-}
 
-@media (prefers-color-scheme: dark) {
-  :root {
+  @media (prefers-color-scheme: dark) {
     --bg: #1a1816;
     --surface: #24211e;
     --fg: #ece7e0;

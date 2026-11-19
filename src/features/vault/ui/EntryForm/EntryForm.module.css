@@ -35,9 +35,9 @@
 }
 
 
-/* A narrow dialog / card: buttons share its full width. */
-@container (max-width: 26rem) {
-  .actions > * {
+.actions > * {
+  /* A narrow dialog / card: buttons share its full width. */
+  @container (max-width: 26rem) {
     flex: 1 1 auto;
   }
 }
