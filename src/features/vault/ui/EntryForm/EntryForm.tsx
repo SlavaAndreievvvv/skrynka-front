@@ -1,19 +1,26 @@
 import { useId, useMemo, useState, type ChangeEvent, type FormEvent } from 'react'
-import type { VaultEntry } from '#core/vault/index.ts'
-import { uk } from '#i18n/index.ts'
+import { findEntryProblems, type EntryField, type VaultEntry } from '#core/vault/index.ts'
+import { getEntryProblemMessage, uk } from '#i18n/index.ts'
 import { Button } from '#ui/Button/index.ts'
 import { FormError } from '#ui/FormError/index.ts'
 import { TextArea } from '#ui/TextArea/index.ts'
 import { TextField } from '#ui/TextField/index.ts'
 import type { EntryDraft, EntryFormErrors } from '../../entities/vaultTypes.ts'
 import { useVault } from '../../hooks/useVault.ts'
-import { buildEntryDraft, buildLabelSuggestions, mapEntryFormError } from '../../utils/entryForm.ts'
+import {
+  buildEntryDraft,
+  buildLabelSuggestions,
+  getEntryFieldFeedback,
+  mapEntryFormError,
+} from '../../utils/entryForm.ts'
 import { PasswordGenerator } from '../PasswordGenerator/index.ts'
 import styles from './EntryForm.module.css'
 
 const text = uk.vault
 const fieldNames = uk.vault.entryFieldNames
 const NO_ERRORS: EntryFormErrors = { fieldErrors: {} }
+const NO_TOUCHED_FIELDS: ReadonlySet<EntryField> = new Set()
+const ALL_FIELDS: ReadonlySet<EntryField> = new Set(['name', 'label', 'value', 'note'])
 const VALUE_ROWS = 3
 const NOTE_ROWS = 2
 
@@ -30,25 +37,43 @@ interface EntryFormProps {
  * Create / edit form. Controlled: the decrypted value is already in memory for
  * rendering, and it reaches the server only through vault.create/update
  * (encrypted by the session). The value of an existing entry stays hidden
- * until the user asks to see it.
+ * until the user asks to see it. A field is checked once it is left, then on
+ * every keystroke (problems come from core: findEntryProblems).
  */
 export function EntryForm({ entry, onDone }: EntryFormProps) {
   const { usedLabels, createEntry, updateEntry } = useVault()
   const [draft, setDraft] = useState<EntryDraft>(() => buildEntryDraft(entry))
+  const [touchedFields, setTouchedFields] = useState(NO_TOUCHED_FIELDS)
   const [isValueRevealed, setIsValueRevealed] = useState(entry === null)
   const [isSaving, setIsSaving] = useState(false)
-  const [errors, setErrors] = useState<EntryFormErrors>(NO_ERRORS)
+  const [submitErrors, setSubmitErrors] = useState<EntryFormErrors>(NO_ERRORS)
   const labelListId = useId()
   const labelSuggestions = useMemo(() => buildLabelSuggestions(usedLabels), [usedLabels])
-  const { fieldErrors } = errors
-  const shouldShowValue = isValueRevealed || fieldErrors.value !== undefined
+  const problems = useMemo(() => findEntryProblems(draft), [draft])
+  const hasProblems = Object.keys(problems).length > 0
 
-  function updateDraftField(field: keyof EntryDraft, fieldText: string) {
-    setDraft((previous) => ({ ...previous, [field]: fieldText }))
+  function getFieldState(field: EntryField) {
+    const feedback = getEntryFieldFeedback({ field, draft, problems, touchedFields })
+    const liveError = feedback.problem && getEntryProblemMessage(field, feedback.problem)
+    return { error: submitErrors.fieldErrors[field] ?? liveError, isValid: feedback.isValid }
   }
 
-  function handleFieldChange(field: keyof EntryDraft) {
+  function touchField(field: EntryField) {
+    setTouchedFields((previous) => (previous.has(field) ? previous : new Set([...previous, field])))
+  }
+
+  function updateDraftField(field: EntryField, fieldText: string) {
+    setDraft((previous) => ({ ...previous, [field]: fieldText }))
+    // Errors of the last save attempt describe the old values.
+    setSubmitErrors(NO_ERRORS)
+  }
+
+  function handleFieldChange(field: EntryField) {
     return (event: FieldChangeEvent) => updateDraftField(field, event.target.value)
+  }
+
+  function handleFieldBlur(field: EntryField) {
+    return () => touchField(field)
   }
 
   function handleValueVisibilityToggle() {
@@ -57,6 +82,7 @@ export function EntryForm({ entry, onDone }: EntryFormProps) {
 
   function handleGenerate(password: string) {
     updateDraftField('value', password)
+    touchField('value')
     setIsValueRevealed(true)
   }
 
@@ -70,27 +96,37 @@ export function EntryForm({ entry, onDone }: EntryFormProps) {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    setTouchedFields(ALL_FIELDS)
+    if (hasProblems) return
+
     setIsSaving(true)
-    setErrors(NO_ERRORS)
+    setSubmitErrors(NO_ERRORS)
     try {
       await saveDraft()
       onDone()
     } catch (error) {
-      setErrors(mapEntryFormError(error))
+      setSubmitErrors(mapEntryFormError(error))
       setIsSaving(false)
     }
   }
 
+  const nameState = getFieldState('name')
+  const labelState = getFieldState('label')
+  const valueState = getFieldState('value')
+  const noteState = getFieldState('note')
+  const shouldShowValue = isValueRevealed || valueState.error !== undefined
   return (
     <form className={styles.form} noValidate onSubmit={handleSubmit}>
-      <FormError message={errors.formError} />
+      <FormError message={submitErrors.formError} />
       <TextField
         label={fieldNames.name}
         name="name"
         autoComplete="off"
         value={draft.name}
-        error={fieldErrors.name}
+        error={nameState.error}
+        isValid={nameState.isValid}
         onChange={handleFieldChange('name')}
+        onBlur={handleFieldBlur('name')}
       />
       <TextField
         label={fieldNames.label}
@@ -99,8 +135,10 @@ export function EntryForm({ entry, onDone }: EntryFormProps) {
         list={labelListId}
         hint={text.labelHint}
         value={draft.label}
-        error={fieldErrors.label}
+        error={labelState.error}
+        isValid={labelState.isValid}
         onChange={handleFieldChange('label')}
+        onBlur={handleFieldBlur('label')}
       />
       <datalist id={labelListId}>
         {labelSuggestions.map((label) => (
@@ -117,8 +155,10 @@ export function EntryForm({ entry, onDone }: EntryFormProps) {
           autoCapitalize="off"
           spellCheck={false}
           value={draft.value}
-          error={fieldErrors.value}
+          error={valueState.error}
+          isValid={valueState.isValid}
           onChange={handleFieldChange('value')}
+          onBlur={handleFieldBlur('value')}
         />
       ) : (
         <div className={styles.hiddenValue}>
@@ -137,8 +177,10 @@ export function EntryForm({ entry, onDone }: EntryFormProps) {
         name="note"
         rows={NOTE_ROWS}
         value={draft.note}
-        error={fieldErrors.note}
+        error={noteState.error}
+        isValid={noteState.isValid}
         onChange={handleFieldChange('note')}
+        onBlur={handleFieldBlur('note')}
       />
       <div className={styles.actions}>
         <Button variant="secondary" onClick={onDone}>

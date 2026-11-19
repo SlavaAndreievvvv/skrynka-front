@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { InvalidEntryError } from '../errors/invalidEntryError.ts'
-import { ENTRY_FIELD_LIMITS, validateEntryData } from './vaultEntry.ts'
+import { ENTRY_FIELD_LIMITS, findEntryProblems, validateEntryData } from './vaultEntry.ts'
 
 const DRAFT = { name: 'Gmail', label: 'password', value: 's3cret' }
 
@@ -66,5 +66,31 @@ describe('validateEntryData', () => {
       assert.doesNotMatch(error.message, /SSSS/)
       return true
     })
+  })
+})
+
+describe('findEntryProblems', () => {
+  it('a valid draft has no problems (an empty note is fine)', () => {
+    assert.deepEqual(findEntryProblems(DRAFT), {})
+    assert.deepEqual(findEntryProblems({ ...DRAFT, note: '   ' }), {})
+  })
+
+  it('reports every field at once, not just the first', () => {
+    const problems = findEntryProblems({
+      name: '  ',
+      label: '',
+      value: '',
+      note: 'x'.repeat(ENTRY_FIELD_LIMITS.note + 1),
+    })
+    assert.deepEqual(problems, { name: 'required', label: 'required', value: 'required', note: 'too-long' })
+  })
+
+  it('agrees with validateEntryData: it throws exactly when problems are found', () => {
+    const drafts = [DRAFT, { ...DRAFT, name: '' }, { ...DRAFT, label: 'x'.repeat(ENTRY_FIELD_LIMITS.label + 1) }]
+    for (const draft of drafts) {
+      const hasProblems = Object.keys(findEntryProblems(draft)).length > 0
+      if (hasProblems) assert.throws(() => validateEntryData(draft), InvalidEntryError)
+      else assert.doesNotThrow(() => validateEntryData(draft))
+    }
   })
 })

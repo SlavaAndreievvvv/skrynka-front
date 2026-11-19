@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { AUTH_FIELD, readFormFlag, readFormText } from './formFields.ts'
+import {
+  AUTH_FIELD,
+  isAuthField,
+  isSecretField,
+  readFormFlag,
+  readFormText,
+  readLoginForm,
+  readRegistrationForm,
+} from './formFields.ts'
 
 function buildFormData(fields: Record<string, string>): FormData {
   const formData = new FormData()
@@ -20,5 +28,41 @@ describe('form field readers', () => {
   it('readFormFlag is true only when the checkbox was submitted', () => {
     assert.equal(readFormFlag(buildFormData({ [AUTH_FIELD.recoveryWarning]: 'on' }), AUTH_FIELD.recoveryWarning), true)
     assert.equal(readFormFlag(buildFormData({}), AUTH_FIELD.recoveryWarning), false)
+  })
+})
+
+describe('form readers', () => {
+  it('readLoginForm reads email and password', () => {
+    const formData = buildFormData({ [AUTH_FIELD.email]: 'a@b.c', [AUTH_FIELD.password]: 'pw' })
+    assert.deepEqual(readLoginForm(formData), { email: 'a@b.c', password: 'pw' })
+  })
+
+  it('readRegistrationForm also reads the confirmation and the warning checkbox', () => {
+    const formData = buildFormData({
+      [AUTH_FIELD.email]: 'a@b.c',
+      [AUTH_FIELD.password]: 'pw',
+      [AUTH_FIELD.passwordConfirmation]: 'pw2',
+      [AUTH_FIELD.recoveryWarning]: 'on',
+    })
+    assert.deepEqual(readRegistrationForm(formData), {
+      email: 'a@b.c',
+      password: 'pw',
+      passwordConfirmation: 'pw2',
+      isRecoveryWarningAccepted: true,
+    })
+  })
+})
+
+describe('field names', () => {
+  it('isAuthField accepts only the auth inputs', () => {
+    assert.equal(isAuthField(AUTH_FIELD.passwordConfirmation), true)
+    assert.equal(isAuthField('generator-length'), false)
+  })
+
+  it('isSecretField marks only the password inputs', () => {
+    assert.deepEqual(
+      Object.values(AUTH_FIELD).filter(isSecretField),
+      [AUTH_FIELD.password, AUTH_FIELD.passwordConfirmation],
+    )
   })
 })

@@ -1,38 +1,37 @@
-import { useState, type FormEvent } from 'react'
-import {
-  hasFormProblems,
-  validateLoginForm,
-  type CredentialsFormProblems,
-} from '#core/session/index.ts'
-import { getFormProblemMessage, uk } from '#i18n/index.ts'
+import type { FormEvent } from 'react'
+import { validateLoginForm } from '#core/session/index.ts'
+import { uk } from '#i18n/index.ts'
 import { Button } from '#ui/Button/index.ts'
 import { FormError } from '#ui/FormError/index.ts'
 import { PasswordField } from '#ui/PasswordField/index.ts'
 import { TextField } from '#ui/TextField/index.ts'
 import { AuthForm } from '../AuthForm/index.ts'
 import type { CredentialsFormProps } from '../../entities/authTypes.ts'
-import { AUTH_FIELD, clearSecretFields, readFormText } from '../../utils/formFields.ts'
 import { useAuthSubmit } from '../../hooks/useAuthSubmit.ts'
+import { useFieldValidation } from '../../hooks/useFieldValidation.ts'
+import { AUTH_FIELD, clearSecretFields, readLoginForm } from '../../utils/formFields.ts'
 
 const text = uk.auth
 
+function validateLoginFormData(formData: FormData) {
+  return validateLoginForm(readLoginForm(formData))
+}
+
 /** Uncontrolled: the master password is read from FormData and never enters React state. */
 export function LoginForm({ session, lastEmailStore, initialEmail }: CredentialsFormProps) {
-  const [problems, setProblems] = useState<CredentialsFormProblems>({})
   const { isSubmitting, errorMessage, submit } = useAuthSubmit()
+  const validation = useFieldValidation(validateLoginFormData)
+  const emailState = validation.getFieldState(AUTH_FIELD.email)
+  const passwordState = validation.getFieldState(AUTH_FIELD.password)
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = event.currentTarget
-    const formData = new FormData(form)
-    const email = readFormText(formData, AUTH_FIELD.email)
-    const password = readFormText(formData, AUTH_FIELD.password)
+    if (!validation.validateAllFields(form)) return
 
-    const formProblems = validateLoginForm({ email, password })
-    setProblems(formProblems)
-    if (hasFormProblems(formProblems)) return
-
+    const { email, password } = readLoginForm(new FormData(form))
     clearSecretFields(form)
+    validation.forgetSecretFields()
     await submit(async () => {
       await session.unlock(email, password)
       lastEmailStore.save(email)
@@ -40,7 +39,12 @@ export function LoginForm({ session, lastEmailStore, initialEmail }: Credentials
   }
 
   return (
-    <AuthForm title={text.loginTitle} onSubmit={handleSubmit}>
+    <AuthForm
+      title={text.loginTitle}
+      onSubmit={handleSubmit}
+      onBlur={validation.handleBlur}
+      onChange={validation.handleChange}
+    >
       <TextField
         label={text.emailLabel}
         name={AUTH_FIELD.email}
@@ -48,7 +52,8 @@ export function LoginForm({ session, lastEmailStore, initialEmail }: Credentials
         autoComplete="username"
         defaultValue={initialEmail}
         autoFocus={initialEmail === ''}
-        error={getFormProblemMessage(problems.email)}
+        error={emailState.error}
+        isValid={emailState.isValid}
       />
       <PasswordField
         label={text.masterPasswordLabel}
@@ -57,7 +62,8 @@ export function LoginForm({ session, lastEmailStore, initialEmail }: Credentials
         autoFocus={initialEmail !== ''}
         showLabel={text.showPassword}
         hideLabel={text.hidePassword}
-        error={getFormProblemMessage(problems.password)}
+        error={passwordState.error}
+        isValid={passwordState.isValid}
       />
       <FormError message={errorMessage} />
       <Button type="submit" isBusy={isSubmitting} busyLabel={text.submitting}>

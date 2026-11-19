@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import type { CredentialsFormProblem } from '#core/session/index.ts'
-import { getFormProblemMessage } from './formProblemMessages.ts'
+import { getEntryProblemMessage, getFormProblemMessage } from './formProblemMessages.ts'
 
 describe('getFormProblemMessage', () => {
   it('has a distinct Ukrainian message for every form problem', () => {
@@ -20,5 +20,13 @@ describe('getFormProblemMessage', () => {
 
   it('returns undefined for a field without a problem', () => {
     assert.equal(getFormProblemMessage(undefined), undefined)
+  })
+})
+
+describe('getEntryProblemMessage', () => {
+  it('names the field and, for too-long, its limit', () => {
+    assert.equal(getEntryProblemMessage('name', 'required'), 'Заповніть поле «Назва».')
+    assert.match(getEntryProblemMessage('note', 'too-long'), /Нотатка/)
+    assert.match(getEntryProblemMessage('note', 'too-long'), /5000|5 000/)
   })
 })

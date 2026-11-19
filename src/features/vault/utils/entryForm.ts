@@ -1,4 +1,11 @@
-import { InvalidEntryError, SUGGESTED_LABELS, type VaultEntry } from '#core/vault/index.ts'
+import {
+  InvalidEntryError,
+  SUGGESTED_LABELS,
+  type EntryField,
+  type EntryProblems,
+  type InvalidEntryProblem,
+  type VaultEntry,
+} from '#core/vault/index.ts'
 import { getErrorMessage } from '#i18n/index.ts'
 import type { EntryDraft, EntryFormErrors } from '../entities/vaultTypes.ts'
 
@@ -13,6 +20,28 @@ export function buildEntryDraft(entry: VaultEntry | null): EntryDraft {
 /** Suggested labels first (in their order), then the user's own ones. */
 export function buildLabelSuggestions(usedLabels: readonly string[]): string[] {
   return [...new Set([...SUGGESTED_LABELS, ...usedLabels])]
+}
+
+export interface EntryFieldFeedback {
+  problem: InvalidEntryProblem | undefined
+  /** Green frame: the field was checked, is fine and is filled in (an empty note stays neutral). */
+  isValid: boolean
+}
+
+const NEUTRAL: EntryFieldFeedback = Object.freeze({ problem: undefined, isValid: false })
+
+export interface EntryFieldCheck {
+  field: EntryField
+  draft: EntryDraft
+  problems: EntryProblems
+  touchedFields: ReadonlySet<EntryField>
+}
+
+/** Silent until the field was left (or the form submitted); then live on every keystroke. */
+export function getEntryFieldFeedback({ field, draft, problems, touchedFields }: EntryFieldCheck): EntryFieldFeedback {
+  if (!touchedFields.has(field)) return NEUTRAL
+  const problem = problems[field]
+  return { problem, isValid: problem === undefined && draft[field] !== '' }
 }
 
 /** A validation problem goes next to its field; anything else above the form. */

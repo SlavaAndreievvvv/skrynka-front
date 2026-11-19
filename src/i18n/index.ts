@@ -1,5 +1,5 @@
 /** Public API of i18n: features take every string from here. */
 export { getErrorMessage } from './formatters/errorMessages.ts'
-export { getFormProblemMessage } from './formatters/formProblemMessages.ts'
+export { getEntryProblemMessage, getFormProblemMessage } from './formatters/formProblemMessages.ts'
 export { formatEntryCount } from './formatters/plural.ts'
 export { uk } from './uk/index.ts'

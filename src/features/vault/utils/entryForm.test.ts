@@ -1,8 +1,21 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { EntryTooLargeError, InvalidEntryError, SUGGESTED_LABELS, type VaultEntry } from '#core/vault/index.ts'
+import {
+  EntryTooLargeError,
+  findEntryProblems,
+  InvalidEntryError,
+  SUGGESTED_LABELS,
+  type EntryField,
+  type VaultEntry,
+} from '#core/vault/index.ts'
 import { getErrorMessage } from '#i18n/index.ts'
-import { buildEntryDraft, buildLabelSuggestions, EMPTY_ENTRY_DRAFT, mapEntryFormError } from './entryForm.ts'
+import {
+  buildEntryDraft,
+  buildLabelSuggestions,
+  EMPTY_ENTRY_DRAFT,
+  getEntryFieldFeedback,
+  mapEntryFormError,
+} from './entryForm.ts'
 
 const entry: VaultEntry = {
   id: '1',
@@ -28,6 +41,30 @@ describe('buildEntryDraft', () => {
 describe('buildLabelSuggestions', () => {
   it('suggested labels first, then own labels, without duplicates', () => {
     assert.deepEqual(buildLabelSuggestions(['wifi', 'password']), [...SUGGESTED_LABELS, 'wifi'])
+  })
+})
+
+describe('getEntryFieldFeedback', () => {
+  const draft = { name: '', label: 'password', value: 's3cr3t', note: '' }
+  const touched = new Set<EntryField>(['name', 'label', 'note'])
+  const check = (field: EntryField, fieldDraft = draft, touchedFields = touched) =>
+    getEntryFieldFeedback({ field, draft: fieldDraft, problems: findEntryProblems(fieldDraft), touchedFields })
+
+  it('an untouched field stays neutral, even with a problem', () => {
+    assert.deepEqual(check('name', draft, new Set()), { problem: undefined, isValid: false })
+  })
+
+  it('a touched field shows its problem, or that it is valid', () => {
+    assert.deepEqual(check('name'), { problem: 'required', isValid: false })
+    assert.deepEqual(check('label'), { problem: undefined, isValid: true })
+  })
+
+  it('the error disappears as soon as the draft is fixed', () => {
+    assert.deepEqual(check('name', { ...draft, name: 'Пошта' }), { problem: undefined, isValid: true })
+  })
+
+  it('an empty optional note is neither an error nor green', () => {
+    assert.deepEqual(check('note'), { problem: undefined, isValid: false })
   })
 })
 

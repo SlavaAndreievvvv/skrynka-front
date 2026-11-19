@@ -1,4 +1,4 @@
-import { InvalidEntryError } from '../errors/invalidEntryError.ts'
+import { InvalidEntryError, type InvalidEntryProblem } from '../errors/invalidEntryError.ts'
 
 /** Plaintext of one entry — exists only in memory, encrypted before it leaves the browser. */
 export interface VaultEntryData {
@@ -24,6 +24,9 @@ export const ENTRY_FIELD_LIMITS = {
 
 export type EntryField = keyof typeof ENTRY_FIELD_LIMITS
 
+/** At most one problem per field, so a form can show it next to that field. */
+export type EntryProblems = Partial<Record<EntryField, InvalidEntryProblem>>
+
 /**
  * Server limit for the base64 ciphertext. Field limits keep normal entries far
  * below it, but JSON escapes (e.g. "\u0001" = 6 bytes) can still exceed it,
@@ -31,36 +34,57 @@ export type EntryField = keyof typeof ENTRY_FIELD_LIMITS
  */
 export const MAX_CIPHERTEXT_LENGTH = 100_000
 
-const REQUIRED_FIELDS = ['name', 'label', 'value'] as const
+/** Field order of the form: the first problem in this order is the one thrown. */
+const ENTRY_FIELDS: readonly EntryField[] = ['name', 'label', 'value', 'note']
+const REQUIRED_FIELDS: ReadonlySet<EntryField> = new Set(['name', 'label', 'value'])
 
 function countCodePoints(text: string): number {
   return [...text].length
 }
 
-function assertFieldLength(field: EntryField, text: string): void {
-  if (countCodePoints(text) > ENTRY_FIELD_LIMITS[field]) {
-    throw new InvalidEntryError(field, 'too-long')
-  }
-}
-
 /**
- * Normalizes a draft before encryption: trims name, label and note; drops an
- * empty note. The value is kept byte-for-byte — secrets may contain spaces.
+ * Trims name, label and note. The value is kept byte-for-byte — secrets may
+ * contain spaces. The note is always a string here; empty means "no note".
  */
-export function validateEntryData(draft: VaultEntryData): VaultEntryData {
-  const note = draft.note === undefined ? '' : draft.note.trim()
-  const normalized: VaultEntryData = {
+function normalizeEntryFields(draft: VaultEntryData): Record<EntryField, string> {
+  return {
     name: draft.name.trim(),
     label: draft.label.trim(),
     value: draft.value,
+    note: (draft.note ?? '').trim(),
+  }
+}
+
+function findFieldProblem(field: EntryField, fieldText: string): InvalidEntryProblem | undefined {
+  if (fieldText === '' && REQUIRED_FIELDS.has(field)) return 'required'
+  if (countCodePoints(fieldText) > ENTRY_FIELD_LIMITS[field]) return 'too-long'
+  return undefined
+}
+
+/** Every problem of a draft at once (for live form feedback); `{}` when it can be saved. */
+export function findEntryProblems(draft: VaultEntryData): EntryProblems {
+  const fields = normalizeEntryFields(draft)
+  const problems: EntryProblems = {}
+  for (const field of ENTRY_FIELDS) {
+    const problem = findFieldProblem(field, fields[field])
+    if (problem) problems[field] = problem
+  }
+  return problems
+}
+
+/**
+ * Normalizes a draft before encryption (see normalizeEntryFields) and drops an
+ * empty note. Throws InvalidEntryError for the first problem in form order.
+ */
+export function validateEntryData(draft: VaultEntryData): VaultEntryData {
+  const problems = findEntryProblems(draft)
+  for (const field of ENTRY_FIELDS) {
+    const problem = problems[field]
+    if (problem) throw new InvalidEntryError(field, problem)
   }
 
-  for (const field of REQUIRED_FIELDS) {
-    if (normalized[field] === '') throw new InvalidEntryError(field, 'required')
-    assertFieldLength(field, normalized[field])
-  }
+  const { name, label, value, note } = normalizeEntryFields(draft)
+  const normalized: VaultEntryData = { name, label, value }
   if (note === '') return normalized
-
-  assertFieldLength('note', note)
   return { ...normalized, note }
 }

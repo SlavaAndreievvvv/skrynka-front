@@ -15,6 +15,7 @@ describe('core/vault public API', () => {
       'buildBackupFileName',
       'createVault',
       'filterEntries',
+      'findEntryProblems',
       'getUsedLabels',
       'serializeBackup',
       'sortEntriesByName',

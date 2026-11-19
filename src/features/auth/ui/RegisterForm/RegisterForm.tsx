@@ -1,46 +1,41 @@
-import { useState, type FormEvent } from 'react'
-import {
-  hasFormProblems,
-  MIN_MASTER_PASSWORD_LENGTH,
-  validateRegistrationForm,
-  type CredentialsFormProblems,
-} from '#core/session/index.ts'
-import { getFormProblemMessage, uk } from '#i18n/index.ts'
+import type { FormEvent } from 'react'
+import { MIN_MASTER_PASSWORD_LENGTH, validateRegistrationForm } from '#core/session/index.ts'
+import { uk } from '#i18n/index.ts'
 import { Button } from '#ui/Button/index.ts'
 import { Checkbox } from '#ui/Checkbox/index.ts'
 import { FormError } from '#ui/FormError/index.ts'
 import { PasswordField } from '#ui/PasswordField/index.ts'
 import { TextField } from '#ui/TextField/index.ts'
 import { AuthForm } from '../AuthForm/index.ts'
-import styles from './RegisterForm.module.css'
 import type { CredentialsFormProps } from '../../entities/authTypes.ts'
-import { AUTH_FIELD, clearSecretFields, readFormFlag, readFormText } from '../../utils/formFields.ts'
 import { useAuthSubmit } from '../../hooks/useAuthSubmit.ts'
+import { useFieldValidation } from '../../hooks/useFieldValidation.ts'
+import { AUTH_FIELD, clearSecretFields, readRegistrationForm } from '../../utils/formFields.ts'
+import styles from './RegisterForm.module.css'
 
 const text = uk.auth
 
+function validateRegistrationFormData(formData: FormData) {
+  return validateRegistrationForm(readRegistrationForm(formData))
+}
+
 /** Uncontrolled: master passwords are read from FormData and never enter React state. */
 export function RegisterForm({ session, lastEmailStore, initialEmail }: CredentialsFormProps) {
-  const [problems, setProblems] = useState<CredentialsFormProblems>({})
   const { isSubmitting, errorMessage, submit } = useAuthSubmit()
+  const validation = useFieldValidation(validateRegistrationFormData)
+  const emailState = validation.getFieldState(AUTH_FIELD.email)
+  const passwordState = validation.getFieldState(AUTH_FIELD.password)
+  const confirmationState = validation.getFieldState(AUTH_FIELD.passwordConfirmation)
+  const warningState = validation.getFieldState(AUTH_FIELD.recoveryWarning)
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = event.currentTarget
-    const formData = new FormData(form)
-    const email = readFormText(formData, AUTH_FIELD.email)
-    const password = readFormText(formData, AUTH_FIELD.password)
+    if (!validation.validateAllFields(form)) return
 
-    const formProblems = validateRegistrationForm({
-      email,
-      password,
-      passwordConfirmation: readFormText(formData, AUTH_FIELD.passwordConfirmation),
-      isRecoveryWarningAccepted: readFormFlag(formData, AUTH_FIELD.recoveryWarning),
-    })
-    setProblems(formProblems)
-    if (hasFormProblems(formProblems)) return
-
+    const { email, password } = readRegistrationForm(new FormData(form))
     clearSecretFields(form)
+    validation.forgetSecretFields()
     await submit(async () => {
       await session.register(email, password)
       lastEmailStore.save(email)
@@ -48,7 +43,12 @@ export function RegisterForm({ session, lastEmailStore, initialEmail }: Credenti
   }
 
   return (
-    <AuthForm title={text.registerTitle} onSubmit={handleSubmit}>
+    <AuthForm
+      title={text.registerTitle}
+      onSubmit={handleSubmit}
+      onBlur={validation.handleBlur}
+      onChange={validation.handleChange}
+    >
       <TextField
         label={text.emailLabel}
         name={AUTH_FIELD.email}
@@ -56,7 +56,8 @@ export function RegisterForm({ session, lastEmailStore, initialEmail }: Credenti
         autoComplete="username"
         defaultValue={initialEmail}
         autoFocus
-        error={getFormProblemMessage(problems.email)}
+        error={emailState.error}
+        isValid={emailState.isValid}
       />
       <PasswordField
         label={text.masterPasswordLabel}
@@ -65,7 +66,8 @@ export function RegisterForm({ session, lastEmailStore, initialEmail }: Credenti
         hint={text.masterPasswordHint(MIN_MASTER_PASSWORD_LENGTH)}
         showLabel={text.showPassword}
         hideLabel={text.hidePassword}
-        error={getFormProblemMessage(problems.password)}
+        error={passwordState.error}
+        isValid={passwordState.isValid}
       />
       <PasswordField
         label={text.masterPasswordConfirmationLabel}
@@ -73,17 +75,14 @@ export function RegisterForm({ session, lastEmailStore, initialEmail }: Credenti
         autoComplete="new-password"
         showLabel={text.showPassword}
         hideLabel={text.hidePassword}
-        error={getFormProblemMessage(problems.passwordConfirmation)}
+        error={confirmationState.error}
+        isValid={confirmationState.isValid}
       />
       <p className={styles.warning}>
         <strong className={styles.warningTitle}>{text.recoveryWarningTitle}</strong>
         {text.recoveryWarningText}
       </p>
-      <Checkbox
-        label={text.recoveryWarningAccept}
-        name={AUTH_FIELD.recoveryWarning}
-        error={getFormProblemMessage(problems.recoveryWarning)}
-      />
+      <Checkbox label={text.recoveryWarningAccept} name={AUTH_FIELD.recoveryWarning} error={warningState.error} />
       <FormError message={errorMessage} />
       <Button type="submit" isBusy={isSubmitting} busyLabel={text.submitting}>
         {text.registerSubmit}

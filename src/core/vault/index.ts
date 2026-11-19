@@ -14,12 +14,14 @@ export {
 } from './entities/vaultBackup.ts'
 export {
   ENTRY_FIELD_LIMITS,
+  findEntryProblems,
   validateEntryData,
   type EntryField,
+  type EntryProblems,
   type VaultEntry,
   type VaultEntryData,
 } from './entities/vaultEntry.ts'
-export { InvalidEntryError } from './errors/invalidEntryError.ts'
+export { InvalidEntryError, type InvalidEntryProblem } from './errors/invalidEntryError.ts'
 export { EntryNotFoundError, EntryTooLargeError, TooManyRequestsError } from './errors/vaultErrors.ts'
 export {
   createVault,

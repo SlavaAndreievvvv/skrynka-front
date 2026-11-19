@@ -14,22 +14,16 @@ import {
   WeakMasterPasswordError,
 } from '#core/session/index.ts'
 import {
-  ENTRY_FIELD_LIMITS,
   EntryNotFoundError,
   EntryTooLargeError,
   InvalidEntryError,
   TooManyRequestsError,
 } from '#core/vault/index.ts'
 import { uk } from '../uk/index.ts'
+import { getEntryProblemMessage } from './formProblemMessages.ts'
 
 const SERVER_ERROR_STATUS = 500
 const messages = uk.errors
-
-function getInvalidEntryMessage(error: InvalidEntryError): string {
-  const fieldName = uk.vault.entryFieldNames[error.field]
-  if (error.problem === 'required') return messages.entryFieldRequired(fieldName)
-  return messages.entryFieldTooLong(fieldName, ENTRY_FIELD_LIMITS[error.field])
-}
 
 function getApiErrorMessage(error: ApiError): string {
   if (error instanceof SessionExpiredError) return messages.sessionExpired
@@ -49,7 +43,7 @@ export function getErrorMessage(error: unknown): string {
     return messages.weakMasterPassword(MIN_MASTER_PASSWORD_LENGTH)
   }
   if (error instanceof SessionLockedError) return messages.sessionLocked
-  if (error instanceof InvalidEntryError) return getInvalidEntryMessage(error)
+  if (error instanceof InvalidEntryError) return getEntryProblemMessage(error.field, error.problem)
   if (error instanceof EntryTooLargeError) return messages.entryTooLarge
   if (error instanceof EntryNotFoundError) return messages.entryNotFound
   if (error instanceof TooManyRequestsError) return messages.tooManyRequests

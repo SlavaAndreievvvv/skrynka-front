@@ -21,6 +21,16 @@
   box-shadow: var(--focus-ring);
 }
 
+.valid,
+.valid:focus-within {
+  border-color: var(--success);
+}
+
+.invalid,
+.invalid:focus-within {
+  border-color: var(--danger);
+}
+
 .input {
   flex: 1;
   min-width: 0;
@@ -33,8 +43,16 @@
   box-shadow: none;
 }
 
-.input[aria-invalid='true'] {
-  color: var(--danger);
+/*
+ * Browser autofill paints its own (blue/yellow) background that ignores
+ * `background`; an inset shadow in the field colour covers it.
+ */
+.input:-webkit-autofill,
+.input:-webkit-autofill:hover,
+.input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--fg);
+  caret-color: var(--fg);
+  box-shadow: 0 0 0 100vmax var(--surface) inset;
 }
 
 .hint {
