@@ -54,18 +54,30 @@ export function PasswordGenerator({ onGenerate }: PasswordGeneratorProps) {
   return (
     <fieldset className={styles.generator}>
       <legend className={styles.title}>{text.title}</legend>
-      <TextField
-        label={text.lengthLabel}
-        name={LENGTH_FIELD_NAME}
-        type="number"
-        inputMode="numeric"
-        min={MIN_PASSWORD_LENGTH}
-        max={MAX_PASSWORD_LENGTH}
-        value={lengthText}
-        error={lengthError}
-        onChange={handleLengthChange}
-        onKeyDown={handleLengthKeyDown}
-      />
+      <div className={styles.lengthControl}>
+        <input
+          className={styles.slider}
+          type="range"
+          name={`${LENGTH_FIELD_NAME}-slider`}
+          min={MIN_PASSWORD_LENGTH}
+          max={MAX_PASSWORD_LENGTH}
+          value={length ?? DEFAULT_LENGTH}
+          onChange={(e) => setLengthText(e.target.value)}
+          aria-label={text.lengthLabel}
+        />
+        <TextField
+          label={text.lengthLabel}
+          name={LENGTH_FIELD_NAME}
+          type="number"
+          inputMode="numeric"
+          min={MIN_PASSWORD_LENGTH}
+          max={MAX_PASSWORD_LENGTH}
+          value={lengthText}
+          error={lengthError}
+          onChange={handleLengthChange}
+          onKeyDown={handleLengthKeyDown}
+        />
+      </div>
       <div className={styles.charsets}>
         {CHARSET_NAMES.map((name) => (
           <Checkbox

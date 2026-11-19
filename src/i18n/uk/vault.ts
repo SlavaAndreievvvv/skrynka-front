@@ -30,6 +30,7 @@ export const vault = {
   editButton: 'Редагувати',
   removeButton: 'Видалити',
   cancelButton: 'Скасувати',
+  moreActions: 'Більше дій',
 
   createTitle: 'Новий запис',
   editTitle: 'Редагувати запис',

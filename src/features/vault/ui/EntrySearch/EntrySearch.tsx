@@ -29,6 +29,7 @@ export function EntrySearch() {
         type="search"
         autoComplete="off"
         placeholder={text.searchPlaceholder}
+        leadIcon="search"
         value={filter.query}
         onChange={handleQueryChange}
       />

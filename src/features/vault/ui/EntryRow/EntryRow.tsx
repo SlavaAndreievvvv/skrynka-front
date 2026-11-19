@@ -1,7 +1,9 @@
-import { useId, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import type { VaultEntry } from '#core/vault/index.ts'
 import { uk } from '#i18n/index.ts'
 import { Button } from '#ui/Button/index.ts'
+import { Icon } from '#ui/Icon/index.ts'
+import { IconButton } from '#ui/IconButton/index.ts'
 import { useVault } from '../../hooks/useVault.ts'
 import { EditEntryButton } from '../EditEntryButton/index.ts'
 import { RemoveEntryButton } from '../RemoveEntryButton/index.ts'
@@ -22,6 +24,7 @@ export function EntryRow({ entry }: EntryRowProps) {
   const { copySecret, clipboardCountdown } = useVault()
   const [isRevealed, setIsRevealed] = useState(false)
   const [hasCopyFailed, setHasCopyFailed] = useState(false)
+  const popoverRef = useRef<HTMLDivElement>(null)
   const nameId = useId()
   const isInClipboard = clipboardCountdown !== null && clipboardCountdown.entryId === entry.id
 
@@ -34,9 +37,20 @@ export function EntryRow({ entry }: EntryRowProps) {
       await copySecret(entry.id, entry.value)
       setHasCopyFailed(false)
     } catch {
-      // The browser refused (permission or unfocused page); the user sees why below.
       setHasCopyFailed(true)
     }
+  }
+
+  function handleMenuToggle() {
+    if (popoverRef.current?.hasAttribute('open')) {
+      popoverRef.current.hidePopover()
+    } else {
+      popoverRef.current?.showPopover()
+    }
+  }
+
+  function handleMenuClose() {
+    popoverRef.current?.hidePopover()
   }
 
   return (
@@ -51,30 +65,73 @@ export function EntryRow({ entry }: EntryRowProps) {
         <div className={styles.manage}>
           <EditEntryButton entry={entry} />
           <RemoveEntryButton entry={entry} />
+          <div className={styles.moreMenu}>
+            <IconButton
+              icon="more"
+              label={text.moreActions}
+              onClick={handleMenuToggle}
+            />
+            <div
+              ref={popoverRef}
+              popover="auto"
+              className={styles.popover}
+            >
+              <button
+                type="button"
+                className={styles.popoverItem}
+                onClick={() => {
+                  setIsRevealed(!isRevealed)
+                  handleMenuClose()
+                }}
+              >
+                <Icon name={isRevealed ? 'eyeOff' : 'eye'} />
+                {isRevealed ? text.hideValue : text.showValue}
+              </button>
+              <button
+                type="button"
+                className={styles.popoverItem}
+                onClick={() => {
+                  handleCopy()
+                  handleMenuClose()
+                }}
+              >
+                <Icon name="copy" />
+                {text.copyValue}
+              </button>
+              <EditEntryButton entry={entry} variant="popover" onClose={handleMenuClose} />
+              <RemoveEntryButton entry={entry} variant="popover" onClose={handleMenuClose} />
+            </div>
+          </div>
         </div>
       </header>
       <div className={styles.secret}>
-        {isRevealed ? (
-          <code className={styles.value}>{entry.value}</code>
-        ) : (
-          <span className={styles.masked}>{text.hiddenValue}</span>
-        )}
+        <div className={styles.secretContent}>
+          {isRevealed ? (
+            <code className={styles.value}>{entry.value}</code>
+          ) : (
+            <span className={styles.masked}>{text.hiddenValue}</span>
+          )}
+        </div>
         <div className={styles.actions}>
-          <Button variant="secondary" onClick={handleRevealToggle}>
+          <Button variant="secondary" size="sm" onClick={handleRevealToggle}>
             {isRevealed ? text.hideValue : text.showValue}
           </Button>
-          <Button variant="secondary" onClick={handleCopy}>
+          <Button variant="secondary" size="sm" onClick={handleCopy}>
             {text.copyValue}
           </Button>
         </div>
       </div>
       {entry.note && <p className={styles.note}>{entry.note}</p>}
       {isInClipboard && (
-        <p className={styles.copyStatus}>
-          <span role="status">{text.copied}</span>{' '}
-          {/* Hidden from screen readers: a number changing every second would be read out each time. */}
-          <span aria-hidden="true">{text.clipboardClearsIn(clipboardCountdown.secondsLeft)}</span>
-        </p>
+        <div className={styles.copyStatus}>
+          <span role="status">{text.copied}</span>
+          <div
+            className={styles.copyBar}
+            style={{
+              animationDuration: `${clipboardCountdown.secondsLeft}s`,
+            }}
+          />
+        </div>
       )}
       {hasCopyFailed && (
         <p role="alert" className={styles.copyFailed}>

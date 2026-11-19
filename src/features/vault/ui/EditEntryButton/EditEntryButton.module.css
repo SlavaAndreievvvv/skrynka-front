@@ -1,0 +1,23 @@
+.popoverItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: none;
+  border-radius: var(--radius-sm);
+  color: var(--fg);
+  background: transparent;
+  cursor: pointer;
+  font-size: var(--font-size-small);
+  transition: background-color var(--duration) var(--ease);
+}
+
+.popoverItem:hover {
+  background: var(--surface-2);
+}
+
+.popoverItem > svg {
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
+}

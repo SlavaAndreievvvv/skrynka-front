@@ -34,6 +34,7 @@ export function EntryList() {
 
   const hasEntries = state.entries.length > 0
   const hasUnreadable = state.unreadableCount > 0
+  const isLoading = state.loadStatus === 'loading'
   return (
     <section className={styles.list} aria-labelledby={titleId}>
       <header className={styles.header}>
@@ -47,14 +48,22 @@ export function EntryList() {
           {text.unreadableEntries(formatEntryCount(state.unreadableCount))}
         </p>
       )}
-      {!hasEntries && <p className={styles.message}>{text.empty}</p>}
-      {hasEntries && visibleEntries.length === 0 && <p className={styles.message}>{text.noMatches}</p>}
+      {!hasEntries && !isLoading && <p className={styles.message}>{text.empty}</p>}
+      {hasEntries && visibleEntries.length === 0 && !isLoading && <p className={styles.message}>{text.noMatches}</p>}
       <ul className={styles.entries}>
-        {visibleEntries.map((entry) => (
-          <li key={entry.id}>
-            <EntryRow entry={entry} />
-          </li>
-        ))}
+        {isLoading && state.entries.length === 0 ? (
+          <>
+            <li className={styles.skeleton} />
+            <li className={styles.skeleton} />
+            <li className={styles.skeleton} />
+          </>
+        ) : (
+          visibleEntries.map((entry) => (
+            <li key={entry.id}>
+              <EntryRow entry={entry} />
+            </li>
+          ))
+        )}
       </ul>
     </section>
   )

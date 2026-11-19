@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { VaultEntry } from '#core/vault/index.ts'
 import { getErrorMessage, uk } from '#i18n/index.ts'
 import { Button } from '#ui/Button/index.ts'
+import { Icon } from '#ui/Icon/index.ts'
 import { Dialog } from '#ui/Dialog/index.ts'
 import { FormError } from '#ui/FormError/index.ts'
 import { useVault } from '../../hooks/useVault.ts'
@@ -11,10 +12,12 @@ const text = uk.vault
 
 interface RemoveEntryButtonProps {
   entry: VaultEntry
+  variant?: 'button' | 'popover'
+  onClose?: () => void
 }
 
 /** Asks for confirmation in a dialog, then deletes the entry. */
-export function RemoveEntryButton({ entry }: RemoveEntryButtonProps) {
+export function RemoveEntryButton({ entry, variant = 'button', onClose }: RemoveEntryButtonProps) {
   const { removeEntry } = useVault()
   const [isConfirmOpen, setIsConfirmOpen] = useState(false)
   const [isRemoving, setIsRemoving] = useState(false)
@@ -35,17 +38,27 @@ export function RemoveEntryButton({ entry }: RemoveEntryButtonProps) {
     setErrorMessage(undefined)
     try {
       await removeEntry(entry.id)
+      onClose?.()
     } catch (error) {
       setErrorMessage(getErrorMessage(error))
       setIsRemoving(false)
     }
   }
 
+  const triggerButton = variant === 'popover' ? (
+    <button type="button" className={styles.popoverItem} onClick={openConfirm}>
+      <Icon name="trash" />
+      {text.removeButton}
+    </button>
+  ) : (
+    <Button variant="danger" size="sm" onClick={openConfirm}>
+      {text.removeButton}
+    </Button>
+  )
+
   return (
     <>
-      <Button variant="secondary" onClick={openConfirm}>
-        {text.removeButton}
-      </Button>
+      {triggerButton}
       <Dialog
         isOpen={isConfirmOpen}
         title={text.removeTitle}
