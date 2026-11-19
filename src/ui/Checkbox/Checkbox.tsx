@@ -1,4 +1,5 @@
 import { useId, type InputHTMLAttributes } from 'react'
+import { Icon } from '#ui/Icon/index.ts'
 import styles from './Checkbox.module.css'
 
 interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id' | 'type'> {
@@ -27,6 +28,7 @@ export function Checkbox({ label, name, error, ...inputAttributes }: CheckboxPro
       </label>
       {error && (
         <p id={errorId} className={styles.error}>
+          <Icon name="alert" />
           {error}
         </p>
       )}

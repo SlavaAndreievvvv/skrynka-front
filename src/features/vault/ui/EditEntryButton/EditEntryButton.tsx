@@ -28,7 +28,7 @@ export function EditEntryButton({ entry }: EditEntryButtonProps) {
       <Button variant="secondary" onClick={openForm}>
         {text.editButton}
       </Button>
-      <Dialog isOpen={isFormOpen} title={text.editTitle} onClose={closeForm}>
+      <Dialog isOpen={isFormOpen} title={text.editTitle} closeLabel={uk.app.closeDialog} onClose={closeForm}>
         <EntryForm entry={entry} onDone={closeForm} />
       </Dialog>
     </>

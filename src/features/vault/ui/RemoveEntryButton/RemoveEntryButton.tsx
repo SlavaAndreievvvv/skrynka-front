@@ -46,7 +46,13 @@ export function RemoveEntryButton({ entry }: RemoveEntryButtonProps) {
       <Button variant="secondary" onClick={openConfirm}>
         {text.removeButton}
       </Button>
-      <Dialog isOpen={isConfirmOpen} title={text.removeTitle} onClose={closeConfirm}>
+      <Dialog
+        isOpen={isConfirmOpen}
+        title={text.removeTitle}
+        closeLabel={uk.app.closeDialog}
+        size="sm"
+        onClose={closeConfirm}
+      >
         <p className={styles.warning}>{text.removeWarning(entry.name)}</p>
         <FormError message={errorMessage} />
         <div className={styles.actions}>

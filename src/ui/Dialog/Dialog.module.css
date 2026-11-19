@@ -1,29 +1,54 @@
 .dialog {
-  width: min(36rem, calc(100vw - 2 * var(--page-gutter)));
+  width: min(38rem, calc(100vw - 2 * var(--page-gutter)));
   max-height: calc(100vh - 2 * var(--page-gutter));
   /* dvh follows the mobile browser bars; vh above is the fallback. */
   max-height: calc(100dvh - 2 * var(--page-gutter));
   margin: auto;
   padding: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-lg);
   background: var(--surface);
   color: var(--fg);
+  box-shadow: var(--shadow-pop);
+
+  &::backdrop {
+    background: var(--scrim);
+  }
 }
 
-.dialog::backdrop {
-  background: color-mix(in srgb, var(--fg) 45%, transparent);
+.small {
+  width: min(28rem, calc(100vw - 2 * var(--page-gutter)));
 }
 
-/* Buttons inside adapt to the dialog width (@container), not the window. */
+/* Children adapt to the dialog width (@container, cqi tokens), not the window. */
 .content {
   container-type: inline-size;
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-  padding: var(--card-padding);
+  max-height: inherit;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--card-padding) var(--card-padding) 0;
+
+  & > button {
+    margin: calc(var(--space-2) * -1) calc(var(--space-2) * -1) calc(var(--space-2) * -1) 0;
+  }
 }
 
 .title {
-  font-size: var(--font-size-h2);
+  font-size: var(--font-size-h3);
+  font-weight: 650;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--card-padding);
+  overflow: auto;
 }

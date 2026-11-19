@@ -1,32 +1,56 @@
 .page {
   display: flex;
   flex-direction: column;
-  gap: var(--layout-gap);
-  max-width: 26rem;
-  margin: 0 auto;
-  padding: var(--layout-gap) var(--page-gutter);
+  align-items: center;
+  gap: var(--space-5);
+  min-height: 100vh;
+  padding: var(--space-6) var(--page-gutter);
 }
 
 .header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
   text-align: center;
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  margin-bottom: var(--space-1);
+  border: var(--border-width) solid var(--border-mid);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--accent);
+
+  & > svg {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
 }
 
 .appName {
   font-size: var(--font-size-h1);
+  font-weight: 650;
+  letter-spacing: -0.015em;
 }
 
 .tagline {
-  margin-top: var(--space-1);
+  max-width: 24rem;
   color: var(--muted);
 }
 
 .card {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
+  gap: var(--space-4);
+  width: min(100%, 27rem);
   padding: var(--card-padding);
-  border: 1px solid var(--border);
-  border-radius: calc(var(--radius) * 1.5);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-lg);
   background: var(--surface);
 }
-

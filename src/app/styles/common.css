@@ -1,72 +1,108 @@
 /*
  * Design tokens and base element styles shared by the whole app.
- * Component styles live in *.module.css and use these tokens.
+ * Component styles live in *.module.css and use only these tokens.
+ *
+ * Every colour is one light-dark() pair: one declaration covers both themes,
+ * which follow the OS (`color-scheme: light dark`). Fluid sizes use `cqi`:
+ * inside a `container-type: inline-size` box they scale with that box, with
+ * no container they fall back to the viewport — no width breakpoints anywhere.
  * No external fonts or CDNs: the production CSP allows 'self' only.
  */
 
 :root {
   color-scheme: light dark;
 
-  --bg: #f7f5f2;
-  --surface: #ffffff;
-  --fg: #1f1d1a;
-  --muted: #6b665f;
-  --accent: #8a5a2b;
-  --accent-fg: #ffffff;
-  --accent-hover: #74481f;
-  --border: #ddd6cc;
-  --success: #2e7d32;
-  --danger: #b3261e;
-  --danger-bg: #fbe9e7;
-  --warning-bg: #fdf3dd;
-  --focus-ring: 0 0 0 3px color-mix(in srgb, var(--accent) 40%, transparent);
+  /* ── Colour ───────────────────────────────────────── light ·· dark ── */
+  --bg: light-dark(#f7f5f2, #161412);
+  --surface: light-dark(#ffffff, #1f1c19);
+  --surface-2: light-dark(#f1ede8, #2a2622); /* quiet fills: secret value, chips, skeletons */
+  --fg: light-dark(#1e1b18, #ece6df);
+  --muted: light-dark(#6a625a, #a69c91);
 
-  --radius: 8px;
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-6: 1.5rem;
+  --accent: light-dark(#7a4b22, #d9a46a); /* walnut */
+  --accent-fg: light-dark(#ffffff, #1a120a);
+  --accent-hover: light-dark(#623b18, #e8b880);
+  --accent-soft: light-dark(#f3ece3, #33291d); /* pressed chip, selected option */
 
-  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  --border: light-dark(#e5dfd7, #322d28); /* cards, dividers (decorative) */
+  --border-mid: light-dark(#d3cbc1, #463f38); /* secondary buttons, chips */
+  --border-strong: light-dark(#8c847b, #7a7066); /* field frames: >= 3:1 against surface */
 
-  /*
-   * Fluid type: every size grows smoothly with the viewport between its min and
-   * max — no breakpoints. Body text never goes below 16px (iOS zooms into
-   * inputs with smaller text).
-   */
-  --font-size-small: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
-  --font-size-base: clamp(1rem, 0.97rem + 0.15vw, 1.0625rem);
-  --font-size-h3: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
-  --font-size-h2: clamp(1.125rem, 1.03rem + 0.45vw, 1.375rem);
-  --font-size-h1: clamp(1.5rem, 1.25rem + 1.2vw, 2rem);
+  --success: light-dark(#2e6b3c, #7fc28e);
+  --success-bg: light-dark(#ebf4ed, #18261b);
+  --success-border: light-dark(#9cc5a6, #3d6b47);
 
-  /* Fluid layout: tighter on narrow screens, roomier on wide ones. */
-  --page-gutter: clamp(var(--space-3), 4vw, var(--space-6));
-  --layout-gap: clamp(var(--space-4), 3vw, var(--space-6));
-  --card-padding: clamp(var(--space-4), 4vw, var(--space-6));
-  --card-padding-compact: clamp(var(--space-3), 3vw, var(--space-4));
-  --control-height: 2.5rem;
+  --danger: light-dark(#b3261e, #f2948a);
+  --danger-fg: light-dark(#ffffff, #1a0e0c);
+  --danger-hover: light-dark(#931f18, #f6b0a8);
+  --danger-bg: light-dark(#fbedeb, #3a1d1a);
+  --danger-border: light-dark(#e8a9a3, #7a3a33);
 
-  /* Touch screens: ~44px tap targets. Queries are nested in the rule they change (SCSS-style). */
+  --warning: light-dark(#8a5a00, #e2b65c);
+  --warning-bg: light-dark(#fbf1de, #312714);
+  --warning-border: light-dark(#e6c98f, #6e5524);
+
+  --focus-ring: light-dark(#7a4b22, #e8b880);
+  --scrim: light-dark(rgb(30 27 24 / 0.32), rgb(0 0 0 / 0.6));
+  --shadow-pop:
+    0 1px 2px light-dark(rgb(30 27 24 / 0.06), rgb(0 0 0 / 0.4)),
+    0 12px 32px -8px light-dark(rgb(30 27 24 / 0.18), rgb(0 0 0 / 0.55));
+
+  /* ── Type ─────────────────────────────────────────────────────────────
+   * System stacks: zero bytes, CSP-safe, full Ukrainian Cyrillic everywhere.
+   * Every size is fluid; body text never goes below 16px (iOS zooms into
+   * inputs with smaller text). */
+  --font-sans:
+    system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', Ubuntu, Cantarell, 'Helvetica Neue', Arial,
+    sans-serif;
+  --font-mono:
+    ui-monospace, 'SF Mono', 'Cascadia Mono', 'JetBrains Mono', Menlo, Consolas, 'Liberation Mono',
+    'DejaVu Sans Mono', monospace;
+
+  --font-size-small: clamp(0.875rem, 0.85rem + 0.1cqi, 0.9375rem); /* 14 → 15 */
+  --font-size-base: clamp(1rem, 0.97rem + 0.12cqi, 1.0625rem); /* 16 → 17 */
+  --font-size-h3: clamp(1.125rem, 1.07rem + 0.25cqi, 1.25rem); /* 18 → 20 */
+  --font-size-h2: clamp(1.375rem, 1.25rem + 0.55cqi, 1.75rem); /* 22 → 28 */
+  --font-size-h1: clamp(1.75rem, 1.5rem + 1.1cqi, 2.5rem); /* 28 → 40 */
+  --line-height: 1.5;
+  --line-height-tight: 1.2;
+
+  /* ── Space ──────────────────────────────────────────────────────────── */
+  --space-1: clamp(0.25rem, 0.23rem + 0.1cqi, 0.3125rem); /*  4 →  5 */
+  --space-2: clamp(0.5rem, 0.46rem + 0.2cqi, 0.625rem); /*  8 → 10 */
+  --space-3: clamp(0.75rem, 0.68rem + 0.3cqi, 1rem); /* 12 → 16 */
+  --space-4: clamp(1rem, 0.9rem + 0.45cqi, 1.5rem); /* 16 → 24 */
+  --space-5: clamp(1.5rem, 1.3rem + 0.9cqi, 2.5rem); /* 24 → 40 */
+  --space-6: clamp(2rem, 1.6rem + 1.8cqi, 4rem); /* 32 → 64 */
+
+  --page-gutter: clamp(1rem, 0.5rem + 2.5cqi, 3rem); /* 16 → 48 */
+  --layout-gap: var(--space-5);
+  --card-padding: clamp(1rem, 0.85rem + 0.7cqi, 1.5rem); /* 16 → 24 */
+  --content-max: 54rem;
+
+  /* ── Shape & controls ───────────────────────────────────────────────── */
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  --control-height: 2.5rem; /* 40px */
+  --control-height-sm: 2rem; /* 32px */
+  --border-width: 1px;
+  --focus-width: 2px;
+  --focus-offset: 2px;
+
+  --duration: 140ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Device capabilities only — never widths. */
   @media (pointer: coarse) {
-    --control-height: 2.75rem;
+    --control-height: 2.75rem; /* 44px touch targets */
+    --control-height-sm: 2.75rem;
   }
 
-  @media (prefers-color-scheme: dark) {
-    --bg: #1a1816;
-    --surface: #24211e;
-    --fg: #ece7e0;
-    --muted: #a39b90;
-    --accent: #d39a5c;
-    --accent-fg: #1a1816;
-    --accent-hover: #e2b07a;
-    --border: #3a352f;
-    --success: #81c995;
-    --danger: #f2b8b5;
-    --danger-bg: #3b1f1d;
-    --warning-bg: #3a2f1a;
+  @media (prefers-reduced-motion: reduce) {
+    --duration: 0ms;
   }
 }
 
@@ -76,18 +112,19 @@ html {
 }
 
 body {
+  background: var(--bg);
+  color: var(--fg);
   font-family: var(--font-sans);
   font-size: var(--font-size-base);
-  line-height: 1.5;
-  color: var(--fg);
-  background: var(--bg);
+  line-height: var(--line-height);
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 h1,
 h2,
 h3 {
-  line-height: 1.2;
+  line-height: var(--line-height-tight);
 }
 
 a {
@@ -99,7 +136,8 @@ pre {
   font-family: var(--font-mono);
 }
 
+/* One focus treatment for everything: a 2px ring, offset by 2px. */
 :focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-offset);
 }

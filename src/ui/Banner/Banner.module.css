@@ -1,0 +1,62 @@
+.banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid;
+  border-radius: var(--radius);
+  color: var(--fg);
+  line-height: 1.45;
+}
+
+.icon {
+  margin-top: 0.1em;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title {
+  font-weight: 650;
+}
+
+.text {
+  font-size: var(--font-size-small);
+  overflow-wrap: anywhere;
+}
+
+/* A banner with only text (no title) reads at body size. */
+.body > .text:only-child {
+  font-size: inherit;
+}
+
+.error {
+  border-color: var(--danger-border);
+  background: var(--danger-bg);
+
+  & .icon {
+    color: var(--danger);
+  }
+}
+
+.warning {
+  border-color: var(--warning-border);
+  background: var(--warning-bg);
+
+  & .icon {
+    color: var(--warning);
+  }
+}
+
+.success {
+  border-color: var(--success-border);
+  background: var(--success-bg);
+
+  & .icon {
+    color: var(--success);
+  }
+}

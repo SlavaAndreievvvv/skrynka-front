@@ -1,11 +1,19 @@
+import { clsx } from 'clsx'
 import { useEffect, useId, useRef, type ReactNode, type SyntheticEvent } from 'react'
+import { IconButton } from '#ui/IconButton/index.ts'
 import styles from './Dialog.module.css'
+
+type DialogSize = 'md' | 'sm'
 
 interface DialogProps {
   isOpen: boolean
   title: string
-  /** Esc and every close button end here; the parent owns `isOpen`. */
+  /** Accessible name of the × button (texts come from i18n via props). */
+  closeLabel: string
+  /** Esc, the × button and every close button end here; the parent owns `isOpen`. */
   onClose: () => void
+  /** `sm` for short confirmations. */
+  size?: DialogSize
   children: ReactNode
 }
 
@@ -15,7 +23,7 @@ interface DialogProps {
  * Browsers may still close a dialog on their own (e.g. a repeated Esc), so the
  * native `close` event calls onClose too; a second call is harmless.
  */
-export function Dialog({ isOpen, title, onClose, children }: DialogProps) {
+export function Dialog({ isOpen, title, closeLabel, onClose, size = 'md', children }: DialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const titleId = useId()
 
@@ -35,17 +43,20 @@ export function Dialog({ isOpen, title, onClose, children }: DialogProps) {
   return (
     <dialog
       ref={dialogRef}
-      className={styles.dialog}
+      className={clsx(styles.dialog, size === 'sm' && styles.small)}
       aria-labelledby={titleId}
       onCancel={handleCancel}
       onClose={onClose}
     >
       {isOpen && (
         <div className={styles.content}>
-          <h2 id={titleId} className={styles.title}>
-            {title}
-          </h2>
-          {children}
+          <div className={styles.head}>
+            <h2 id={titleId} className={styles.title}>
+              {title}
+            </h2>
+            <IconButton icon="close" label={closeLabel} onClick={onClose} />
+          </div>
+          <div className={styles.body}>{children}</div>
         </div>
       )}
     </dialog>

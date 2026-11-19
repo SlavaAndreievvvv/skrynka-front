@@ -1,7 +1,5 @@
 .layout {
-  max-width: 60rem;
-  margin: 0 auto;
-  padding: var(--layout-gap) var(--page-gutter);
+  min-height: 100vh;
 }
 
 .header {
@@ -9,36 +7,70 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-4);
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-2) var(--page-gutter);
+  border-bottom: var(--border-width) solid var(--border);
 }
 
 .brand {
-  font-size: var(--font-size-h2);
-  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-h3);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+
+  & > svg {
+    width: 1.15em;
+    height: 1.15em;
+    color: var(--accent);
+  }
 }
 
 .tabs {
   display: flex;
   gap: var(--space-1);
-  padding: var(--space-1);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
 }
 
+/* Page navigation: the current page gets an accent underline. */
 .tab {
-  padding: var(--space-2) clamp(var(--space-2), 2vw, var(--space-3));
-  border-radius: calc(var(--radius) - 2px);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
   color: var(--muted);
-  font-weight: 600;
+  font-weight: 500;
   text-decoration: none;
-}
+  transition:
+    background-color var(--duration) var(--ease),
+    color var(--duration) var(--ease);
 
-.tab[aria-current='page'] {
-  background: var(--surface);
-  color: var(--fg);
+  &:hover {
+    background: var(--surface-2);
+    color: var(--fg);
+  }
+
+  &[aria-current='page'] {
+    color: var(--fg);
+    font-weight: 650;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset-inline: var(--space-3);
+      bottom: 3px;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--accent);
+    }
+  }
 }
 
 .content {
-  margin-top: var(--layout-gap);
+  width: 100%;
+  max-width: calc(var(--content-max) + 2 * var(--page-gutter));
+  margin-inline: auto;
+  padding: var(--space-5) var(--page-gutter) var(--space-6);
 }
-

@@ -1,6 +1,7 @@
 import { useState, type ComponentProps } from 'react'
-import styles from './PasswordField.module.css'
+import { Icon } from '#ui/Icon/index.ts'
 import { TextField } from '#ui/TextField/index.ts'
+import styles from './PasswordField.module.css'
 
 interface PasswordFieldProps extends Omit<ComponentProps<typeof TextField>, 'type' | 'trailing'> {
   showLabel: string
@@ -30,7 +31,7 @@ export function PasswordField({ showLabel, hideLabel, ...textFieldProps }: Passw
           aria-label={toggleLabel}
           title={toggleLabel}
         >
-          {isVisible ? '🙈' : '👁'}
+          <Icon name={isVisible ? 'eyeOff' : 'eye'} />
         </button>
       }
     />

@@ -1,6 +1,7 @@
 import type { FormEvent } from 'react'
 import { MIN_MASTER_PASSWORD_LENGTH, validateRegistrationForm } from '#core/session/index.ts'
 import { uk } from '#i18n/index.ts'
+import { Banner } from '#ui/Banner/index.ts'
 import { Button } from '#ui/Button/index.ts'
 import { Checkbox } from '#ui/Checkbox/index.ts'
 import { FormError } from '#ui/FormError/index.ts'
@@ -11,7 +12,6 @@ import type { CredentialsFormProps } from '../../entities/authTypes.ts'
 import { useAuthSubmit } from '../../hooks/useAuthSubmit.ts'
 import { useFieldValidation } from '../../hooks/useFieldValidation.ts'
 import { AUTH_FIELD, clearSecretFields, readRegistrationForm } from '../../utils/formFields.ts'
-import styles from './RegisterForm.module.css'
 
 const text = uk.auth
 
@@ -81,10 +81,9 @@ export function RegisterForm({ session, lastEmailStore, initialEmail }: Credenti
         error={confirmationState.error}
         isValid={confirmationState.isValid}
       />
-      <p className={styles.warning}>
-        <strong className={styles.warningTitle}>{text.recoveryWarningTitle}</strong>
+      <Banner tone="warning" title={text.recoveryWarningTitle}>
         {text.recoveryWarningText}
-      </p>
+      </Banner>
       <Checkbox label={text.recoveryWarningAccept} name={AUTH_FIELD.recoveryWarning} error={warningState.error} />
       <FormError message={errorMessage} />
       <Button type="submit" isBusy={isSubmitting} busyLabel={text.submitting}>

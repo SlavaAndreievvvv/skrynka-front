@@ -1,4 +1,4 @@
-import styles from './FormError.module.css'
+import { Banner } from '#ui/Banner/index.ts'
 
 interface FormErrorProps {
   message: string | undefined
@@ -8,8 +8,8 @@ interface FormErrorProps {
 export function FormError({ message }: FormErrorProps) {
   if (!message) return null
   return (
-    <p role="alert" className={styles.error}>
+    <Banner tone="error" role="alert">
       {message}
-    </p>
+    </Banner>
   )
 }

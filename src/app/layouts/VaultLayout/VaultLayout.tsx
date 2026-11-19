@@ -3,6 +3,7 @@ import { NavLink, Outlet } from 'react-router'
 import { createAutoLock } from '#core/idle/index.ts'
 import { useLogout, useSessionSnapshot } from '#features/account/index.ts'
 import { uk } from '#i18n/index.ts'
+import { Icon } from '#ui/Icon/index.ts'
 import { ROUTE_PATHS } from '../../router/routePaths.ts'
 import { session } from '../../services.ts'
 import styles from './VaultLayout.module.css'
@@ -35,7 +36,10 @@ export function VaultLayout() {
   return (
     <div className={styles.layout}>
       <header className={styles.header}>
-        <span className={styles.brand}>{uk.app.name}</span>
+        <span className={styles.brand}>
+          <Icon name="box" />
+          {uk.app.name}
+        </span>
         <nav className={styles.tabs} aria-label={text.navLabel}>
           {VAULT_TABS.map((vaultTab) => (
             <NavLink key={vaultTab.path} to={vaultTab.path} className={styles.tab}>

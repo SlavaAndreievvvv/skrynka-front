@@ -1,5 +1,6 @@
 import { clsx } from 'clsx'
 import { useId, type TextareaHTMLAttributes } from 'react'
+import { Icon } from '#ui/Icon/index.ts'
 import styles from './TextArea.module.css'
 
 interface TextAreaProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'id'> {
@@ -30,14 +31,10 @@ export function TextArea({
   const errorId = `${textareaId}-error`
 
   const describedBy = clsx(hint && hintId, error && errorId)
-  const textareaClassName = clsx(
-    styles.textarea,
-    isMonospace && styles.monospace,
-    !error && isValid && styles.valid,
-    className,
-  )
+  const textareaClassName = clsx(styles.textarea, isMonospace && styles.monospace, className)
+  const fieldClassName = clsx(styles.field, error && styles.hasError, !error && isValid && styles.isValid)
   return (
-    <div className={styles.field}>
+    <div className={fieldClassName}>
       <label className={styles.label} htmlFor={textareaId}>
         {label}
       </label>
@@ -56,6 +53,7 @@ export function TextArea({
       )}
       {error && (
         <p id={errorId} className={styles.error}>
+          <Icon name="alert" />
           {error}
         </p>
       )}
