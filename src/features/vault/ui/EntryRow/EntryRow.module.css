@@ -51,40 +51,34 @@
 }
 
 .more {
+  position: relative;
   display: none;
-  anchor-scope: --entry-more;
 
   @container (max-width: 30rem) {
     display: block;
   }
-
-  & > button {
-    anchor-name: --entry-more;
-  }
 }
 
 /*
- * A native popover lives in the top layer. Where CSS anchor positioning is
- * supported it opens under "⋯"; elsewhere the browser centres it on screen.
- * `display` is left to the browser: it hides the menu while it is closed.
+ * The card's containment makes it a stacking context, so a menu hanging below
+ * it would be painted under the next card: the card with an open menu is lifted.
  */
+.raised {
+  position: relative;
+  z-index: 1;
+}
+
 .menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 4;
   min-width: 12rem;
   padding: 4px;
   border: var(--border-width) solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
-  color: var(--fg);
   box-shadow: var(--shadow-pop);
-
-  @supports (position-anchor: --entry-more) {
-    position-anchor: --entry-more;
-    inset: auto;
-    top: anchor(bottom);
-    right: anchor(right);
-    margin: 4px 0 0;
-    position-try-fallbacks: flip-block;
-  }
 }
 
 .menuItem {

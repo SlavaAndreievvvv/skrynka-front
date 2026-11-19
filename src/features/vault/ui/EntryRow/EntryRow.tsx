@@ -1,11 +1,12 @@
 import { clsx } from 'clsx'
-import { useId, useState } from 'react'
+import { useCallback, useId, useRef, useState } from 'react'
 import type { VaultEntry } from '#core/vault/index.ts'
 import { uk } from '#i18n/index.ts'
 import { Button } from '#ui/Button/index.ts'
 import { Dialog } from '#ui/Dialog/index.ts'
 import { Icon } from '#ui/Icon/index.ts'
 import { IconButton } from '#ui/IconButton/index.ts'
+import { useMenuDismiss } from '../../hooks/useMenuDismiss.ts'
 import { useVault } from '../../hooks/useVault.ts'
 import { EntryForm } from '../EntryForm/index.ts'
 import { RemoveEntryDialog } from '../RemoveEntryDialog/index.ts'
@@ -23,13 +24,15 @@ interface EntryRowProps {
  * One entry card. The value is hidden until "Показати" and is never put into
  * an attribute (title, aria-label); revealing is local, so it resets when the
  * card leaves the list. In a narrow card «Редагувати / Видалити» move into the
- * "⋯" menu (a native popover: Esc and an outside click close it).
+ * "⋯" menu (Esc, an outside press or a choice closes it).
  */
 export function EntryRow({ entry }: EntryRowProps) {
   const { copySecret, clipboardCountdown } = useVault()
   const [isRevealed, setIsRevealed] = useState(false)
   const [hasCopyFailed, setHasCopyFailed] = useState(false)
   const [openedDialog, setOpenedDialog] = useState<EntryDialogName | null>(null)
+  const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const moreRef = useRef<HTMLDivElement>(null)
   const nameId = useId()
   const menuId = useId()
   const isInClipboard = clipboardCountdown !== null && clipboardCountdown.entryId === entry.id
@@ -49,11 +52,19 @@ export function EntryRow({ entry }: EntryRowProps) {
     }
   }
 
+  function handleMenuToggle() {
+    setIsMenuOpen((wasOpen) => !wasOpen)
+  }
+
+  const closeMenu = useCallback(() => setIsMenuOpen(false), [])
+
   function openEditDialog() {
+    closeMenu()
     setOpenedDialog('edit')
   }
 
   function openRemoveDialog() {
+    closeMenu()
     setOpenedDialog('remove')
   }
 
@@ -61,9 +72,11 @@ export function EntryRow({ entry }: EntryRowProps) {
     setOpenedDialog(null)
   }
 
+  useMenuDismiss({ containerRef: moreRef, isOpen: isMenuOpen, onDismiss: closeMenu })
+
   const valueClassName = clsx(styles.value, !isRevealed && styles.isHidden, isMultiline && styles.multiline)
   return (
-    <article className={styles.entry} aria-labelledby={nameId}>
+    <article className={clsx(styles.entry, isMenuOpen && styles.raised)} aria-labelledby={nameId}>
       <header className={styles.head}>
         <h3 id={nameId} className={styles.name}>
           {entry.name}
@@ -73,30 +86,27 @@ export function EntryRow({ entry }: EntryRowProps) {
           <IconButton icon="edit" label={text.editButton} size="sm" onClick={openEditDialog} />
           <IconButton icon="trash" label={text.removeButton} size="sm" tone="danger" onClick={openRemoveDialog} />
         </div>
-        <div className={styles.more}>
-          <IconButton icon="more" label={text.moreActions} size="sm" popoverTarget={menuId} />
-          <div id={menuId} popover="auto" className={styles.menu}>
-            <button
-              type="button"
-              className={styles.menuItem}
-              popoverTarget={menuId}
-              popoverTargetAction="hide"
-              onClick={openEditDialog}
-            >
-              <Icon name="edit" />
-              {text.editButton}
-            </button>
-            <button
-              type="button"
-              className={clsx(styles.menuItem, styles.danger)}
-              popoverTarget={menuId}
-              popoverTargetAction="hide"
-              onClick={openRemoveDialog}
-            >
-              <Icon name="trash" />
-              {text.removeButton}
-            </button>
-          </div>
+        <div ref={moreRef} className={styles.more}>
+          <IconButton
+            icon="more"
+            label={text.moreActions}
+            size="sm"
+            aria-expanded={isMenuOpen}
+            aria-controls={menuId}
+            onClick={handleMenuToggle}
+          />
+          {isMenuOpen && (
+            <div id={menuId} className={styles.menu}>
+              <button type="button" className={styles.menuItem} onClick={openEditDialog}>
+                <Icon name="edit" />
+                {text.editButton}
+              </button>
+              <button type="button" className={clsx(styles.menuItem, styles.danger)} onClick={openRemoveDialog}>
+                <Icon name="trash" />
+                {text.removeButton}
+              </button>
+            </div>
+          )}
         </div>
       </header>
       <div className={styles.secret}>
