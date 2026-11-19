@@ -6,13 +6,36 @@
 
 .header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-4);
 }
 
-.account {
+.brand {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.tabs {
+  display: flex;
+  gap: var(--space-1);
+  margin-right: auto;
+  padding: var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.tab {
+  padding: var(--space-1) var(--space-3);
+  border-radius: calc(var(--radius) - 2px);
   color: var(--muted);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.tab[aria-current='page'] {
+  background: var(--surface);
+  color: var(--fg);
 }
 
 .content {

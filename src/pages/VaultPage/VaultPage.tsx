@@ -2,7 +2,6 @@ import {
   AddEntryButton,
   EntryList,
   EntrySearch,
-  ExportBackupButton,
   VaultProvider,
   type EntryClipboard,
   type VaultStore,
@@ -14,17 +13,14 @@ interface VaultPageProps {
   clipboard: EntryClipboard
 }
 
-/** /vault content. The frame (account, lock, auto-lock) comes from VaultLayout. */
+/** /vault content. The frame (navigation, logout, auto-logout) comes from VaultLayout. */
 export function VaultPage({ vault, clipboard }: VaultPageProps) {
   return (
     <VaultProvider vault={vault} clipboard={clipboard}>
       <div className={styles.page}>
         <div className={styles.toolbar}>
           <EntrySearch />
-          <div className={styles.actions}>
-            <AddEntryButton />
-            <ExportBackupButton />
-          </div>
+          <AddEntryButton />
         </div>
         <EntryList />
       </div>

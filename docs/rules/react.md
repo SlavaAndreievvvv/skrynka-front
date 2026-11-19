@@ -35,7 +35,7 @@
   3. effects — `useEffect` last;
   4. markup-only values (class names, formatted strings) right before `return`.
 - **Dependencies come as props** from App (see `architecture.md`); props are typed as narrow slices of core services.
-- **Session state** via `useSyncExternalStore(session.subscribe, session.getSnapshot)` (`app/useSessionSnapshot.ts`). Never copy secrets into React state.
+- **Session state** via `useSyncExternalStore(session.subscribe, session.getSnapshot)` (`useSessionSnapshot` from `features/account`, used by `app` and the account screens). Never copy secrets into React state.
 - Global styles are only two files, imported once in `main.tsx`: `app/styles/reset.css` (browser reset, every selector in `:where()` = zero specificity) and `app/styles/common.css` (design tokens + base element styles). **Component modules never repeat the reset** (no `margin: 0`, `border: none` / `background: none` / `cursor: pointer` on buttons) and use tokens (`var(--space-4)`, `var(--font-size-small)`) instead of raw values.
 - Styles: **CSS Modules** (`Component.module.css`). Combine class names with **`clsx`** — never with `[...].filter(Boolean).join(' ')` or template strings. State-dependent styling prefers ARIA attributes (`[aria-pressed='true']`, `[aria-invalid='true']`) over extra classes. No `style={...}` (CSP), no external fonts or CDNs.
 - Every visible string comes from `i18n` (`uk`, `getErrorMessage`, `getFormProblemMessage`). Presentational `ui/` components take their texts as props.

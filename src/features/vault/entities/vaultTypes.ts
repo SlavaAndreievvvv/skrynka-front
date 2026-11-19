@@ -9,7 +9,7 @@ import type {
 } from '#core/vault/index.ts'
 
 /** What the vault screen needs from core — passed down as props. */
-export type VaultStore = Pick<Vault, 'load' | 'create' | 'update' | 'remove' | 'exportBackup'>
+export type VaultStore = Pick<Vault, 'load' | 'create' | 'update' | 'remove'>
 export type EntryClipboard = Pick<SecretClipboard, 'copy'>
 
 export type VaultLoadStatus = 'loading' | 'ready' | 'failed'
@@ -47,8 +47,6 @@ export interface VaultContextValue {
   copySecret(entryId: string, secret: string): Promise<void>
   /** The entry whose value is in the clipboard right now, until it is wiped. */
   clipboardCountdown: ClipboardCountdown | null
-  /** Downloads the encrypted backup file. */
-  exportBackup(): Promise<void>
 }
 
 export type VaultAction =

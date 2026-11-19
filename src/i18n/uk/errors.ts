@@ -6,7 +6,7 @@ export const errors = {
   tooManyRequests: 'Забагато запитів. Зачекайте хвилину й спробуйте знову.',
   weakMasterPassword: (minLength: number) =>
     `Майстер-пароль має містити щонайменше ${minLength} символів.`,
-  sessionLocked: 'Сховище заблоковано. Увійдіть знову.',
+  sessionLocked: 'Сеанс завершено. Увійдіть знову.',
   sessionExpired: 'Сесія завершилася. Увійдіть знову.',
   entryNotFound: 'Запис не знайдено: можливо, його вже видалено.',
   entryTooLarge: 'Запис завеликий. Скоротіть значення або нотатку.',

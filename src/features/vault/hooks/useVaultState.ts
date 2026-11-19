@@ -1,19 +1,12 @@
 import { useCallback, useEffect, useMemo, useReducer, useState } from 'react'
 import { CLIPBOARD_CLEAR_MS } from '#core/clipboard/index.ts'
-import {
-  buildBackupFileName,
-  EntryNotFoundError,
-  serializeBackup,
-  type EntryFilter,
-  type VaultEntryData,
-} from '#core/vault/index.ts'
+import { EntryNotFoundError, type EntryFilter, type VaultEntryData } from '#core/vault/index.ts'
 import type {
   ClipboardCountdown,
   EntryClipboard,
   VaultContextValue,
   VaultStore,
 } from '../entities/vaultTypes.ts'
-import { downloadTextFile } from '../utils/downloadTextFile.ts'
 import { useSecondsLeft, type CountdownWindow } from './useSecondsLeft.ts'
 import {
   INITIAL_VAULT_STATE,
@@ -21,8 +14,6 @@ import {
   selectVisibleEntries,
   vaultReducer,
 } from '../utils/vaultReducer.ts'
-
-const BACKUP_MIME_TYPE = 'application/json'
 
 interface CopiedEntry {
   entryId: string
@@ -111,15 +102,6 @@ export function useVaultState({ vault, clipboard }: VaultStateDeps): VaultContex
     [clipboard],
   )
 
-  const exportBackup = useCallback(async () => {
-    const backup = await vault.exportBackup()
-    downloadTextFile({
-      fileName: buildBackupFileName(new Date(backup.exportedAt)),
-      text: serializeBackup(backup),
-      mimeType: BACKUP_MIME_TYPE,
-    })
-  }, [vault])
-
   useEffect(() => {
     let isCancelled = false
     async function loadOnOpen() {
@@ -147,6 +129,5 @@ export function useVaultState({ vault, clipboard }: VaultStateDeps): VaultContex
     removeEntry,
     copySecret,
     clipboardCountdown,
-    exportBackup,
   }
 }

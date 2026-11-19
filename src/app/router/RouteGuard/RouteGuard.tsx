@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Navigate } from 'react-router'
-import { useSessionSnapshot } from '../../hooks/useSessionSnapshot.ts'
+import { useSessionSnapshot } from '#features/account/index.ts'
 import { session } from '../../services.ts'
 import { getRedirectPath, type RouteAccess } from '../routeAccess.ts'
 

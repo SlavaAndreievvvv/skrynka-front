@@ -1,5 +1,6 @@
 import { createBrowserRouter, Navigate } from 'react-router'
 import { LoginPage } from '#pages/LoginPage/index.ts'
+import { ProfilePage } from '#pages/ProfilePage/index.ts'
 import { RegisterPage } from '#pages/RegisterPage/index.ts'
 import { VaultPage } from '#pages/VaultPage/index.ts'
 import { AuthLayout } from '../layouts/AuthLayout/index.ts'
@@ -37,7 +38,10 @@ export const router = createBrowserRouter([
         <VaultLayout />
       </RouteGuard>
     ),
-    children: [{ path: ROUTE_PATHS.vault, element: <VaultPage vault={vault} clipboard={secretClipboard} /> }],
+    children: [
+      { path: ROUTE_PATHS.vault, element: <VaultPage vault={vault} clipboard={secretClipboard} /> },
+      { path: ROUTE_PATHS.profile, element: <ProfilePage session={session} backupSource={vault} /> },
+    ],
   },
   // Anything else (including "/") → the vault; the guard sends locked visitors to /login.
   { path: '*', element: <Navigate to={ROUTE_PATHS.vault} replace /> },

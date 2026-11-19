@@ -1,0 +1,27 @@
+import { uk } from '#i18n/index.ts'
+import { Button } from '#ui/Button/index.ts'
+import { FormError } from '#ui/FormError/index.ts'
+import { Section } from '#ui/Section/index.ts'
+import type { BackupSource } from '../../entities/backupTypes.ts'
+import { useBackupExport } from '../../hooks/useBackupExport.ts'
+import styles from './BackupSection.module.css'
+
+const text = uk.profile
+
+interface BackupSectionProps {
+  backupSource: BackupSource
+}
+
+/** Export of the encrypted backup (CLAUDE.md → "Експорт бекапу"). */
+export function BackupSection({ backupSource }: BackupSectionProps) {
+  const { isExporting, errorMessage, exportBackup } = useBackupExport(backupSource)
+  return (
+    <Section title={text.backupTitle}>
+      <p className={styles.note}>{text.backupNote}</p>
+      <Button variant="secondary" isBusy={isExporting} busyLabel={text.exportBusy} onClick={exportBackup}>
+        {text.exportButton}
+      </Button>
+      <FormError message={errorMessage} />
+    </Section>
+  )
+}

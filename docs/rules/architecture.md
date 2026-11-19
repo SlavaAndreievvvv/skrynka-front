@@ -9,13 +9,12 @@ src/
 │  ├─ index.ts · App.tsx · startApp.tsx (startup: revoke leftover session, render) · services.ts (composition root)
 │  ├─ router/      router.tsx (route table) · routePaths.ts · routeAccess.ts (+test) · RouteGuard/
 │  ├─ layouts/     AuthLayout/ · AuthTabs/ · VaultLayout/ — route frames rendering the page via <Outlet/>
-│  ├─ hooks/       useSessionSnapshot.ts
 │  └─ styles/      reset.css · common.css
-├─ pages/<Page>/   content of one route (LoginPage, RegisterPage, VaultPage) — no frame, no routing
+├─ pages/<Page>/   content of one route (LoginPage, RegisterPage, VaultPage, ProfilePage) — no frame, no routing
 ├─ features/<name>/  scenarios: index.ts · ui/ · hooks/ · entities/ · utils/ (core's folder names; see react.md)
 ├─ ui/<Component>/ shared presentational components
 ├─ core/<module>/  pure TypeScript, NO React — all security-relevant logic (template below)
-└─ i18n/           index.ts · uk/ (app, auth, vault, errors, formProblems) · formatters/ (errorMessages, formProblemMessages, plural)
+└─ i18n/           index.ts · uk/ (app, auth, vault, profile, errors, formProblems) · formatters/ (errorMessages, formProblemMessages, plural, numbers)
 test/
 ├─ architecture/   dependency rules of src/, checked on every `npm test`
 └─ integration/    full flow against a running backend + its helpers
@@ -31,7 +30,7 @@ test/
 | `core` | domain + security logic | other `core` modules; no packages at all |
 
 - **Only `app/` knows about routing and services.** `app/router/router.tsx` passes dependencies to pages as props (`<LoginPage session={session} lastEmailStore={…} />`), pages pass them on to feature components — the same rule as `core`, where dependencies are parameters. Props are typed as narrow slices (`Pick<Session, "unlock" | "register">`).
-- **Frames are layout routes**, not page imports: `AuthLayout` (header + `AuthTabs` + card) and `VaultLayout` (account + lock) wrap their child routes and render them via `<Outlet/>`. Pages render only their content.
+- **Frames are layout routes**, not page imports: `AuthLayout` (header + `AuthTabs` + card) and `VaultLayout` (tabs Сховище / Профіль + logout + auto-logout) wrap their child routes and render them via `<Outlet/>`. Pages render only their content.
 - **Routing** (react-router): every layout route is wrapped in `RouteGuard`; `getRedirectPath(access, sessionStatus)` (pure, tested) decides — a locked visitor only sees /login and /register, an unlocked user is sent from them to /vault, anything else goes to /vault. URLs never carry secrets, emails or search queries.
 - **Units**: `core/<module>`, `features/<name>`, `pages/<Page>`, `ui/<Component>`, `i18n`, `app`. Inside a unit imports are relative; **between units they go through the target's `index.ts` using an alias**: `#core/…`, `#features/…`, `#pages/…`, `#ui/…`, `#i18n/…` (`package.json` → `"imports"`, understood natively by Node, Vite and TypeScript). Test files may also import `testing/` helpers of other modules.
 - **These rules are enforced** by `test/architecture/` (`findDependencyViolations`), which also proves each rule catches its violation. A new layer, alias or package means updating that test together with this file.

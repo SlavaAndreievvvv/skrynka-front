@@ -3,8 +3,6 @@ export const vault = {
   /** Plural forms of «запис» for Intl.PluralRules('uk') categories. */
   entryCountWords: { one: 'запис', few: 'записи', many: 'записів', other: 'запису' },
   entryFieldNames: { name: 'Назва', label: 'Тип', value: 'Значення', note: 'Нотатка' },
-  signedInAs: (email: string) => `Ви увійшли як ${email}`,
-  lockButton: 'Заблокувати',
 
   title: 'Записи',
   loading: 'Розшифровуємо записи…',
@@ -57,8 +55,4 @@ export const vault = {
     noCharsets: 'Оберіть хоча б один набір символів.',
     generateButton: 'Згенерувати',
   },
-
-  exportButton: 'Експортувати бекап',
-  exportBusy: 'Готуємо бекап…',
-  exportHint: 'Файл містить лише зашифровані записи.',
 } as const

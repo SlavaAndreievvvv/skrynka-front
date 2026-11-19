@@ -6,6 +6,7 @@ describe('i18n public API', () => {
   it('exposes the dictionary and the formatters only', () => {
     assert.deepEqual(Object.keys(i18n).sort(), [
       'formatEntryCount',
+      'formatInteger',
       'getEntryProblemMessage',
       'getErrorMessage',
       'getFormProblemMessage',
