@@ -44,6 +44,7 @@
 ## Forms
 
 - **Credential forms are uncontrolled**: values are read from `FormData` on submit, so master passwords never enter React state; secret inputs are emptied right after a submit attempt (`clearSecretFields`). Only non-secret UI flags (busy, field problems, visibility toggle) are state.
-- Validation decisions live in `core` (`validateLoginForm`, `validateRegistrationForm`); the form only shows the result next to each field.
+- Validation decisions live in `core` (`validateLoginForm`, `validateRegistrationForm`, `findEntryProblems`); the form only shows the result next to each field.
+- **When a field speaks up**: silent until it loses focus (a checkbox: until it is clicked), then re-checked on every keystroke — the error disappears as soon as the value is fixed, and a valid, filled-in field shows `isValid` (green frame). Submit marks every field as touched. Which field shows what is a pure, tested helper (`getFieldFeedback`, `getEntryFieldFeedback`); state holds only problems and the set of touched fields. Uncontrolled forms read `FormData` just for the check (`useFieldValidation`); after `clearSecretFields` the secret inputs become untouched again.
 - Real `<label>`s, `noValidate` + our own messages, `type="button"` on non-submit buttons, `autoComplete` on credential fields (`username`, `current-password`, `new-password`).
 - Secret values are hidden by default and never rendered into attributes (`title`, `data-*`, `aria-label`).

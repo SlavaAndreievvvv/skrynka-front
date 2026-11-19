@@ -36,6 +36,8 @@
   min-width: 0;
   padding: var(--space-2) var(--space-3);
   border: none;
+  /* Fits inside the control's 1px border, so the autofill shadow below cannot cover its corners. */
+  border-radius: calc(var(--radius) - 1px);
   background: transparent;
 }
 
