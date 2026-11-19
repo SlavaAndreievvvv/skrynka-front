@@ -11,7 +11,7 @@ interface LogoutButtonProps {
 export function LogoutButton({ session }: LogoutButtonProps) {
   const logOut = useLogout(session)
   return (
-    <Button variant="secondary" onClick={logOut}>
+    <Button variant="ghostDanger" icon="logout" onClick={logOut}>
       {uk.profile.logoutButton}
     </Button>
   )

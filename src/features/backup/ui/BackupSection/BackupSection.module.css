@@ -7,7 +7,6 @@
   display: flex;
 }
 
-
 .actions > * {
   /* A narrow dialog / card: buttons share its full width. */
   @container (max-width: 26rem) {

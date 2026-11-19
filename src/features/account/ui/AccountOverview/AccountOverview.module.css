@@ -1,30 +1,21 @@
-.facts {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: var(--space-1) var(--space-4);
-}
-
-.facts dt {
-  color: var(--muted);
-}
-
-.facts dd {
-  font-family: var(--font-mono);
-}
-
-.email {
-  overflow-wrap: anywhere;
-}
-
 .note {
   color: var(--muted);
   font-size: var(--font-size-small);
 }
 
-.notes {
+.facts {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
-  padding-left: var(--space-6);
-  list-style: disc;
+  gap: var(--space-3);
+}
+
+.fact {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+
+  & > svg {
+    margin-top: 0.15em;
+    color: var(--accent);
+  }
 }

@@ -17,10 +17,16 @@ interface BackupSectionProps {
 export function BackupSection({ backupSource }: BackupSectionProps) {
   const { isExporting, errorMessage, exportBackup } = useBackupExport(backupSource)
   return (
-    <Section title={text.backupTitle}>
+    <Section title={text.backupTitle} icon="download">
       <p className={styles.note}>{text.backupNote}</p>
       <div className={styles.actions}>
-        <Button variant="secondary" isBusy={isExporting} busyLabel={text.exportBusy} onClick={exportBackup}>
+        <Button
+          variant="secondary"
+          icon="download"
+          isBusy={isExporting}
+          busyLabel={text.exportBusy}
+          onClick={exportBackup}
+        >
           {text.exportButton}
         </Button>
       </div>

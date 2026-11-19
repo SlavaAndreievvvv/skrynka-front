@@ -1,16 +1,35 @@
 .page {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-  max-width: 40rem;
+  gap: var(--layout-gap);
+  max-width: var(--content-max-wide);
+  margin-inline: auto;
 }
 
 .title {
   font-size: var(--font-size-h1);
+  font-weight: 650;
+  line-height: var(--line-height-tight);
+  letter-spacing: -0.015em;
 }
 
-.logout {
+/* Two columns while both fit 22rem; otherwise one under the other. */
+.columns {
   display: flex;
-  justify-content: flex-end;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--layout-gap);
 }
 
+.column {
+  display: flex;
+  flex: 1 1 22rem;
+  flex-direction: column;
+  gap: var(--layout-gap);
+  min-width: 0;
+}
+
+.foot {
+  padding-top: var(--space-4);
+  border-top: var(--border-width) solid var(--border);
+}

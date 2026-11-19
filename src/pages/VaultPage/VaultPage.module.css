@@ -3,6 +3,8 @@
   display: flex;
   flex-direction: column;
   gap: var(--layout-gap);
+  max-width: var(--content-max);
+  margin-inline: auto;
 }
 
 .toolbar {

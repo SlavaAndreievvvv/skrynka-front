@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { MIN_MASTER_PASSWORD_LENGTH, validatePasswordChangeForm } from '#core/session/index.ts'
 import { uk } from '#i18n/index.ts'
+import { Banner } from '#ui/Banner/index.ts'
 import { Button } from '#ui/Button/index.ts'
 import { FormError } from '#ui/FormError/index.ts'
 import { PasswordField } from '#ui/PasswordField/index.ts'
@@ -55,10 +56,9 @@ export function ChangePasswordForm({ session, email }: ChangePasswordFormProps) 
 
   if (isChanged) {
     return (
-      <div role="status" className={styles.success}>
-        <p className={styles.successTitle}>{text.passwordChanged}</p>
-        <p>{text.passwordChangedBackupNote}</p>
-      </div>
+      <Banner tone="success" title={text.passwordChanged} role="status">
+        {text.passwordChangedBackupNote}
+      </Banner>
     )
   }
   return (

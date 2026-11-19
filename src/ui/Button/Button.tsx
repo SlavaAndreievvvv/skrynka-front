@@ -3,7 +3,7 @@ import type { ButtonHTMLAttributes } from 'react'
 import { Icon, type IconName } from '#ui/Icon/index.ts'
 import styles from './Button.module.css'
 
-type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost'
+type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost' | 'ghostDanger'
 type ButtonSize = 'md' | 'sm'
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {

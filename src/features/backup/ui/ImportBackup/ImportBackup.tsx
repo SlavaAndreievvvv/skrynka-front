@@ -1,7 +1,9 @@
 import { useRef, type ChangeEvent, type FormEvent } from 'react'
-import { formatDate, formatEntryCount, uk } from '#i18n/index.ts'
+import { formatDate, formatEntryCount, formatInteger, uk } from '#i18n/index.ts'
+import { Banner } from '#ui/Banner/index.ts'
 import { Button } from '#ui/Button/index.ts'
 import { FormError } from '#ui/FormError/index.ts'
+import { KeyValueList } from '#ui/KeyValueList/index.ts'
 import { PasswordField } from '#ui/PasswordField/index.ts'
 import type { BackupSource } from '../../entities/backupTypes.ts'
 import { useBackupImport } from '../../hooks/useBackupImport.ts'
@@ -47,7 +49,7 @@ export function ImportBackup({ backupSource }: ImportBackupProps) {
   if (step.kind === 'needs-password') {
     return (
       <form className={styles.import} onSubmit={handlePasswordSubmit} noValidate>
-        <p className={styles.note}>{text.importPasswordNote(formatDate(step.backup.exportedAt))}</p>
+        <Banner tone="warning">{text.importPasswordNote(formatDate(step.backup.exportedAt))}</Banner>
         <PasswordField
           label={text.importPasswordLabel}
           name={BACKUP_PASSWORD_FIELD}
@@ -72,25 +74,28 @@ export function ImportBackup({ backupSource }: ImportBackupProps) {
     const newCount = plan.payloads.length
     const isImporting = step.kind === 'importing'
     const importedCount = step.kind === 'importing' ? step.importedCount : 0
+    const unreadableItems =
+      plan.unreadableCount > 0 ? [{ term: text.importUnreadableLabel, value: formatInteger(plan.unreadableCount) }] : []
+    const summaryItems = [
+      { term: text.importNewLabel, value: formatInteger(newCount) },
+      { term: text.importDuplicateLabel, value: formatInteger(plan.duplicateCount) },
+      ...unreadableItems,
+    ]
     return (
       <div className={styles.import}>
         <p className={styles.summaryTitle}>
           {text.importSummary(formatDate(plan.exportedAt), plan.email)}: {formatEntryCount(plan.totalCount)}
         </p>
-        <ul className={styles.counts}>
-          <li>{text.importNewCount(newCount)}</li>
-          <li>{text.importDuplicateCount(plan.duplicateCount)}</li>
-          {plan.unreadableCount > 0 && <li>{text.importUnreadableCount(plan.unreadableCount)}</li>}
-        </ul>
+        <KeyValueList items={summaryItems} />
         {isImporting && (
           <>
             <progress className={styles.progress} value={importedCount} max={newCount} />
-            <p role="status" className={styles.note}>
+            <p role="status" className={styles.progressText}>
               {text.importProgress(importedCount, newCount)}
             </p>
           </>
         )}
-        {newCount === 0 && <p className={styles.note}>{text.importNothingNew}</p>}
+        {newCount === 0 && <Banner tone="success">{text.importNothingNew}</Banner>}
         <FormError message={errorMessage} />
         <div className={styles.actions}>
           <Button variant="secondary" disabled={isImporting} onClick={reset}>
@@ -113,9 +118,9 @@ export function ImportBackup({ backupSource }: ImportBackupProps) {
   if (step.kind === 'done') {
     return (
       <div className={styles.import}>
-        <p role="status" className={styles.done}>
+        <Banner tone="success" role="status">
           {text.importDone(formatEntryCount(step.importedCount))}
-        </p>
+        </Banner>
         <div className={styles.actions}>
           <Button variant="secondary" onClick={reset}>
             {text.doneButton}
@@ -131,6 +136,7 @@ export function ImportBackup({ backupSource }: ImportBackupProps) {
       <div className={styles.actions}>
         <Button
           variant="secondary"
+          icon="upload"
           isBusy={step.kind === 'checking'}
           busyLabel={text.importChecking}
           onClick={openFilePicker}

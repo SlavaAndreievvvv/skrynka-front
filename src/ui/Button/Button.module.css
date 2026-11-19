@@ -65,6 +65,16 @@
   }
 }
 
+/* Quiet until hovered, then reads as destructive (e.g. «Вийти»). */
+.ghostDanger {
+  color: var(--muted);
+
+  &:hover:not(:disabled) {
+    background: var(--danger-bg);
+    color: var(--danger);
+  }
+}
+
 .small {
   min-height: var(--control-height-sm);
   padding: 0 var(--space-3);

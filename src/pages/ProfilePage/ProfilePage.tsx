@@ -27,14 +27,20 @@ export function ProfilePage({ session, backupSource }: ProfilePageProps) {
   return (
     <div className={styles.page}>
       <h1 className={styles.title}>{uk.profile.title}</h1>
-      <AccountOverview session={session} />
-      <Section title={uk.profile.changePasswordTitle}>
-        <ChangePasswordForm session={session} email={sessionSnapshot.email} />
-      </Section>
-      <BackupSection backupSource={backupSource} />
-      <div className={styles.logout}>
-        <LogoutButton session={session} />
+      <div className={styles.columns}>
+        <div className={styles.column}>
+          <AccountOverview session={session} />
+        </div>
+        <div className={styles.column}>
+          <Section title={uk.profile.changePasswordTitle} icon="key">
+            <ChangePasswordForm session={session} email={sessionSnapshot.email} />
+          </Section>
+          <BackupSection backupSource={backupSource} />
+        </div>
       </div>
+      <footer className={styles.foot}>
+        <LogoutButton session={session} />
+      </footer>
     </div>
   )
 }
