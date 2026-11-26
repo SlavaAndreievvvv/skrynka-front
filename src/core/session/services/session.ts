@@ -1,4 +1,9 @@
-import type { ApiClient, EntryRecord, ReencryptedEntry } from '#core/api/index.ts'
+import type {
+  ApiClient,
+  ChangePasswordRequest,
+  EntryRecord,
+  ReencryptedEntry,
+} from '#core/api/index.ts'
 import {
   DecryptionError,
   DEFAULT_KDF_ITERATIONS,
@@ -10,9 +15,11 @@ import {
   type KdfParams,
 } from '#core/crypto/index.ts'
 import { isMasterPasswordLongEnough, normalizeEmail } from '../entities/credentials.ts'
+import { isPasswordChangeTooLarge } from '../entities/passwordChangeLimits.ts'
 import { LOCKED_SNAPSHOT, type SessionSnapshot } from '../entities/sessionSnapshot.ts'
 import { mapAuthError } from '../errors/mapAuthError.ts'
 import { mapPasswordChangeError } from '../errors/mapPasswordChangeError.ts'
+import { VaultTooLargeError } from '../errors/passwordChangeErrors.ts'
 import { SessionLockedError } from '../errors/sessionLockedError.ts'
 import { WeakMasterPasswordError } from '../errors/weakMasterPasswordError.ts'
 
@@ -123,13 +130,15 @@ export function createSession(api: SessionApi): Session {
     const entries = await Promise.all(
       entryRecords.map((entryRecord) => reencryptEntry(entryRecord, { currentKey, newKey })),
     )
-    await api.account.changePassword({
+    const request: ChangePasswordRequest = {
       currentAuthKey,
       newAuthKey,
       newKdfSalt: newKdf.kdfSalt,
       newKdfIterations: newKdf.kdfIterations,
       entries,
-    })
+    }
+    if (isPasswordChangeTooLarge(request)) throw new VaultTooLargeError()
+    await api.account.changePassword(request)
 
     // Locked meanwhile: the server has the new password, but this session must not reopen.
     if (startedIn !== generation) {

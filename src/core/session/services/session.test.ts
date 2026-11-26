@@ -3,7 +3,7 @@ import { describe, it } from 'node:test'
 import { DecryptionError, decryptJson, deriveKeys } from '#core/crypto/index.ts'
 import { VECTOR_V1 as V } from '#core/crypto/testing/vectorV1.ts'
 import { AccountExistsError, InvalidCredentialsError } from '../errors/authErrors.ts'
-import { InvalidCurrentPasswordError, VaultChangedError } from '../errors/passwordChangeErrors.ts'
+import { InvalidCurrentPasswordError, VaultChangedError, VaultTooLargeError } from '../errors/passwordChangeErrors.ts'
 import { SessionLockedError } from '../errors/sessionLockedError.ts'
 import { WeakMasterPasswordError } from '../errors/weakMasterPasswordError.ts'
 import { createFakeSessionApi } from '../testing/fakeSessionApi.ts'
@@ -219,6 +219,21 @@ describe('createSession', () => {
     it('a vault changed meanwhile (409) → VaultChangedError', async () => {
       const { session } = await setupUnlocked({ changePasswordStatus: 409 })
       await assert.rejects(session.changeMasterPassword(V.password, NEW_PASSWORD), VaultChangedError)
+    })
+
+    it('a vault above the 4 MB request limit → VaultTooLargeError before anything is sent', async () => {
+      const unreadable = { iv: 'AAAAAAAAAAAAAAAA', ciphertext: 'A'.repeat(90_000) }
+      const entryRecords = Array.from({ length: 50 }, (_, index) => ({
+        ...unreadable,
+        id: String(index),
+        createdAt: '2026-01-01T00:00:00.000Z',
+        updatedAt: '2026-01-01T00:00:00.000Z',
+      }))
+      const { session, methods } = await setupUnlocked({ entryRecords })
+      const before = session.getSnapshot()
+      await assert.rejects(session.changeMasterPassword(V.password, NEW_PASSWORD), VaultTooLargeError)
+      assert.equal(methods().includes('changePassword'), false)
+      assert.equal(session.getSnapshot(), before)
     })
 
     it('locked during the change: stays locked and drops the token the change stored', async () => {

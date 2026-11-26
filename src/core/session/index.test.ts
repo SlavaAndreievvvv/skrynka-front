@@ -12,6 +12,7 @@ describe('core/session public API', () => {
       'SessionLockedError',
       'TooManyAttemptsError',
       'VaultChangedError',
+      'VaultTooLargeError',
       'WeakMasterPasswordError',
       'createLastEmailStore',
       'createSession',

@@ -21,7 +21,11 @@ export {
   InvalidCredentialsError,
   TooManyAttemptsError,
 } from './errors/authErrors.ts'
-export { InvalidCurrentPasswordError, VaultChangedError } from './errors/passwordChangeErrors.ts'
+export {
+  InvalidCurrentPasswordError,
+  VaultChangedError,
+  VaultTooLargeError,
+} from './errors/passwordChangeErrors.ts'
 export { SessionLockedError } from './errors/sessionLockedError.ts'
 export { WeakMasterPasswordError } from './errors/weakMasterPasswordError.ts'
 export {

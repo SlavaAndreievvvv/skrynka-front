@@ -30,4 +30,6 @@ Never break these without an explicit request from the user. If a task seems to 
 
 - Do not add npm packages without the user's approval (supply-chain / XSS risk). Approved runtime dependencies: `react`, `react-dom`, `clsx` (zero dependencies), `react-router` (+ `cookie-es`, `@remix-run/route-pattern`, both dependency-free). Check `dependencies` of anything new before proposing it.
 - Production CSP allows `'self'` only: no inline `<script>`, no `style={...}`, no external fonts/CDNs, no `eval`, no `dangerouslySetInnerHTML`.
+- The CSP lives in **two places that must stay identical**: the `<meta>` from `vite.config.ts` (build only) and the `Content-Security-Policy` header in `vercel.json`, which adds `frame-ancestors 'none'` (a `<meta>` cannot carry it). Change one → change the other. `vercel.json` also sends HSTS, `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Permissions-Policy` and COOP.
+- Hosting (Vercel): the SPA and `/api` share one origin — `vercel.json` rewrites `/api/*` to the backend project, everything else falls back to `index.html`. Keep it that way: the refresh cookie is `SameSite=Strict` and CSP `connect-src` is `'self'`.
 - Requests use `credentials: 'same-origin'` and `cache: 'no-store'`.

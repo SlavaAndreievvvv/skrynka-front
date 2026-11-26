@@ -13,6 +13,7 @@ import {
   SessionLockedError,
   TooManyAttemptsError,
   VaultChangedError,
+  VaultTooLargeError,
   WeakMasterPasswordError,
 } from '#core/session/index.ts'
 import {
@@ -54,6 +55,7 @@ export function getErrorMessage(error: unknown): string {
   }
   if (error instanceof InvalidCurrentPasswordError) return messages.invalidCurrentPassword
   if (error instanceof VaultChangedError) return messages.vaultChanged
+  if (error instanceof VaultTooLargeError) return messages.vaultTooLarge
   if (error instanceof SessionLockedError) return messages.sessionLocked
   if (error instanceof InvalidEntryError) return getEntryProblemMessage(error.field, error.problem)
   if (error instanceof EntryTooLargeError) return messages.entryTooLarge
