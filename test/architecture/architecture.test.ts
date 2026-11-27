@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 import { describe, it } from 'node:test'
+import { findCodeViolations } from './codeRules.ts'
 import { findDependencyViolations, type SourceFile } from './dependencyRules.ts'
 
 const REPO_ROOT = join(import.meta.dirname, '..', '..')
@@ -18,8 +19,15 @@ function readSourceFiles(directory: string): SourceFile[] {
 const rulesOf = (files: SourceFile[]) => findDependencyViolations(files).map((violation) => violation.rule)
 
 describe('architecture: the codebase', () => {
+  const sourceFiles = readSourceFiles(join(REPO_ROOT, 'src'))
+
   it('src/ follows every layer rule', () => {
-    const violations = findDependencyViolations(readSourceFiles(join(REPO_ROOT, 'src')))
+    const violations = findDependencyViolations(sourceFiles)
+    assert.deepEqual(violations, [], JSON.stringify(violations, null, 2))
+  })
+
+  it('src/ follows every code rule', () => {
+    const violations = findCodeViolations(sourceFiles)
     assert.deepEqual(violations, [], JSON.stringify(violations, null, 2))
   })
 })
@@ -87,5 +95,44 @@ describe('architecture: each rule catches its violation', () => {
       { path: 'src/core/vault/services/vault.test.ts', source: "import assert from 'node:assert/strict'\nimport { V } from '#core/crypto/testing/vectorV1.ts'" },
     ]
     assert.deepEqual(findDependencyViolations(allowed), [])
+  })
+})
+
+describe('code rules: each rule catches its violation', () => {
+  const file = (path: string, source: string): SourceFile => ({ path, source })
+  const cases: [string, SourceFile, RegExp][] = [
+    ['a text read at module level', file('src/features/vault/ui/X/X.tsx', 'const text = getMessages().vault'), /during render/],
+    ['an error text at module level', file('src/features/vault/utils/x.ts', 'export const FALLBACK = getErrorMessage(null)'), /during render/],
+    ['user text put into href', file('src/features/vault/ui/X/X.tsx', '<a href={entry.url}>'), /href only from buildEntryLink/],
+    ['a new tab without noopener', file('src/features/vault/ui/X/X.tsx', '<a href="https://x.example" target="_blank">'), /noopener/],
+    ['localStorage outside its one place', file('src/features/auth/utils/x.ts', "localStorage.setItem('k', 'v')"), /getBrowserStorage/],
+    ['innerHTML', file('src/ui/X/X.tsx', 'node.innerHTML = html'), /HTML injection/],
+    ['dangerouslySetInnerHTML', file('src/ui/X/X.tsx', '<div dangerouslySetInnerHTML={{ __html: x }} />'), /HTML injection/],
+    ['eval', file('src/core/x/services/x.ts', 'eval(code)'), /HTML injection/],
+    ['an inline style', file('src/ui/X/X.tsx', '<div style={{ color: "red" }} />'), /inline styles/],
+    ['Math.random', file('src/core/x/services/x.ts', 'const n = Math.random()'), /randomness/],
+  ]
+
+  for (const [name, sourceFile, expectedRule] of cases) {
+    it(name, () => {
+      const [violation] = findCodeViolations([sourceFile])
+      assert.match(violation?.rule ?? '(no violation found)', expectedRule)
+    })
+  }
+
+  it('allowed code passes', () => {
+    const allowed: SourceFile[] = [
+      file(
+        'src/features/vault/ui/X/X.tsx',
+        '  const text = getMessages().vault\n<a href={entryLink.href} target="_blank" rel="noopener noreferrer">',
+      ),
+      file('src/core/common/services/browserStorage.ts', 'return globalThis.localStorage'),
+      file(
+        'src/core/session/services/x.ts',
+        '/** Next to the language, the only thing kept in localStorage. */\n// never Math.random',
+      ),
+      file('src/core/vault/services/x.test.ts', 'const n = Math.random()'),
+    ]
+    assert.deepEqual(findCodeViolations(allowed), [])
   })
 })

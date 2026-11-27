@@ -33,7 +33,7 @@ test/
 - **Frames are layout routes**, not page imports: `AuthLayout` (header + `AuthTabs` + card) and `VaultLayout` (brand + tabs Сховище / Профіль + auto-logout; «Вийти» is on the profile page) wrap their child routes and render them via `<Outlet/>`. Pages render only their content.
 - **Routing** (react-router): every layout route is wrapped in `RouteGuard`; `getRedirectPath(access, sessionStatus)` (pure, tested) decides — a locked visitor only sees /login and /register, an unlocked user is sent from them to /vault, anything else goes to /vault. URLs never carry secrets, emails or search queries.
 - **Units**: `core/<module>`, `features/<name>`, `pages/<Page>`, `ui/<Component>`, `i18n`, `app`. Inside a unit imports are relative; **between units they go through the target's `index.ts` using an alias**: `#core/…`, `#features/…`, `#pages/…`, `#ui/…`, `#i18n/…` (`package.json` → `"imports"`, understood natively by Node, Vite and TypeScript). Test files may also import `testing/` helpers of other modules.
-- **These rules are enforced** by `test/architecture/` (`findDependencyViolations`), which also proves each rule catches its violation. A new layer, alias or package means updating that test together with this file.
+- **These rules are enforced** by `test/architecture/`: `findDependencyViolations` (imports between layers) and `findCodeViolations` (code rules from security.md, i18n.md, react.md). Both prove each rule catches its violation. A new layer, alias, package or code rule means updating that test together with the rule file.
 
 ## Module template (`core/<module>/`) — the same for every module
 

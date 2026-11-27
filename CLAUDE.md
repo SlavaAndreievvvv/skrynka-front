@@ -19,4 +19,7 @@ These rules are versioned with the code; follow them for every change and list t
 | `npm run dev` | Vite on http://localhost:5173 (`/api` proxied to :3000) |
 | `npm test` | unit tests (`node --test`) |
 | `npm run test:integration` | full flow against a running skrynka-back |
-| `npx tsc -b` · `npm run lint` · `npm run build` | types · oxlint · production build (adds CSP) |
+| `npm run check` | everything a commit/PR needs: types, lint, unit + architecture tests, build |
+| `npx tsc -b` · `npm run lint` · `npm run build` | types · oxlint (incl. size limits) · production build (adds CSP) |
+
+Every change follows the stage pipeline in `docs/rules/workflow.md` (`stage` skill): branch → checks → self-review → PR → the user merges.
