@@ -55,7 +55,7 @@ export type VaultAction =
   | { type: 'entryUpdated'; entry: VaultEntry }
   | { type: 'entryRemoved'; id: string }
 
-/** The entry form keeps the note as a string; an empty note is dropped on save. */
+/** The entry form keeps optional fields as strings; empty ones are dropped on save. */
 export type EntryDraft = Required<VaultEntryData>
 
 export interface EntryFormErrors {

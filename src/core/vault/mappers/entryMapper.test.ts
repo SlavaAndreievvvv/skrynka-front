@@ -12,6 +12,11 @@ describe('parseEntryData', () => {
     assert.deepEqual(parseEntryData({ ...ENTRY_DATA, extra: true }), ENTRY_DATA)
   })
 
+  it('reads username and website when present (older entries have none)', () => {
+    const withLogin = { ...ENTRY_DATA, username: 'me', url: 'github.com' }
+    assert.deepEqual(parseEntryData(withLogin), withLogin)
+  })
+
   it('rejects anything that is not an entry', () => {
     for (const decrypted of [
       null,
@@ -20,6 +25,8 @@ describe('parseEntryData', () => {
       { ...ENTRY_DATA, name: 1 },
       { label: 'password', value: 's3cret' },
       { ...ENTRY_DATA, note: 42 },
+      { ...ENTRY_DATA, username: ['me'] },
+      { ...ENTRY_DATA, url: { href: 'x' } },
     ]) {
       assert.throws(() => parseEntryData(decrypted), UnreadableEntryError, JSON.stringify(decrypted))
     }

@@ -7,6 +7,7 @@ export {
 } from './entities/entryFilters.ts'
 export { MAX_BACKUP_BYTES } from './entities/backupImport.ts'
 export { SUGGESTED_LABELS } from './entities/entryLabels.ts'
+export { buildEntryLink, type EntryLink } from './entities/entryLink.ts'
 export {
   buildBackupFileName,
   serializeBackup,

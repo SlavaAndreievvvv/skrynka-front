@@ -5,7 +5,14 @@ const entryCountWords: PluralWords = { one: 'запис', few: 'записи', m
 
 export const vault = {
   entryCountWords,
-  entryFieldNames: { name: 'Назва', label: 'Тип', value: 'Значення', note: 'Нотатка' },
+  entryFieldNames: {
+    name: 'Назва',
+    label: 'Тип',
+    username: 'Логін',
+    url: 'Адреса сайту',
+    value: 'Значення',
+    note: 'Нотатка',
+  },
 
   title: 'Записи',
   loading: 'Розшифровуємо записи…',
@@ -19,7 +26,7 @@ export const vault = {
     `Не вдалося розшифрувати: ${entryCount}. Решта записів доступна.`,
 
   searchLabel: 'Пошук',
-  searchPlaceholder: 'Назва, тип або нотатка',
+  searchPlaceholder: 'Назва, тип, логін, сайт або нотатка',
   labelFilterName: 'Фільтр за типом',
   allLabels: 'Усі',
 
@@ -27,6 +34,9 @@ export const vault = {
   showValue: 'Показати',
   hideValue: 'Сховати',
   copyValue: 'Копіювати',
+  copyUsername: 'Копіювати логін',
+  opensInNewTab: '(відкриється в новій вкладці)',
+  urlPlaceholder: 'example.com',
   copied: 'Скопійовано.',
   clipboardClearsIn: (seconds: number) => `Буфер обміну очиститься через ${seconds} с.`,
   copyFailed: 'Не вдалося скопіювати. Дозвольте сторінці доступ до буфера обміну.',

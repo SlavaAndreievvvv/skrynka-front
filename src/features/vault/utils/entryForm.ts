@@ -9,11 +9,25 @@ import {
 import { getErrorMessage } from '#i18n/index.ts'
 import type { EntryDraft, EntryFormErrors } from '../entities/vaultTypes.ts'
 
-export const EMPTY_ENTRY_DRAFT: EntryDraft = Object.freeze({ name: '', label: '', value: '', note: '' })
+export const EMPTY_ENTRY_DRAFT: EntryDraft = Object.freeze({
+  name: '',
+  label: '',
+  username: '',
+  url: '',
+  value: '',
+  note: '',
+})
 
 export function buildEntryDraft(entry: VaultEntry | null): EntryDraft {
   if (!entry) return EMPTY_ENTRY_DRAFT
-  return { name: entry.name, label: entry.label, value: entry.value, note: entry.note ?? '' }
+  return {
+    name: entry.name,
+    label: entry.label,
+    username: entry.username ?? '',
+    url: entry.url ?? '',
+    value: entry.value,
+    note: entry.note ?? '',
+  }
 }
 
 /** Suggested labels first (in their order), then the user's own ones. */
@@ -23,7 +37,7 @@ export function buildLabelSuggestions(usedLabels: readonly string[]): string[] {
 
 export interface EntryFieldFeedback {
   problem: InvalidEntryProblem | undefined
-  /** Green frame: the field was checked, is fine and is filled in (an empty note stays neutral). */
+  /** Green frame: the field was checked, is fine and is filled in (an empty optional field stays neutral). */
   isValid: boolean
 }
 

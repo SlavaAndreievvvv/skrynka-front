@@ -6,6 +6,10 @@ export interface VaultEntryData {
   label: string
   value: string
   note?: string
+  /** Login on the site; not secret, so it is searchable and shown on the card. */
+  username?: string
+  /** Shown as a link only when it is http(s) (`buildEntryLink`); any text is allowed. */
+  url?: string
 }
 
 export interface VaultEntry extends VaultEntryData {
@@ -18,6 +22,8 @@ export interface VaultEntry extends VaultEntryData {
 export const ENTRY_FIELD_LIMITS = {
   name: 200,
   label: 50,
+  username: 200,
+  url: 2_048,
   value: 10_000,
   note: 5_000,
 } as const
@@ -31,18 +37,25 @@ export type EntryProblems = Partial<Record<EntryField, InvalidEntryProblem>>
 export const MAX_CIPHERTEXT_LENGTH = 100_000
 
 /** Field order of the form: the first problem in this order is the one thrown. */
-const ENTRY_FIELDS: readonly EntryField[] = ['name', 'label', 'value', 'note']
+const ENTRY_FIELDS: readonly EntryField[] = ['name', 'label', 'username', 'url', 'value', 'note']
 const REQUIRED_FIELDS: ReadonlySet<EntryField> = new Set(['name', 'label', 'value'])
+
+export type OptionalEntryField = 'username' | 'url' | 'note'
+
+/** Kept only when filled in: an empty one is not stored at all. */
+export const OPTIONAL_ENTRY_FIELDS: readonly OptionalEntryField[] = ['username', 'url', 'note']
 
 function countCodePoints(text: string): number {
   return [...text].length
 }
 
-/** Trims name, label and note; the value stays byte-for-byte (secrets may contain spaces). */
+/** Trims every field but the value, which stays byte-for-byte (secrets may contain spaces). */
 function normalizeEntryFields(draft: VaultEntryData): Record<EntryField, string> {
   return {
     name: draft.name.trim(),
     label: draft.label.trim(),
+    username: (draft.username ?? '').trim(),
+    url: (draft.url ?? '').trim(),
     value: draft.value,
     note: (draft.note ?? '').trim(),
   }
@@ -65,7 +78,7 @@ export function findEntryProblems(draft: VaultEntryData): EntryProblems {
   return problems
 }
 
-/** Normalizes, drops an empty note; throws InvalidEntryError for the first problem. */
+/** Normalizes, drops empty optional fields; throws InvalidEntryError for the first problem. */
 export function validateEntryData(draft: VaultEntryData): VaultEntryData {
   const problems = findEntryProblems(draft)
   for (const field of ENTRY_FIELDS) {
@@ -73,8 +86,10 @@ export function validateEntryData(draft: VaultEntryData): VaultEntryData {
     if (problem) throw new InvalidEntryError(field, problem)
   }
 
-  const { name, label, value, note } = normalizeEntryFields(draft)
-  const normalized: VaultEntryData = { name, label, value }
-  if (note === '') return normalized
-  return { ...normalized, note }
+  const fields = normalizeEntryFields(draft)
+  const normalized: VaultEntryData = { name: fields.name, label: fields.label, value: fields.value }
+  for (const field of OPTIONAL_ENTRY_FIELDS) {
+    if (fields[field] !== '') normalized[field] = fields[field]
+  }
+  return normalized
 }

@@ -1,7 +1,7 @@
 import type { VaultEntry } from './vaultEntry.ts'
 
 export interface EntryFilter {
-  /** Free-text search over name, label and note. */
+  /** Free-text search over name, label, username, website and note. */
   query: string
   /** Only entries with this label; `null` = every label. */
   label: string | null
@@ -17,7 +17,7 @@ function normalizeForSearch(text: string): string {
 
 /** `value` is NOT searchable: typing one character at a time would reveal it. */
 function getSearchableTexts(entry: VaultEntry): string[] {
-  return [entry.name, entry.label, entry.note ?? '']
+  return [entry.name, entry.label, entry.username ?? '', entry.url ?? '', entry.note ?? '']
 }
 
 export function filterEntries(entries: readonly VaultEntry[], filter: EntryFilter): VaultEntry[] {

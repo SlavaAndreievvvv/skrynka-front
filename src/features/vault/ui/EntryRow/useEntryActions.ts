@@ -15,15 +15,20 @@ export const useEntryActions = (entry: VaultEntry) => {
     setIsRevealed((wasRevealed) => !wasRevealed)
   }
 
-  const copyValue = async () => {
+  const copyToClipboard = async (copiedText: string) => {
     try {
-      await copySecret(entry.id, entry.value)
+      await copySecret(entry.id, copiedText)
       setHasCopyFailed(false)
     } catch {
       // The browser refused (permission or unfocused page); the card says why.
       setHasCopyFailed(true)
     }
   }
+
+  const copyValue = () => copyToClipboard(entry.value)
+
+  // A username is wiped after 30 s too: one clipboard rule for everything copied from the vault.
+  const copyUsername = () => copyToClipboard(entry.username ?? '')
 
   const openDialog = (dialogName: EntryDialogName) => {
     setOpenedDialog(dialogName)
@@ -41,6 +46,7 @@ export const useEntryActions = (entry: VaultEntry) => {
     openedDialog,
     toggleReveal,
     copyValue,
+    copyUsername,
     openDialog,
     closeDialog,
   }

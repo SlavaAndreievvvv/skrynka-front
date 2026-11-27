@@ -34,6 +34,21 @@ describe('validateEntryData', () => {
     assert.equal('note' in validateEntryData({ ...DRAFT, note: '' }), false)
   })
 
+  it('trims username and website, keeps them only when filled in', () => {
+    assert.deepEqual(validateEntryData({ ...DRAFT, username: ' me@example.com ', url: ' github.com ' }), {
+      ...DRAFT,
+      username: 'me@example.com',
+      url: 'github.com',
+    })
+    const entryData = validateEntryData({ ...DRAFT, username: '  ', url: '' })
+    assert.equal('username' in entryData, false)
+    assert.equal('url' in entryData, false)
+  })
+
+  it('accepts a website that is not a link (it is shown as text)', () => {
+    assert.equal(validateEntryData({ ...DRAFT, url: '192.168.1.1 — роутер' }).url, '192.168.1.1 — роутер')
+  })
+
   it('requires name, label and value', () => {
     rejectsWith({ ...DRAFT, name: '   ' }, 'name', 'required')
     rejectsWith({ ...DRAFT, label: '' }, 'label', 'required')
@@ -48,6 +63,8 @@ describe('validateEntryData', () => {
         label: 'x'.repeat(ENTRY_FIELD_LIMITS.label),
         value: 'x'.repeat(ENTRY_FIELD_LIMITS.value),
         note: 'x'.repeat(ENTRY_FIELD_LIMITS.note),
+        username: 'x'.repeat(ENTRY_FIELD_LIMITS.username),
+        url: 'x'.repeat(ENTRY_FIELD_LIMITS.url),
       }),
     )
   })
@@ -57,6 +74,8 @@ describe('validateEntryData', () => {
     rejectsWith({ ...DRAFT, label: 'x'.repeat(ENTRY_FIELD_LIMITS.label + 1) }, 'label', 'too-long')
     rejectsWith({ ...DRAFT, value: 'x'.repeat(ENTRY_FIELD_LIMITS.value + 1) }, 'value', 'too-long')
     rejectsWith({ ...DRAFT, note: 'x'.repeat(ENTRY_FIELD_LIMITS.note + 1) }, 'note', 'too-long')
+    rejectsWith({ ...DRAFT, username: 'x'.repeat(ENTRY_FIELD_LIMITS.username + 1) }, 'username', 'too-long')
+    rejectsWith({ ...DRAFT, url: 'x'.repeat(ENTRY_FIELD_LIMITS.url + 1) }, 'url', 'too-long')
   })
 
   it('the error names the field but never carries its content', () => {

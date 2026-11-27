@@ -12,7 +12,7 @@ import {
 
 const NO_ERRORS: EntryFormErrors = { fieldErrors: {} }
 const NO_TOUCHED_FIELDS: ReadonlySet<EntryField> = new Set()
-const ALL_FIELDS: ReadonlySet<EntryField> = new Set(['name', 'label', 'value', 'note'])
+const ALL_FIELDS: ReadonlySet<EntryField> = new Set(['name', 'label', 'username', 'url', 'value', 'note'])
 
 type FieldChangeEvent = ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
 type ValueFocusTarget = 'value' | 'reveal'
@@ -108,6 +108,8 @@ export const useEntryForm = ({ entry, onDone }: EntryFormOptions) => {
     fieldStates: {
       name: getFieldState('name'),
       label: getFieldState('label'),
+      username: getFieldState('username'),
+      url: getFieldState('url'),
       value: valueState,
       note: getFieldState('note'),
     },

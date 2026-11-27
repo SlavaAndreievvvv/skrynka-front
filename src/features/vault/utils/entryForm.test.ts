@@ -28,12 +28,27 @@ const entry: VaultEntry = {
 
 describe('buildEntryDraft', () => {
   it('a new entry starts empty', () => {
-    assert.deepEqual(buildEntryDraft(null), { name: '', label: '', value: '', note: '' })
+    assert.deepEqual(buildEntryDraft(null), { name: '', label: '', username: '', url: '', value: '', note: '' })
     assert.equal(buildEntryDraft(null), EMPTY_ENTRY_DRAFT)
   })
 
   it('editing copies the fields; a missing note becomes ""', () => {
-    assert.deepEqual(buildEntryDraft(entry), { name: 'Пошта', label: 'password', value: 's3cr3t', note: '' })
+    assert.deepEqual(buildEntryDraft(entry), {
+      name: 'Пошта',
+      label: 'password',
+      username: '',
+      url: '',
+      value: 's3cr3t',
+      note: '',
+    })
+    assert.deepEqual(buildEntryDraft({ ...entry, username: 'me', url: 'mail.example.com' }), {
+      name: 'Пошта',
+      label: 'password',
+      username: 'me',
+      url: 'mail.example.com',
+      value: 's3cr3t',
+      note: '',
+    })
     assert.equal(buildEntryDraft({ ...entry, note: 'робоча' }).note, 'робоча')
   })
 })
@@ -45,7 +60,7 @@ describe('buildLabelSuggestions', () => {
 })
 
 describe('getEntryFieldFeedback', () => {
-  const draft = { name: '', label: 'password', value: 's3cr3t', note: '' }
+  const draft = { name: '', label: 'password', username: '', url: '', value: 's3cr3t', note: '' }
   const touched = new Set<EntryField>(['name', 'label', 'note'])
   const check = (field: EntryField, fieldDraft = draft, touchedFields = touched) =>
     getEntryFieldFeedback({ field, draft: fieldDraft, problems: findEntryProblems(fieldDraft), touchedFields })

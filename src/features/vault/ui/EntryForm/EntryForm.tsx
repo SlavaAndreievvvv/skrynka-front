@@ -59,6 +59,34 @@ export const EntryForm = ({ entry, onDone }: EntryFormProps) => {
             <option key={label} value={label} />
           ))}
         </datalist>
+        {/* autoComplete="off": the browser must not fill in the owner's own sign-in here. */}
+        <TextField
+          label={fieldNames.username}
+          name="username"
+          autoComplete="off"
+          autoCapitalize="off"
+          spellCheck={false}
+          value={draft.username}
+          error={fieldStates.username.error}
+          isValid={fieldStates.username.isValid}
+          onChange={form.handleFieldChange('username')}
+          onBlur={form.handleFieldBlur('username')}
+        />
+        <TextField
+          label={fieldNames.url}
+          name="url"
+          type="url"
+          inputMode="url"
+          autoComplete="off"
+          autoCapitalize="off"
+          spellCheck={false}
+          placeholder={text.urlPlaceholder}
+          value={draft.url}
+          error={fieldStates.url.error}
+          isValid={fieldStates.url.isValid}
+          onChange={form.handleFieldChange('url')}
+          onBlur={form.handleFieldBlur('url')}
+        />
         {form.isValueShown ? (
           <div className={styles.shownValue}>
             <TextArea

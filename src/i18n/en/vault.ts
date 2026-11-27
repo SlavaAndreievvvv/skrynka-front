@@ -2,7 +2,14 @@ import type { Messages } from '../locale/messages.ts'
 
 export const vault: Messages['vault'] = {
   entryCountWords: { one: 'entry', other: 'entries' },
-  entryFieldNames: { name: 'Name', label: 'Type', value: 'Value', note: 'Note' },
+  entryFieldNames: {
+    name: 'Name',
+    label: 'Type',
+    username: 'Username',
+    url: 'Website',
+    value: 'Value',
+    note: 'Note',
+  },
 
   title: 'Entries',
   loading: 'Decrypting entries…',
@@ -16,7 +23,7 @@ export const vault: Messages['vault'] = {
     `Could not decrypt: ${entryCount}. The other entries are available.`,
 
   searchLabel: 'Search',
-  searchPlaceholder: 'Name, type or note',
+  searchPlaceholder: 'Name, type, username, website or note',
   labelFilterName: 'Filter by type',
   allLabels: 'All',
 
@@ -24,6 +31,9 @@ export const vault: Messages['vault'] = {
   showValue: 'Show',
   hideValue: 'Hide',
   copyValue: 'Copy',
+  copyUsername: 'Copy username',
+  opensInNewTab: '(opens in a new tab)',
+  urlPlaceholder: 'example.com',
   copied: 'Copied.',
   clipboardClearsIn: (seconds: number) => `The clipboard will be cleared in ${seconds} s.`,
   copyFailed: 'Could not copy. Allow this page to access the clipboard.',

@@ -17,6 +17,7 @@ describe('core/vault public API', () => {
       'StaleImportError',
       'TooManyRequestsError',
       'buildBackupFileName',
+      'buildEntryLink',
       'createVault',
       'filterEntries',
       'findEntryProblems',

@@ -31,6 +31,8 @@ describe('findNewEntries', () => {
       { ...mail, value: 's3cret ' },
       { ...mail, label: 'pin' },
       { ...mail, note: 'x' },
+      { ...mail, username: 'me' },
+      { ...mail, url: 'mail.example.com' },
     ]) {
       assert.equal(findNewEntries([changed], [mail]).newEntries.length, 1)
     }

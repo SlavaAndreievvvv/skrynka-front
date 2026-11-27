@@ -1,7 +1,7 @@
 import { clsx } from 'clsx'
 import { useId } from 'react'
 import { CLIPBOARD_CLEAR_MS } from '#core/clipboard/index.ts'
-import type { VaultEntry } from '#core/vault/index.ts'
+import { buildEntryLink, type VaultEntry } from '#core/vault/index.ts'
 import { getMessages } from '#i18n/index.ts'
 import { Button } from '#ui/Button/index.ts'
 import { Dialog } from '#ui/Dialog/index.ts'
@@ -30,6 +30,8 @@ export const EntryRow = ({ entry }: EntryRowProps) => {
   const messages = getMessages()
   const text = messages.vault
 
+  const entryLink = buildEntryLink(entry.url)
+  const hasLoginRow = Boolean(entry.username || entry.url)
   const valueClassName = clsx(styles.value, !isRevealed && styles.isHidden, actions.isMultiline && styles.multiline)
   return (
     <article className={clsx(styles.entry, menu.isMenuOpen && styles.raised)} aria-labelledby={nameId}>
@@ -79,6 +81,30 @@ export const EntryRow = ({ entry }: EntryRowProps) => {
           )}
         </div>
       </header>
+      {hasLoginRow && (
+        <div className={styles.login}>
+          {entry.username && (
+            <span className={styles.username}>
+              <Icon name="user" />
+              <span className={styles.loginText}>{entry.username}</span>
+              <IconButton icon="copy" label={text.copyUsername} size="sm" onClick={actions.copyUsername} />
+            </span>
+          )}
+          {entryLink && (
+            <a className={styles.website} href={entryLink.href} target="_blank" rel="noopener noreferrer">
+              <Icon name="globe" />
+              <span className={styles.loginText}>{entryLink.host}</span>
+              <span className={styles.visuallyHidden}>{text.opensInNewTab}</span>
+            </a>
+          )}
+          {!entryLink && entry.url && (
+            <span className={styles.website}>
+              <Icon name="globe" />
+              <span className={styles.loginText}>{entry.url}</span>
+            </span>
+          )}
+        </div>
+      )}
       <div className={styles.secret}>
         <div className={valueClassName}>{isRevealed ? entry.value : text.hiddenValue}</div>
         <div className={styles.actions}>

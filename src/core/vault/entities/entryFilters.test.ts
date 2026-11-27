@@ -17,7 +17,7 @@ function buildEntry(name: string, overrides: Partial<VaultEntry> = {}): VaultEnt
 
 const vaultEntries = [
   buildEntry('Gmail', { note: 'Особиста пошта' }),
-  buildEntry('GitHub', { label: 'token' }),
+  buildEntry('GitHub', { label: 'token', username: 'octo-cat', url: 'https://github.com/login' }),
   buildEntry('Сервер', { label: 'ssh-key', value: 'ssh-ed25519 AAAA' }),
 ]
 
@@ -33,6 +33,11 @@ describe('filterEntries', () => {
     assert.deepEqual(namesOf(filterEntries(vaultEntries, { query: 'TOKEN', label: null })), ['GitHub'])
     assert.deepEqual(namesOf(filterEntries(vaultEntries, { query: 'пошта', label: null })), ['Gmail'])
     assert.deepEqual(namesOf(filterEntries(vaultEntries, { query: '  СЕРВ ', label: null })), ['Сервер'])
+  })
+
+  it('searches username and website too', () => {
+    assert.deepEqual(namesOf(filterEntries(vaultEntries, { query: 'octo', label: null })), ['GitHub'])
+    assert.deepEqual(namesOf(filterEntries(vaultEntries, { query: 'github.com', label: null })), ['GitHub'])
   })
 
   it('never matches on the secret value', () => {

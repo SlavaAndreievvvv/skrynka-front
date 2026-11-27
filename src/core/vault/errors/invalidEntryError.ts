@@ -1,5 +1,5 @@
 /** Field names are spelled out here (not imported) to keep errors free of entity imports. */
-export type InvalidEntryField = 'name' | 'label' | 'value' | 'note'
+export type InvalidEntryField = 'name' | 'label' | 'username' | 'url' | 'value' | 'note'
 export type InvalidEntryProblem = 'required' | 'too-long'
 
 /** A draft failed validation before encryption. Carries the field, never its content. */
