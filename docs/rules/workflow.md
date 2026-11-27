@@ -11,6 +11,7 @@ Every change goes through the same pipeline (the `stage` skill in `.claude/skill
    - errors.md — …
    ```
    Name each rule file that constrains the change and state the concrete consequence. Re-read them before writing code.
+   Do not deviate from the security model or the API contract (root `../CLAUDE.md`) without approval. If you see a problem — say so first. No new packages without approval.
 2. **Branch** `stage/<short-name>` from an up-to-date `main`. Never push to `main` directly: a push to `main` deploys to production (Vercel).
 3. **Implement.** Every commit passes the pre-commit hook (`.githooks/pre-commit`: `tsc`, lint, unit + architecture tests; installed by `npm install`). Never `--no-verify` without the user's explicit consent.
 4. **Check**: `npm run check` (types, lint, tests, build); `npm run test:integration` when `core/api` / `core/session` or the backend contract changed; look at UI changes in a browser when possible.

@@ -34,12 +34,12 @@ function buildEntryFingerprint(entryData: VaultEntryData): string {
 }
 
 /** Skips entries identical to one in the vault or earlier in the file: re-importing adds nothing. */
-export function findNewEntries(
-  candidates: readonly VaultEntryData[],
+export function findNewEntries<Candidate extends VaultEntryData>(
+  candidates: readonly Candidate[],
   existing: readonly VaultEntryData[],
-): { newEntries: VaultEntryData[]; duplicateCount: number } {
+): { newEntries: Candidate[]; duplicateCount: number } {
   const knownFingerprints = new Set(existing.map(buildEntryFingerprint))
-  const newEntries: VaultEntryData[] = []
+  const newEntries: Candidate[] = []
   for (const candidate of candidates) {
     const fingerprint = buildEntryFingerprint(candidate)
     if (knownFingerprints.has(fingerprint)) continue

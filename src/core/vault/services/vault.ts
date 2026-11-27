@@ -154,7 +154,7 @@ export function createVault({ api, session, now = () => new Date() }: VaultDeps)
       const { entries: existingEntries } = await loadEntries()
       const { newEntries, duplicateCount } = findNewEntries(contents.entries, existingEntries)
       const payloads: EntryPayload[] = []
-      for (const entryData of newEntries) payloads.push((await encryptDraft(entryData)).payload)
+      for (const entry of newEntries) payloads.push((await encryptDraft(entry, entry.preservedFields)).payload)
       return {
         exportedAt: backup.exportedAt,
         email: backup.email,

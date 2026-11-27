@@ -15,12 +15,16 @@ export interface VaultEntryData {
 /** Fields this app version does not know (saved by a newer one): carried through edits untouched. */
 export type PreservedEntryFields = Readonly<Record<string, unknown>>
 
-export interface VaultEntry extends VaultEntryData {
+/** Plaintext as stored: the known fields plus the ones a newer version added. */
+export interface StoredEntryData extends VaultEntryData {
+  /** Absent when the entry has no unknown fields. Never rendered. */
+  preservedFields?: PreservedEntryFields
+}
+
+export interface VaultEntry extends StoredEntryData {
   id: string
   createdAt: string
   updatedAt: string
-  /** Absent when the entry has no unknown fields. Never rendered. */
-  preservedFields?: PreservedEntryFields
 }
 
 /** Max length per field, in Unicode code points. */

@@ -100,10 +100,22 @@ describe('architecture: each rule catches its violation', () => {
 
 describe('code rules: each rule catches its violation', () => {
   const file = (path: string, source: string): SourceFile => ({ path, source })
+  const lines = (...sourceLines: string[]) => sourceLines.join('\n')
   const cases: [string, SourceFile, RegExp][] = [
     ['a text read at module level', file('src/features/vault/ui/X/X.tsx', 'const text = getMessages().vault'), /during render/],
     ['an error text at module level', file('src/features/vault/utils/x.ts', 'export const FALLBACK = getErrorMessage(null)'), /during render/],
     ['user text put into href', file('src/features/vault/ui/X/X.tsx', '<a href={entry.url}>'), /href only from buildEntryLink/],
+    ['an href that only looks like a link result', file('src/features/vault/ui/X/X.tsx', '<a href={location.href}>'), /href only from buildEntryLink/],
+    [
+      'noopener missing on a wrapped element',
+      file('src/features/vault/ui/X/X.tsx', lines('<a', '  href={entryLink.href}', '  onClick={() => track()}', '  target="_blank"', '>')),
+      /noopener/,
+    ],
+    [
+      'a violation hidden after "/*" inside a string',
+      file('src/ui/X/X.tsx', lines("const GLOB = '/*'", 'node.innerHTML = html', '/** docs */')),
+      /HTML injection/,
+    ],
     ['a new tab without noopener', file('src/features/vault/ui/X/X.tsx', '<a href="https://x.example" target="_blank">'), /noopener/],
     ['localStorage outside its one place', file('src/features/auth/utils/x.ts', "localStorage.setItem('k', 'v')"), /getBrowserStorage/],
     ['innerHTML', file('src/ui/X/X.tsx', 'node.innerHTML = html'), /HTML injection/],
@@ -132,6 +144,15 @@ describe('code rules: each rule catches its violation', () => {
         '/** Next to the language, the only thing kept in localStorage. */\n// never Math.random',
       ),
       file('src/core/vault/services/x.test.ts', 'const n = Math.random()'),
+      file(
+        'src/features/vault/utils/x.ts',
+        lines('export const getTitle = () => getMessages().vault.title', 'const read = async (id) => formatDate(id)'),
+      ),
+      file(
+        'src/features/vault/ui/X/X.tsx',
+        lines('<a', '  rel="noopener noreferrer"', '  onClick={() => track()}', '  target="_blank"', '  href={entryLink.href}', '>'),
+      ),
+      file('src/core/vault/entities/x.ts', "const SCHEME = 'https://' // not a comment start inside the string"),
     ]
     assert.deepEqual(findCodeViolations(allowed), [])
   })

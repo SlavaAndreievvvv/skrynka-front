@@ -24,9 +24,9 @@ export const useLanguageSwitcher = () => {
 
   // App re-renders the whole tree in the new language and remembers the choice.
   const selectLanguage = (locale: Locale) => {
-    if (locale === currentLocale) return
-    isFocusReturnPending = true
     setLocale(locale)
+    // Ignored while locked or unchanged: then nothing remounts and the focus stays where it is.
+    if (getLocale() === locale && locale !== currentLocale) isFocusReturnPending = true
   }
 
   useEffect(() => {

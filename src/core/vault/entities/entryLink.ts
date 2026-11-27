@@ -15,8 +15,11 @@ const WHITESPACE_PATTERN = /\s/
 const DOMAIN_OR_IPV4_PATTERN = /^(?:[a-z\d-]+\.)+[a-z\d-]+$/i
 const IPV6_PATTERN = /^\[[\da-f:.]+\]$/i
 const LOCALHOST = 'localhost'
-/** `[scheme://]user:` then the password up to the last `@` before the path: «http://admin:S3cret@10.0.0.1». */
-const URL_PASSWORD_PATTERN = /^((?:[a-z][a-z\d+.-]*:\/\/)?[^\s/:@]*:)[^\s/]*@/i
+/**
+ * `[scheme://]user:` then everything up to the LAST `@`: «http://admin:S3cret@10.0.0.1».
+ * Errs towards masking (a `/` or a space may be part of the password; `mailto:a@b` is masked too).
+ */
+const URL_PASSWORD_PATTERN = /^((?:[a-z][a-z\d+.-]*:\/\/)?[^\s/:@]*:(?!\/\/)).*@/i
 const MASKED_PASSWORD = '•••'
 
 /** «Gmail» or «роутер» are names, not sites: a host needs a dot (domain, IPv4), IPv6 or localhost. */

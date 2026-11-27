@@ -4,6 +4,7 @@ import {
   KNOWN_ENTRY_FIELDS,
   OPTIONAL_ENTRY_FIELDS,
   type PreservedEntryFields,
+  type StoredEntryData,
   type VaultEntry,
   type VaultEntryData,
 } from '../entities/vaultEntry.ts'
@@ -36,17 +37,21 @@ export function readPreservedFields(decrypted: unknown): PreservedEntryFields {
   return Object.fromEntries(Object.entries(json).filter(([field]) => !KNOWN_ENTRY_FIELDS.has(field)))
 }
 
+/** Known fields + preserved ones; `preservedFields` only when there are any. */
+export function toStoredEntryData(entryData: VaultEntryData, preservedFields: PreservedEntryFields = {}): StoredEntryData {
+  if (Object.keys(preservedFields).length === 0) return entryData
+  return { ...entryData, preservedFields }
+}
+
 export function toVaultEntry(
   record: EntryRecord,
   entryData: VaultEntryData,
   preservedFields: PreservedEntryFields = {},
 ): VaultEntry {
-  const entry: VaultEntry = {
+  return {
     id: record.id,
     createdAt: record.createdAt,
     updatedAt: record.updatedAt,
-    ...entryData,
+    ...toStoredEntryData(entryData, preservedFields),
   }
-  if (Object.keys(preservedFields).length > 0) entry.preservedFields = preservedFields
-  return entry
 }
