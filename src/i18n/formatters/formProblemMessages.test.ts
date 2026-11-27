@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict'
-import { describe, it } from 'node:test'
+import { afterEach, describe, it } from 'node:test'
 import type { CredentialsFormProblem } from '#core/session/index.ts'
+import { setLocale } from '../locale/localeState.ts'
 import { getEntryProblemMessage, getFormProblemMessage } from './formProblemMessages.ts'
 
 describe('getFormProblemMessage', () => {
+  afterEach(() => setLocale('uk'))
+
   it('has a distinct Ukrainian message for every form problem', () => {
     const problems: CredentialsFormProblem[] = [
       'email-invalid',
@@ -17,6 +20,12 @@ describe('getFormProblemMessage', () => {
     assert.equal(new Set(messages).size, problems.length)
     for (const message of messages) assert.ok(message && message.length > 0)
     assert.match(getFormProblemMessage('password-too-short') ?? '', /10 символів/)
+  })
+
+  it('speaks the current language', () => {
+    setLocale('en')
+    assert.equal(getFormProblemMessage('passwords-differ'), 'The passwords do not match.')
+    assert.match(getFormProblemMessage('password-too-short') ?? '', /10 characters/)
   })
 
   it('returns undefined for a field without a problem', () => {

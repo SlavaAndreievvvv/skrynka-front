@@ -1,6 +1,10 @@
+import type { PluralWords } from '../locale/messages.ts'
+
+/** Plural forms of «запис» for Intl.PluralRules('uk') categories. */
+const entryCountWords: PluralWords = { one: 'запис', few: 'записи', many: 'записів', other: 'запису' }
+
 export const vault = {
-  /** Plural forms of «запис» for Intl.PluralRules('uk') categories. */
-  entryCountWords: { one: 'запис', few: 'записи', many: 'записів', other: 'запису' },
+  entryCountWords,
   entryFieldNames: { name: 'Назва', label: 'Тип', value: 'Значення', note: 'Нотатка' },
 
   title: 'Записи',

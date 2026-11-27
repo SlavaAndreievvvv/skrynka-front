@@ -1,3 +1,4 @@
+export { getBrowserStorage, type KeyValueStorage } from './services/browserStorage.ts'
 export { browserScheduler, type Scheduler } from './services/scheduler.ts'
 export {
   isJsonObject,

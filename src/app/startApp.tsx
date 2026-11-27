@@ -1,7 +1,8 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { getLocale, pickLocale, setLocale, subscribeToLocale } from '#i18n/index.ts'
 import { App } from './App.tsx'
-import { secretClipboard, session } from './services.ts'
+import { localePreference, secretClipboard, session } from './services.ts'
 import './styles/reset.css'
 import './styles/common.css'
 
@@ -25,6 +26,16 @@ function clearClipboardOnLock() {
   })
 }
 
+/** The saved choice, else the browser's language; only an explicit switch is remembered. */
+function applyLocalePreference() {
+  setLocale(pickLocale(localePreference.read(), navigator.languages))
+  document.documentElement.lang = getLocale()
+  subscribeToLocale(() => {
+    document.documentElement.lang = getLocale()
+    localePreference.save(getLocale())
+  })
+}
+
 function getRootElement(): HTMLElement {
   const rootElement = document.getElementById(ROOT_ELEMENT_ID)
   if (!rootElement) throw new Error(`#${ROOT_ELEMENT_ID} is missing in index.html`)
@@ -32,6 +43,7 @@ function getRootElement(): HTMLElement {
 }
 
 export function startApp(): void {
+  applyLocalePreference()
   revokeLeftoverSession()
   clearClipboardOnLock()
   createRoot(getRootElement()).render(

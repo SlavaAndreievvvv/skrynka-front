@@ -45,7 +45,7 @@
 - **Dialogs**: `Dialog` draws the title and ×; its content is `DialogBody` (the only part that scrolls, without a visible scrollbar) and `DialogFooter` (the actions; buttons share the width in a narrow dialog). A form inside a dialog wraps both (`<form>` as a flex column with `min-height: 0`), so its submit button sits in the footer. A dialog opened from a menu belongs to the component that owns the menu (the card), never to the menu itself — the menu closes, the dialog must stay.
 - **Buttons never change width when their text changes**: a button that toggles its text passes the other one as `reservedLabel`; `busyLabel` is reserved automatically (every text sits in one grid cell, the hidden ones keep their space).
 - **Menus ("⋯")**: an absolutely positioned list inside a `position: relative` wrapper next to its trigger (`aria-expanded`, `aria-controls`); Esc, a press outside or a choice closes it and returns focus to the trigger (`ui/EntryRow/useEntryMenu.ts`). A card with an open menu is lifted with `z-index` — cards with `container-type` are stacking contexts, so the next card would cover the menu. No native `popover` + CSS anchor positioning: it did not resolve in our browsers and fell back to the corner of the screen.
-- Every visible string comes from `i18n` (`uk`, `getErrorMessage`, `getFormProblemMessage`). Presentational `ui/` components take their texts as props.
+- Every visible string comes from `i18n` (`getMessages()` read during render, `getErrorMessage`, `getFormProblemMessage`; see i18n.md). Presentational `ui/` components take their texts as props.
 - Async handlers and effects follow `errors.md` (try/catch, no `void`).
 
 ## Forms

@@ -17,6 +17,8 @@ export const profile = {
   kdfIterationsLabel: 'Ітерації',
   cipherLabel: 'Шифр',
 
+  languageTitle: 'Мова інтерфейсу',
+
   securityTitle: 'Безпека',
   autoLogoutNote: (minutes: number) => `Автоматичний вихід після ${minutes} хв без активності.`,
   clipboardNote: (seconds: number) => `Скопійовані значення стираються з буфера обміну через ${seconds} с.`,

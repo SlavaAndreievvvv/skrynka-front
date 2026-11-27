@@ -12,7 +12,7 @@ Never break these without an explicit request from the user. If a task seems to 
 | refresh token | httpOnly cookie (browser-managed) | readable from JS |
 | decrypted entries | memory (vault state) for rendering | storage, logs, analytics |
 
-- `localStorage` may hold **only the last email**. No `sessionStorage`, no IndexedDB for anything sensitive.
+- `localStorage` may hold **only the last email** (`skrynka:last-email`) **and the chosen interface language** (`skrynka:locale`, validated on read). No `sessionStorage`, no IndexedDB for anything sensitive.
 - Plaintext entry data goes to the server only via `session.encrypt(...)` → `{ iv, ciphertext }`.
 - Backup import: the file is untrusted (`parseBackup`, ≤ 25 MB; its KDF params go through `deriveKeys` bounds). A backup made with another password is opened with a key derived from that password inside the call; every entry is validated, duplicates and unreadable ones are skipped, the rest is re-encrypted with the current key **before** anything is sent (`ImportPlan` holds ciphertext only).
 - Master-password change (`session.changeMasterPassword`): both passwords stay in that call; every entry is decrypted with the current key and re-encrypted with the new one inside `core/session` (unreadable ones travel unchanged); only authKeys, the new salt and ciphertext reach `/account/password`. The new key replaces the old one only after the server confirmed; a lock meanwhile wins.

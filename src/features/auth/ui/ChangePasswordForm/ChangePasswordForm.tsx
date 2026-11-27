@@ -1,5 +1,5 @@
 import { MIN_MASTER_PASSWORD_LENGTH } from '#core/session/index.ts'
-import { uk } from '#i18n/index.ts'
+import { getMessages } from '#i18n/index.ts'
 import { Banner } from '#ui/Banner/index.ts'
 import { Button } from '#ui/Button/index.ts'
 import { FormError } from '#ui/FormError/index.ts'
@@ -9,9 +9,6 @@ import type { PasswordChangeSession } from '../../entities/authTypes.ts'
 import { AUTH_FIELD } from '../../utils/formFields.ts'
 import { usePasswordChange } from './usePasswordChange.ts'
 import styles from './ChangePasswordForm.module.css'
-
-const text = uk.profile
-const authText = uk.auth
 
 interface ChangePasswordFormProps {
   session: PasswordChangeSession
@@ -23,6 +20,9 @@ interface ChangePasswordFormProps {
 export const ChangePasswordForm = ({ session, email }: ChangePasswordFormProps) => {
   const passwordChange = usePasswordChange(session)
   const { fieldStates } = passwordChange
+  const messages = getMessages()
+  const text = messages.profile
+  const authText = messages.auth
 
   if (passwordChange.isChanged) {
     return (

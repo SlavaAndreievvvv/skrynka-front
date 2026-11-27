@@ -14,4 +14,4 @@
 6. Update the **Статус** section of the root `../CLAUDE.md`.
 7. Commit **and push** after every finished stage (English message, `Co-Authored-By` trailer). Never commit `.env`.
 
-Language: talk to the user in Ukrainian; code, identifiers and comments in English; UI text in Ukrainian (from `i18n/uk.ts`).
+Language: talk to the user in Ukrainian; code, identifiers and comments in English; UI text in Ukrainian and English (`i18n/uk/` + `i18n/en/`, see i18n.md).

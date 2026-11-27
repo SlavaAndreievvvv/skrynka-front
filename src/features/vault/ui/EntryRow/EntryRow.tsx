@@ -2,7 +2,7 @@ import { clsx } from 'clsx'
 import { useId } from 'react'
 import { CLIPBOARD_CLEAR_MS } from '#core/clipboard/index.ts'
 import type { VaultEntry } from '#core/vault/index.ts'
-import { uk } from '#i18n/index.ts'
+import { getMessages } from '#i18n/index.ts'
 import { Button } from '#ui/Button/index.ts'
 import { Dialog } from '#ui/Dialog/index.ts'
 import { Icon } from '#ui/Icon/index.ts'
@@ -13,7 +13,6 @@ import { useEntryActions } from './useEntryActions.ts'
 import { useEntryMenu } from './useEntryMenu.ts'
 import styles from './EntryRow.module.css'
 
-const text = uk.vault
 const MS_PER_SECOND = 1000
 const CLIPBOARD_CLEAR_SECONDS = CLIPBOARD_CLEAR_MS / MS_PER_SECOND
 
@@ -28,6 +27,8 @@ export const EntryRow = ({ entry }: EntryRowProps) => {
   const nameId = useId()
   const menuId = useId()
   const { isRevealed, clipboardCountdown } = actions
+  const messages = getMessages()
+  const text = messages.vault
 
   const valueClassName = clsx(styles.value, !isRevealed && styles.isHidden, actions.isMultiline && styles.multiline)
   return (
@@ -122,7 +123,7 @@ export const EntryRow = ({ entry }: EntryRowProps) => {
       <Dialog
         isOpen={actions.openedDialog === 'edit'}
         title={text.editTitle}
-        closeLabel={uk.app.closeDialog}
+        closeLabel={messages.app.closeDialog}
         onClose={actions.closeDialog}
       >
         <EntryForm entry={entry} onDone={actions.closeDialog} />

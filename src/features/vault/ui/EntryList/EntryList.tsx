@@ -1,6 +1,6 @@
 import { clsx } from 'clsx'
 import { useId } from 'react'
-import { formatEntryCount, getErrorMessage, uk } from '#i18n/index.ts'
+import { formatEntryCount, getErrorMessage, getMessages } from '#i18n/index.ts'
 import { Banner } from '#ui/Banner/index.ts'
 import { Button } from '#ui/Button/index.ts'
 import { useVault } from '../../hooks/useVault.ts'
@@ -8,13 +8,13 @@ import { EntryRow } from '../EntryRow/index.ts'
 import { ListState } from '../ListState/index.ts'
 import styles from './EntryList.module.css'
 
-const text = uk.vault
 const SKELETON_CARDS = ['first', 'second', 'third'] as const
 
 export const EntryList = () => {
   const { state, visibleEntries, reload } = useVault()
   const titleId = useId()
   const isFirstLoad = state.loadStatus === 'loading' && state.entries.length === 0
+  const text = getMessages().vault
 
   if (isFirstLoad) {
     return (

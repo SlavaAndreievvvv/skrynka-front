@@ -1,13 +1,13 @@
 import { useState } from 'react'
-import { uk } from '#i18n/index.ts'
+import { getMessages } from '#i18n/index.ts'
 import { Button } from '#ui/Button/index.ts'
 import { Dialog } from '#ui/Dialog/index.ts'
 import { EntryForm } from '../EntryForm/index.ts'
 
-const text = uk.vault
-
 export const AddEntryButton = () => {
   const [isFormOpen, setIsFormOpen] = useState(false)
+  const messages = getMessages()
+  const text = messages.vault
 
   const openForm = () => {
     setIsFormOpen(true)
@@ -22,7 +22,7 @@ export const AddEntryButton = () => {
       <Button icon="plus" onClick={openForm}>
         {text.addEntryButton}
       </Button>
-      <Dialog isOpen={isFormOpen} title={text.createTitle} closeLabel={uk.app.closeDialog} onClose={closeForm}>
+      <Dialog isOpen={isFormOpen} title={text.createTitle} closeLabel={messages.app.closeDialog} onClose={closeForm}>
         <EntryForm entry={null} onDone={closeForm} />
       </Dialog>
     </>

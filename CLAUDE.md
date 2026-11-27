@@ -7,6 +7,7 @@ These rules are versioned with the code; follow them for every change and list t
 @docs/rules/architecture.md
 @docs/rules/security.md
 @docs/rules/errors.md
+@docs/rules/i18n.md
 @docs/rules/typescript.md
 @docs/rules/react.md
 @docs/rules/testing.md

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { describe, it } from 'node:test'
+import { afterEach, describe, it } from 'node:test'
 import {
   ApiError,
   NetworkError,
@@ -27,11 +27,15 @@ import {
   TooManyRequestsError,
 } from '#core/vault/index.ts'
 import { getErrorMessage } from './errorMessages.ts'
+import { en } from '../en/index.ts'
+import { setLocale } from '../locale/localeState.ts'
 import { uk } from '../uk/index.ts'
 
 const messages = uk.errors
 
 describe('getErrorMessage', () => {
+  afterEach(() => setLocale('uk'))
+
   it('has a dedicated Ukrainian message for every domain and transport error', () => {
     const cases: [unknown, string][] = [
       [new InvalidCredentialsError(), messages.invalidCredentials],
@@ -79,5 +83,13 @@ describe('getErrorMessage', () => {
     for (const thrown of [new Error('SECRET-DETAIL'), 'SECRET-DETAIL', null, undefined, 42]) {
       assert.equal(getErrorMessage(thrown), messages.unknown)
     }
+  })
+
+  it('speaks the current language', () => {
+    setLocale('en')
+    assert.equal(getErrorMessage(new InvalidCredentialsError()), en.errors.invalidCredentials)
+    assert.equal(getErrorMessage(new InvalidBackupError('malformed')), en.errors.backupMalformed)
+    assert.equal(getErrorMessage(new InvalidEntryError('name', 'required')), 'Fill in the “Name” field.')
+    assert.equal(getErrorMessage(null), en.errors.unknown)
   })
 })

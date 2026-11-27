@@ -1,13 +1,12 @@
 import { useId } from 'react'
 import { CHARSET_NAMES, MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from '#core/crypto/index.ts'
-import { uk } from '#i18n/index.ts'
+import { getMessages } from '#i18n/index.ts'
 import { Button } from '#ui/Button/index.ts'
 import { Checkbox } from '#ui/Checkbox/index.ts'
 import { Icon } from '#ui/Icon/index.ts'
 import { usePasswordGenerator } from './usePasswordGenerator.ts'
 import styles from './PasswordGenerator.module.css'
 
-const text = uk.vault.generator
 const LENGTH_FIELD_NAME = 'generator-length'
 
 interface PasswordGeneratorProps {
@@ -18,6 +17,7 @@ export const PasswordGenerator = ({ onGenerate }: PasswordGeneratorProps) => {
   const generator = usePasswordGenerator(onGenerate)
   const sliderId = useId()
   const lengthErrorId = useId()
+  const text = getMessages().vault.generator
 
   return (
     <fieldset className={styles.generator}>

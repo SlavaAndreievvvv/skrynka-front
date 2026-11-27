@@ -15,7 +15,7 @@
 | domain `core/vault` | `EntryNotFoundError` (404), `TooManyRequestsError` (429), `InvalidEntryError { field, problem }`, `EntryTooLargeError` | entry meaning; `UnreadableEntryError` stays internal (load counts it as `unreadableCount`) |
 | | `InvalidBackupError { problem }`, `BackupPasswordError`, `StaleImportError` | backup import: bad file / wrong backup password / key changed after the check |
 
-`i18n/errorMessages.ts` has one branch per class above (pinned by `errorMessages.test.ts`): a new error class needs a new message and a new test case.
+`i18n/formatters/errorMessages.ts` has one branch per class above (pinned by `errorMessages.test.ts`): a new error class needs a new message in **both** `uk/errors.ts` and `en/errors.ts` and a new test case.
 
 ## Rules
 

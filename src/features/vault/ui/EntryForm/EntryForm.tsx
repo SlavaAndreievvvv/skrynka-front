@@ -1,6 +1,6 @@
 import { useId } from 'react'
 import type { VaultEntry } from '#core/vault/index.ts'
-import { uk } from '#i18n/index.ts'
+import { getMessages } from '#i18n/index.ts'
 import { Button } from '#ui/Button/index.ts'
 import { DialogBody } from '#ui/DialogBody/index.ts'
 import { DialogFooter } from '#ui/DialogFooter/index.ts'
@@ -12,8 +12,6 @@ import { PasswordGenerator } from '../PasswordGenerator/index.ts'
 import { useEntryForm } from './useEntryForm.ts'
 import styles from './EntryForm.module.css'
 
-const text = uk.vault
-const fieldNames = uk.vault.entryFieldNames
 const VALUE_ROWS = 3
 const NOTE_ROWS = 2
 
@@ -27,6 +25,8 @@ export const EntryForm = ({ entry, onDone }: EntryFormProps) => {
   const form = useEntryForm({ entry, onDone })
   const labelListId = useId()
   const { draft, fieldStates } = form
+  const text = getMessages().vault
+  const fieldNames = text.entryFieldNames
 
   return (
     <form className={styles.form} noValidate onSubmit={form.handleSubmit}>

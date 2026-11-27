@@ -1,5 +1,5 @@
 import { MIN_MASTER_PASSWORD_LENGTH } from '#core/session/index.ts'
-import { uk } from '#i18n/index.ts'
+import { getMessages } from '#i18n/index.ts'
 import { Banner } from '#ui/Banner/index.ts'
 import { Button } from '#ui/Button/index.ts'
 import { Checkbox } from '#ui/Checkbox/index.ts'
@@ -11,10 +11,9 @@ import type { CredentialsFormProps } from '../../entities/authTypes.ts'
 import { AUTH_FIELD } from '../../utils/formFields.ts'
 import { useRegistration } from './useRegistration.ts'
 
-const text = uk.auth
-
 export const RegisterForm = ({ session, lastEmailStore, initialEmail }: CredentialsFormProps) => {
   const form = useRegistration({ session, lastEmailStore })
+  const text = getMessages().auth
 
   return (
     <AuthForm

@@ -1,16 +1,16 @@
 import type { ChangeEvent } from 'react'
-import { uk } from '#i18n/index.ts'
+import { getMessages } from '#i18n/index.ts'
 import { TextField } from '#ui/TextField/index.ts'
 import { useVault } from '../../hooks/useVault.ts'
 import styles from './EntrySearch.module.css'
 
-const text = uk.vault
 const SEARCH_FIELD_NAME = 'entry-search'
 
 /** The query stays in memory, never in the URL. */
 export const EntrySearch = () => {
   const { state, changeFilter } = useVault()
   const { filter } = state
+  const text = getMessages().vault
 
   const handleQueryChange = (event: ChangeEvent<HTMLInputElement>) => {
     changeFilter({ ...filter, query: event.target.value })

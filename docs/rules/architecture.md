@@ -14,7 +14,7 @@ src/
 ├─ features/<name>/  scenarios: index.ts · ui/ · hooks/ · entities/ · utils/ (core's folder names; see react.md)
 ├─ ui/<Component>/ shared presentational components
 ├─ core/<module>/  pure TypeScript, NO React — all security-relevant logic (template below)
-└─ i18n/           index.ts · uk/ (app, auth, vault, profile, errors, formProblems) · formatters/ (errorMessages, formProblemMessages, plural, numbers)
+└─ i18n/           index.ts · uk/ + en/ (app, auth, vault, profile, errors, formProblems) · locale/ (language state, choice, getMessages) · formatters/ — see i18n.md
 test/
 ├─ architecture/   dependency rules of src/, checked on every `npm test`
 └─ integration/    full flow against a running backend + its helpers
@@ -26,7 +26,7 @@ test/
 | `pages` | what one route shows | `features`, `ui`, `core`, `i18n`, `react` |
 | `features` | user scenarios (forms, hooks, their types/helpers) | `ui`, `core`, `i18n`, `react`, `clsx` — **not** other features, `react-router`, `pages`, `app` |
 | `ui` | presentational components, texts via props | other `ui` components, `react`, `clsx` |
-| `i18n` | texts and their formatting | `core` |
+| `i18n` | texts, the current language and formatting | `core` |
 | `core` | domain + security logic | other `core` modules; no packages at all |
 
 - **Only `app/` knows about routing and services.** `app/router/router.tsx` passes dependencies to pages as props (`<LoginPage session={session} lastEmailStore={…} />`), pages pass them on to feature components — the same rule as `core`, where dependencies are parameters. Props are typed as narrow slices (`Pick<Session, "unlock" | "register">`).
@@ -56,7 +56,7 @@ core/<module>/
 
 ## `core/common`
 
-- Holds **domain-free** code used by **at least two** core modules (today: JSON readers for untrusted data and the injectable `Scheduler` used by idle and clipboard). Code used by one module stays in that module (`crypto/utils/base64`).
+- Holds **domain-free** code used by **at least two** core modules (today: JSON readers for untrusted data, the injectable `Scheduler` used by idle and clipboard, and `getBrowserStorage` used by the last-email and language stores). Code used by one module stays in that module (`crypto/utils/base64`).
 - Depends on nothing else in `core`; every module may import it, only through `core/common/index.ts`.
 - No error classes of its own: helpers take an `ErrorFactory` so each module throws its own domain error.
 - Parse untrusted JSON with `readJsonObject` / `readRequiredString` / `readOptionalString` / `readRequiredNumber` — not with long `typeof … && 'x' in …` chains.

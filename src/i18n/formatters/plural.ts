@@ -1,11 +1,15 @@
-import { uk } from '../uk/index.ts'
+import { getMessages } from '../locale/getMessages.ts'
+import { getLocale } from '../locale/localeState.ts'
+import type { Locale } from '../locale/locales.ts'
 
-const ukrainianPluralRules = new Intl.PluralRules('uk')
+const PLURAL_RULES: Readonly<Record<Locale, Intl.PluralRules>> = {
+  uk: new Intl.PluralRules('uk'),
+  en: new Intl.PluralRules('en'),
+}
 
-/** «1 запис», «3 записи», «5 записів», «1,5 запису». */
+/** «1 запис», «3 записи», «5 записів» / «1 entry», «5 entries». */
 export function formatEntryCount(count: number): string {
-  const category = ukrainianPluralRules.select(count)
-  const words: Record<string, string> = uk.vault.entryCountWords
-  const word = words[category] ?? uk.vault.entryCountWords.many
-  return `${count} ${word}`
+  const words = getMessages().vault.entryCountWords
+  const category = PLURAL_RULES[getLocale()].select(count)
+  return `${count} ${words[category] ?? words.other}`
 }

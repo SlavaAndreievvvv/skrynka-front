@@ -1,5 +1,5 @@
 import { useRef, type ChangeEvent, type FormEvent } from 'react'
-import { formatDate, formatEntryCount, formatInteger, uk } from '#i18n/index.ts'
+import { formatDate, formatEntryCount, formatInteger, getMessages } from '#i18n/index.ts'
 import { Banner } from '#ui/Banner/index.ts'
 import { Button } from '#ui/Button/index.ts'
 import { FormError } from '#ui/FormError/index.ts'
@@ -9,7 +9,6 @@ import type { BackupSource } from '../../entities/backupTypes.ts'
 import { useBackupImport } from './useBackupImport.ts'
 import styles from './ImportBackup.module.css'
 
-const text = uk.profile
 const BACKUP_PASSWORD_FIELD = 'backupPassword'
 const BACKUP_FILE_TYPES = '.json,application/json'
 
@@ -21,6 +20,8 @@ export const ImportBackup = ({ backupSource }: ImportBackupProps) => {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const { step, errorMessage, chooseFile, submitPassword, confirmImport, reset } =
     useBackupImport(backupSource)
+  const messages = getMessages()
+  const text = messages.profile
 
   const openFilePicker = () => {
     const fileInput = fileInputRef.current
@@ -54,8 +55,8 @@ export const ImportBackup = ({ backupSource }: ImportBackupProps) => {
           name={BACKUP_PASSWORD_FIELD}
           autoComplete="off"
           autoFocus
-          showLabel={uk.auth.showPassword}
-          hideLabel={uk.auth.hidePassword}
+          showLabel={messages.auth.showPassword}
+          hideLabel={messages.auth.hidePassword}
         />
         <FormError message={errorMessage} />
         <div className={styles.actions}>

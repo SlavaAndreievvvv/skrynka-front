@@ -26,20 +26,24 @@ import {
   TooManyRequestsError,
   type InvalidBackupProblem,
 } from '#core/vault/index.ts'
-import { uk } from '../uk/index.ts'
+import { getMessages } from '../locale/getMessages.ts'
 import { getEntryProblemMessage } from './formProblemMessages.ts'
 
 const SERVER_ERROR_STATUS = 500
-const messages = uk.errors
 
-const BACKUP_PROBLEM_MESSAGES: Record<InvalidBackupProblem, string> = {
-  'not-json': messages.backupNotJson,
-  'not-skrynka': messages.backupNotSkrynka,
-  'unsupported-version': messages.backupUnsupportedVersion,
-  malformed: messages.backupMalformed,
+function getBackupProblemMessage(problem: InvalidBackupProblem): string {
+  const messages = getMessages().errors
+  const messageByProblem: Record<InvalidBackupProblem, string> = {
+    'not-json': messages.backupNotJson,
+    'not-skrynka': messages.backupNotSkrynka,
+    'unsupported-version': messages.backupUnsupportedVersion,
+    malformed: messages.backupMalformed,
+  }
+  return messageByProblem[problem]
 }
 
 function getApiErrorMessage(error: ApiError): string {
+  const messages = getMessages().errors
   if (error instanceof SessionExpiredError) return messages.sessionExpired
   if (error.status >= SERVER_ERROR_STATUS) return messages.server
   return messages.requestRejected
@@ -47,6 +51,7 @@ function getApiErrorMessage(error: ApiError): string {
 
 /** Never echoes the error's own message. Order: domain → crypto → transport → anything. */
 export function getErrorMessage(error: unknown): string {
+  const messages = getMessages().errors
   if (error instanceof InvalidCredentialsError) return messages.invalidCredentials
   if (error instanceof AccountExistsError) return messages.accountExists
   if (error instanceof TooManyAttemptsError) return messages.tooManyAttempts
@@ -61,7 +66,7 @@ export function getErrorMessage(error: unknown): string {
   if (error instanceof EntryTooLargeError) return messages.entryTooLarge
   if (error instanceof EntryNotFoundError) return messages.entryNotFound
   if (error instanceof TooManyRequestsError) return messages.tooManyRequests
-  if (error instanceof InvalidBackupError) return BACKUP_PROBLEM_MESSAGES[error.problem]
+  if (error instanceof InvalidBackupError) return getBackupProblemMessage(error.problem)
   if (error instanceof BackupPasswordError) return messages.backupPassword
   if (error instanceof StaleImportError) return messages.staleImport
   if (error instanceof DecryptionError) return messages.decryption

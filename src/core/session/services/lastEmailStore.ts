@@ -1,9 +1,10 @@
+import { getBrowserStorage, type KeyValueStorage } from '#core/common/index.ts'
 import { isEmailWellFormed, normalizeEmail } from '../entities/credentials.ts'
 
 /** The only thing Skrynka ever keeps in localStorage (security.md). */
 export const LAST_EMAIL_STORAGE_KEY = 'skrynka:last-email'
 
-export type EmailStorage = Pick<Storage, 'getItem' | 'setItem'>
+export type EmailStorage = KeyValueStorage
 
 export interface LastEmailStore {
   /** The remembered email, or '' when there is none (or storage is unavailable). */
@@ -11,17 +12,8 @@ export interface LastEmailStore {
   save(email: string): void
 }
 
-/** Boundary: merely touching `localStorage` throws in some privacy modes. */
-export function getBrowserEmailStorage(): EmailStorage | null {
-  try {
-    return globalThis.localStorage
-  } catch {
-    return null
-  }
-}
-
 export function createLastEmailStore(
-  storage: EmailStorage | null = getBrowserEmailStorage(),
+  storage: EmailStorage | null = getBrowserStorage(),
 ): LastEmailStore {
   return {
     read() {

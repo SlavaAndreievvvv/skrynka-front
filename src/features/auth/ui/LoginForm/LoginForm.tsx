@@ -1,4 +1,4 @@
-import { uk } from '#i18n/index.ts'
+import { getMessages } from '#i18n/index.ts'
 import { Button } from '#ui/Button/index.ts'
 import { FormError } from '#ui/FormError/index.ts'
 import { PasswordField } from '#ui/PasswordField/index.ts'
@@ -8,10 +8,9 @@ import type { CredentialsFormProps } from '../../entities/authTypes.ts'
 import { AUTH_FIELD } from '../../utils/formFields.ts'
 import { useLogin } from './useLogin.ts'
 
-const text = uk.auth
-
 export const LoginForm = ({ session, lastEmailStore, initialEmail }: CredentialsFormProps) => {
   const form = useLogin({ session, lastEmailStore })
+  const text = getMessages().auth
 
   return (
     <AuthForm

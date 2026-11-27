@@ -1,14 +1,13 @@
 import { clsx } from 'clsx'
-import { uk } from '#i18n/index.ts'
+import { getMessages } from '#i18n/index.ts'
 import { Icon } from '#ui/Icon/index.ts'
 import { useVault } from '../../hooks/useVault.ts'
 import styles from './LabelFilter.module.css'
 
-const text = uk.vault
-
 export const LabelFilter = () => {
   const { state, usedLabels, changeFilter } = useVault()
   const { filter } = state
+  const text = getMessages().vault
 
   const handleLabelSelect = (label: string | null) => {
     changeFilter({ ...filter, label })

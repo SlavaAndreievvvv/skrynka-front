@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { BackupPasswordError, MAX_BACKUP_BYTES, parseBackup, type VaultBackup } from '#core/vault/index.ts'
-import { getErrorMessage, uk } from '#i18n/index.ts'
+import { getErrorMessage, getMessages } from '#i18n/index.ts'
 import type { BackupSource, ImportStep } from '../../entities/backupTypes.ts'
 
 const BYTES_PER_MEGABYTE = 1024 * 1024
@@ -26,7 +26,7 @@ export const useBackupImport = (backupSource: BackupSource) => {
   const chooseFile = async (file: File) => {
     setErrorMessage(undefined)
     if (file.size > MAX_BACKUP_BYTES) {
-      setErrorMessage(uk.profile.importTooLarge(MAX_BACKUP_BYTES / BYTES_PER_MEGABYTE))
+      setErrorMessage(getMessages().profile.importTooLarge(MAX_BACKUP_BYTES / BYTES_PER_MEGABYTE))
       return
     }
     setStep({ kind: 'checking', backup: null })

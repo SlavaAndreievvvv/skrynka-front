@@ -2,18 +2,11 @@ import { useEffect } from 'react'
 import { NavLink, Outlet } from 'react-router'
 import { createAutoLock } from '#core/idle/index.ts'
 import { useLogout, useSessionSnapshot } from '#features/account/index.ts'
-import { uk } from '#i18n/index.ts'
+import { getMessages } from '#i18n/index.ts'
 import { Icon } from '#ui/Icon/index.ts'
 import { ROUTE_PATHS } from '../../router/routePaths.ts'
 import { session } from '../../services.ts'
 import styles from './VaultLayout.module.css'
-
-const text = uk.profile
-
-const VAULT_TABS = [
-  { path: ROUTE_PATHS.vault, label: text.vaultTab },
-  { path: ROUTE_PATHS.profile, label: text.profileTab },
-] as const
 
 /** While this frame is shown, 5 minutes without activity log the user out. */
 export const VaultLayout = () => {
@@ -29,15 +22,20 @@ export const VaultLayout = () => {
   }, [isUnlocked, logOut])
 
   if (!isUnlocked) return null
+  const messages = getMessages()
+  const vaultTabs = [
+    { path: ROUTE_PATHS.vault, label: messages.profile.vaultTab },
+    { path: ROUTE_PATHS.profile, label: messages.profile.profileTab },
+  ]
   return (
     <div className={styles.layout}>
       <header className={styles.header}>
         <span className={styles.brand}>
           <Icon name="box" />
-          {uk.app.name}
+          {messages.app.name}
         </span>
-        <nav className={styles.tabs} aria-label={text.navLabel}>
-          {VAULT_TABS.map((vaultTab) => (
+        <nav className={styles.tabs} aria-label={messages.profile.navLabel}>
+          {vaultTabs.map((vaultTab) => (
             <NavLink key={vaultTab.path} to={vaultTab.path} className={styles.tab}>
               {vaultTab.label}
             </NavLink>

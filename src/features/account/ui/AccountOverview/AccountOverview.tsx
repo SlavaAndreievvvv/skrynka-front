@@ -1,7 +1,7 @@
 import { CLIPBOARD_CLEAR_MS } from '#core/clipboard/index.ts'
 import { CIPHER, KDF_ALGORITHM } from '#core/crypto/index.ts'
 import { IDLE_TIMEOUT_MS } from '#core/idle/index.ts'
-import { formatInteger, uk } from '#i18n/index.ts'
+import { formatInteger, getMessages } from '#i18n/index.ts'
 import { Icon } from '#ui/Icon/index.ts'
 import { KeyValueList } from '#ui/KeyValueList/index.ts'
 import { Section } from '#ui/Section/index.ts'
@@ -9,7 +9,6 @@ import type { AccountSession } from '../../entities/accountTypes.ts'
 import { useSessionSnapshot } from '../../hooks/useSessionSnapshot.ts'
 import styles from './AccountOverview.module.css'
 
-const text = uk.profile
 const MS_PER_SECOND = 1000
 const MS_PER_MINUTE = 60 * MS_PER_SECOND
 
@@ -19,6 +18,7 @@ interface AccountOverviewProps {
 
 export const AccountOverview = ({ session }: AccountOverviewProps) => {
   const sessionSnapshot = useSessionSnapshot(session)
+  const text = getMessages().profile
 
   if (sessionSnapshot.status !== 'unlocked') return null
   const accountItems = [{ term: text.emailLabel, value: sessionSnapshot.email }]
