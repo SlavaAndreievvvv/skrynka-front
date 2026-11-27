@@ -6,13 +6,14 @@ import { buildBackup, type VaultBackup } from '../entities/vaultBackup.ts'
 import {
   MAX_CIPHERTEXT_LENGTH,
   validateEntryData,
+  type PreservedEntryFields,
   type VaultEntry,
   type VaultEntryData,
 } from '../entities/vaultEntry.ts'
 import { StaleImportError } from '../errors/backupErrors.ts'
 import { mapVaultError } from '../errors/mapVaultError.ts'
 import { EntryTooLargeError, UnreadableEntryError } from '../errors/vaultErrors.ts'
-import { parseEntryData, toVaultEntry } from '../mappers/entryMapper.ts'
+import { parseEntryData, readPreservedFields, toVaultEntry } from '../mappers/entryMapper.ts'
 import { readBackupContents } from './backupReader.ts'
 
 /** The slices of the api client and session the vault needs (easy to fake). */
@@ -49,7 +50,8 @@ export interface Vault {
   load(): Promise<VaultLoadResult>
   /** Throws InvalidEntryError / EntryTooLargeError before anything is sent. */
   create(draft: VaultEntryData): Promise<VaultEntry>
-  update(id: string, draft: VaultEntryData): Promise<VaultEntry>
+  /** `preservedFields` of the edited entry are re-encrypted with it (see readPreservedFields). */
+  update(id: string, draft: VaultEntryData, preservedFields?: PreservedEntryFields): Promise<VaultEntry>
   remove(id: string): Promise<void>
   /** Fresh ciphertext from the server + KDF metadata; nothing is decrypted. */
   exportBackup(): Promise<VaultBackup>
@@ -76,9 +78,13 @@ export function createVault({ api, session, now = () => new Date() }: VaultDeps)
     }
   }
 
-  async function encryptDraft(draft: VaultEntryData): Promise<EncryptedDraft> {
+  async function encryptDraft(
+    draft: VaultEntryData,
+    preservedFields: PreservedEntryFields = {},
+  ): Promise<EncryptedDraft> {
     const entryData = validateEntryData(draft)
-    const payload = await session.encrypt(entryData)
+    // Known fields win: a field the user cleared must not come back from the preserved ones.
+    const payload = await session.encrypt({ ...preservedFields, ...entryData })
     if (payload.ciphertext.length > MAX_CIPHERTEXT_LENGTH) throw new EntryTooLargeError()
     return { entryData, payload }
   }
@@ -92,7 +98,8 @@ export function createVault({ api, session, now = () => new Date() }: VaultDeps)
   /** `null` for an entry that cannot be read; a locked session still throws. */
   async function decryptRecord(record: EntryRecord): Promise<VaultEntry | null> {
     try {
-      return toVaultEntry(record, parseEntryData(await session.decrypt(record)))
+      const decrypted = await session.decrypt(record)
+      return toVaultEntry(record, parseEntryData(decrypted), readPreservedFields(decrypted))
     } catch (error) {
       const isUnreadable = error instanceof DecryptionError || error instanceof UnreadableEntryError
       if (!isUnreadable) throw error
@@ -116,10 +123,10 @@ export function createVault({ api, session, now = () => new Date() }: VaultDeps)
       return toVaultEntry(record, entryData)
     },
 
-    async update(id, draft) {
-      const { entryData, payload } = await encryptDraft(draft)
+    async update(id, draft, preservedFields = {}) {
+      const { entryData, payload } = await encryptDraft(draft, preservedFields)
       const record = await requestApi(() => api.entries.update(id, payload))
-      return toVaultEntry(record, entryData)
+      return toVaultEntry(record, entryData, preservedFields)
     },
 
     async remove(id) {

@@ -40,6 +40,12 @@ describe('filterEntries', () => {
     assert.deepEqual(namesOf(filterEntries(vaultEntries, { query: 'github.com', label: null })), ['GitHub'])
   })
 
+  it('never matches on a password typed into the website', () => {
+    const router = buildEntry('Роутер', { url: 'http://admin:S3cret@192.168.0.1' })
+    assert.deepEqual(filterEntries([router], { query: 's3c', label: null }), [])
+    assert.deepEqual(namesOf(filterEntries([router], { query: '192.168', label: null })), ['Роутер'])
+  })
+
   it('never matches on the secret value', () => {
     assert.deepEqual(filterEntries(vaultEntries, { query: 'secret-of', label: null }), [])
     assert.deepEqual(filterEntries(vaultEntries, { query: 'ed25519', label: null }), [])

@@ -15,6 +15,9 @@ const WHITESPACE_PATTERN = /\s/
 const DOMAIN_OR_IPV4_PATTERN = /^(?:[a-z\d-]+\.)+[a-z\d-]+$/i
 const IPV6_PATTERN = /^\[[\da-f:.]+\]$/i
 const LOCALHOST = 'localhost'
+/** `[scheme://]user:` then the password up to the last `@` before the path: «http://admin:S3cret@10.0.0.1». */
+const URL_PASSWORD_PATTERN = /^((?:[a-z][a-z\d+.-]*:\/\/)?[^\s/:@]*:)[^\s/]*@/i
+const MASKED_PASSWORD = '•••'
 
 /** «Gmail» or «роутер» are names, not sites: a host needs a dot (domain, IPv4), IPv6 or localhost. */
 function isPlausibleHost(hostname: string): boolean {
@@ -43,4 +46,9 @@ export function buildEntryLink(url: string | undefined): EntryLink | null {
   if (!parsed || !SAFE_PROTOCOLS.has(parsed.protocol)) return null
   if (hasCredentials(parsed) || !isPlausibleHost(parsed.hostname)) return null
   return { href: parsed.href, host: parsed.host }
+}
+
+/** A password typed into the address is shown and searched as «•••», like any other secret. */
+export function maskUrlPassword(url: string): string {
+  return url.replace(URL_PASSWORD_PATTERN, `$1${MASKED_PASSWORD}@`)
 }

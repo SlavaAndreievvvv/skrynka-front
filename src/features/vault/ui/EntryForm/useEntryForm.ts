@@ -76,7 +76,7 @@ export const useEntryForm = ({ entry, onDone }: EntryFormOptions) => {
 
   const saveDraft = async () => {
     if (entry) {
-      await updateEntry(entry.id, draft)
+      await updateEntry(entry, draft)
       return
     }
     await createEntry(draft)

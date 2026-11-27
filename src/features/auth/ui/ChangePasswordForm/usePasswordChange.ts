@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { validatePasswordChangeForm } from '#core/session/index.ts'
+import { withLocaleLocked } from '#i18n/index.ts'
 import type { PasswordChangeSession } from '../../entities/authTypes.ts'
 import { useAuthSubmit } from '../../hooks/useAuthSubmit.ts'
 import { useFieldValidation } from '../../hooks/useFieldValidation.ts'
@@ -20,7 +21,10 @@ export const usePasswordChange = (session: PasswordChangeSession) => {
     if (!validation.validateAllFields(form)) return
 
     const { currentPassword, newPassword } = readPasswordChangeForm(new FormData(form))
-    const isSuccess = await submit(() => session.changeMasterPassword(currentPassword, newPassword))
+    // A language switch would remount the form and hide the result of the change.
+    const isSuccess = await withLocaleLocked(() =>
+      submit(() => session.changeMasterPassword(currentPassword, newPassword)),
+    )
     if (isSuccess) {
       setIsChanged(true)
       return

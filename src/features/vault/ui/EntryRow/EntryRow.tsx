@@ -1,7 +1,7 @@
 import { clsx } from 'clsx'
 import { useId } from 'react'
 import { CLIPBOARD_CLEAR_MS } from '#core/clipboard/index.ts'
-import { buildEntryLink, type VaultEntry } from '#core/vault/index.ts'
+import { buildEntryLink, maskUrlPassword, type VaultEntry } from '#core/vault/index.ts'
 import { getMessages } from '#i18n/index.ts'
 import { Button } from '#ui/Button/index.ts'
 import { Dialog } from '#ui/Dialog/index.ts'
@@ -100,7 +100,7 @@ export const EntryRow = ({ entry }: EntryRowProps) => {
           {!entryLink && entry.url && (
             <span className={styles.website}>
               <Icon name="globe" />
-              <span className={styles.loginText}>{entry.url}</span>
+              <span className={styles.loginText}>{maskUrlPassword(entry.url)}</span>
             </span>
           )}
         </div>

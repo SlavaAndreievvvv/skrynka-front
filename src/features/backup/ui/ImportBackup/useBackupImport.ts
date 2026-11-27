@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { BackupPasswordError, MAX_BACKUP_BYTES, parseBackup, type VaultBackup } from '#core/vault/index.ts'
-import { getErrorMessage, getMessages } from '#i18n/index.ts'
+import { getErrorMessage, getMessages, withLocaleLocked } from '#i18n/index.ts'
 import type { BackupSource, ImportStep } from '../../entities/backupTypes.ts'
 
 const BYTES_PER_MEGABYTE = 1024 * 1024
@@ -15,7 +15,9 @@ export const useBackupImport = (backupSource: BackupSource) => {
     setStep({ kind: 'checking', backup })
     setErrorMessage(undefined)
     try {
-      setStep({ kind: 'ready', plan: await backupSource.prepareImport(backup, password) })
+      // A language switch would remount this section mid-check (and mid-import below).
+      const plan = await withLocaleLocked(() => backupSource.prepareImport(backup, password))
+      setStep({ kind: 'ready', plan })
     } catch (error) {
       setErrorMessage(getErrorMessage(error))
       // A wrong password keeps the user on the password step; anything else starts over.
@@ -54,8 +56,8 @@ export const useBackupImport = (backupSource: BackupSource) => {
     setStep({ kind: 'importing', plan, importedCount: 0 })
     setErrorMessage(undefined)
     try {
-      const importedCount = await backupSource.importBackup(plan, (count) =>
-        setStep({ kind: 'importing', plan, importedCount: count }),
+      const importedCount = await withLocaleLocked(() =>
+        backupSource.importBackup(plan, (count) => setStep({ kind: 'importing', plan, importedCount: count })),
       )
       setStep({ kind: 'done', importedCount })
     } catch (error) {
