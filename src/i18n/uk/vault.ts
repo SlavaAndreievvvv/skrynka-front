@@ -8,20 +8,16 @@ export const vault = {
   entryFieldNames: {
     name: 'Назва',
     label: 'Тип',
-    username: 'Логін',
     url: 'Адреса сайту',
-    value: 'Значення',
     note: 'Нотатка',
-  },
-  /** The main value is named after the entry's type (see core getEntryTemplate). */
-  valueLabels: {
-    value: 'Значення',
-    password: 'Пароль',
-    cardNumber: 'Номер картки',
-    privateKey: 'Приватний ключ',
   },
   /** Names a template gives to new fields; stored as typed text, so they do not follow a language switch. */
   templateFieldNames: {
+    value: 'Значення',
+    login: 'Логін',
+    password: 'Пароль',
+    cardNumber: 'Номер картки',
+    privateKey: 'Приватний ключ',
     cardholder: 'Власник',
     expiry: 'Термін дії',
     cvv: 'CVV',
@@ -33,12 +29,12 @@ export const vault = {
   fieldsTitle: 'Поля',
   fieldNameLabel: 'Назва поля',
   fieldValueLabel: 'Значення',
-  secretFieldLabel: 'Приховувати значення',
+  generateFieldButton: 'Згенерувати пароль',
   addFieldButton: 'Додати поле',
   removeFieldButton: 'Видалити поле',
   pasteEnvButton: 'Вставити .env',
   pasteEnvLabel: 'Вміст файлу .env',
-  pasteEnvHint: 'Кожен рядок KEY=value стане окремим секретним полем; поле з такою самою назвою буде замінено.',
+  pasteEnvHint: 'Кожен рядок KEY=value стане окремим полем; поле з такою самою назвою буде замінено.',
   applyEnvButton: 'Додати змінні',
   envNothingFound: 'Не знайдено жодного рядка KEY=value.',
   copyFieldButton: (fieldName: string) => `Копіювати «${fieldName}»`,
@@ -56,7 +52,7 @@ export const vault = {
     `Не вдалося розшифрувати: ${entryCount}. Решта записів доступна.`,
 
   searchLabel: 'Пошук',
-  searchPlaceholder: 'Назва, тип, логін, сайт або нотатка',
+  searchPlaceholder: 'Назва, тип, сайт, нотатка або назва поля',
   labelFilterName: 'Фільтр за типом',
   allLabels: 'Усі',
 
@@ -78,7 +74,6 @@ export const vault = {
   createTitle: 'Новий запис',
   editTitle: 'Редагувати запис',
   labelHint: 'Оберіть зі списку або введіть свій тип.',
-  revealToEdit: 'Показати, щоб змінити',
   saveButton: 'Зберегти',
   saveBusy: 'Шифруємо…',
 

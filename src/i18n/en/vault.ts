@@ -5,18 +5,15 @@ export const vault: Messages['vault'] = {
   entryFieldNames: {
     name: 'Name',
     label: 'Type',
-    username: 'Username',
     url: 'Website',
-    value: 'Value',
     note: 'Note',
   },
-  valueLabels: {
+  templateFieldNames: {
     value: 'Value',
+    login: 'Username',
     password: 'Password',
     cardNumber: 'Card number',
     privateKey: 'Private key',
-  },
-  templateFieldNames: {
     cardholder: 'Cardholder',
     expiry: 'Expiry date',
     cvv: 'CVV',
@@ -28,12 +25,12 @@ export const vault: Messages['vault'] = {
   fieldsTitle: 'Fields',
   fieldNameLabel: 'Field name',
   fieldValueLabel: 'Value',
-  secretFieldLabel: 'Hide the value',
+  generateFieldButton: 'Generate a password',
   addFieldButton: 'Add field',
   removeFieldButton: 'Remove field',
   pasteEnvButton: 'Paste .env',
   pasteEnvLabel: '.env file contents',
-  pasteEnvHint: 'Each KEY=value line becomes a separate secret field; a field with the same name is replaced.',
+  pasteEnvHint: 'Each KEY=value line becomes a separate field; a field with the same name is replaced.',
   applyEnvButton: 'Add variables',
   envNothingFound: 'No KEY=value lines found.',
   copyFieldButton: (fieldName: string) => `Copy “${fieldName}”`,
@@ -51,7 +48,7 @@ export const vault: Messages['vault'] = {
     `Could not decrypt: ${entryCount}. The other entries are available.`,
 
   searchLabel: 'Search',
-  searchPlaceholder: 'Name, type, username, website or note',
+  searchPlaceholder: 'Name, type, website, note or field name',
   labelFilterName: 'Filter by type',
   allLabels: 'All',
 
@@ -73,7 +70,6 @@ export const vault: Messages['vault'] = {
   createTitle: 'New entry',
   editTitle: 'Edit entry',
   labelHint: 'Pick one from the list or type your own.',
-  revealToEdit: 'Show to edit',
   saveButton: 'Save',
   saveBusy: 'Encrypting…',
 

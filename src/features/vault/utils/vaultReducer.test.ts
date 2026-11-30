@@ -10,7 +10,7 @@ import {
 } from './vaultReducer.ts'
 
 function buildEntry(id: string, name: string, label: string): VaultEntry {
-  return { id, name, label, value: `value-${id}`, createdAt: `2026-11-0${id}T00:00:00.000Z`, updatedAt: '' }
+  return { id, name, label, fields: [{ name: 'Значення', value: `value-${id}` }], createdAt: `2026-11-0${id}T00:00:00.000Z`, updatedAt: '' }
 }
 
 const mail = buildEntry('1', 'Пошта', 'password')

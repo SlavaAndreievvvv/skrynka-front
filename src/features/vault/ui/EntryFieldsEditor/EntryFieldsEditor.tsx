@@ -6,6 +6,7 @@ import { IconButton } from '#ui/IconButton/index.ts'
 import { TextArea } from '#ui/TextArea/index.ts'
 import { VisuallyHidden } from '#ui/VisuallyHidden/index.ts'
 import type { CustomFieldRowState, CustomFieldsEditor } from '../../entities/vaultTypes.ts'
+import { PasswordGenerator } from '../PasswordGenerator/index.ts'
 import { useEntryFieldsEditor } from './useEntryFieldsEditor.ts'
 import styles from './EntryFieldsEditor.module.css'
 
@@ -18,8 +19,8 @@ interface EntryFieldsEditorProps {
 }
 
 /**
- * The user's own rows of the «Поля» list, styled like the built-in ones: the name sits where a label
- * would, the value under it. No `type="password"` inputs: a password manager would treat the dialog as a
+ * The entry's fields: the name sits where a label would, the value under it; each row can generate a password.
+ * Every value is a secret: a saved one shows dots until revealed. No `type="password"` inputs: a password manager would treat the dialog as a
  * sign-in form (autofill the master password, offer to "update" it with a CVV). A masked row shows dots.
  */
 export const EntryFieldsEditor = ({ editor }: EntryFieldsEditorProps) => {
@@ -31,7 +32,7 @@ export const EntryFieldsEditor = ({ editor }: EntryFieldsEditorProps) => {
       <FormError message={editor.listError} />
       {editor.rows.map((row) => {
         const rowState = editor.rowStates.get(row.rowId) ?? NO_ROW_STATE
-        const isMasked = row.isSecret && view.isRowMasked(row.rowId)
+        const isMasked = view.isRowMasked(row.rowId)
         const nameErrorId = `field-name-error-${row.rowId}`
         return (
           <div key={row.rowId} className={styles.row} onBlur={() => editor.blurRow(row.rowId)}>
@@ -50,20 +51,18 @@ export const EntryFieldsEditor = ({ editor }: EntryFieldsEditorProps) => {
                 />
               </label>
               <div className={styles.tools}>
-                {row.isSecret && (
-                  <IconButton
-                    icon={isMasked ? 'eye' : 'eyeOff'}
-                    label={isMasked ? text.showValue : text.hideValue}
-                    size="sm"
-                    onClick={() => view.toggleRowMask(row.rowId)}
-                  />
-                )}
                 <IconButton
-                  icon={row.isSecret ? 'lock' : 'unlock'}
-                  label={text.secretFieldLabel}
+                  icon={isMasked ? 'eye' : 'eyeOff'}
+                  label={isMasked ? text.showValue : text.hideValue}
                   size="sm"
-                  aria-pressed={row.isSecret}
-                  onClick={() => editor.changeRow(row.rowId, { isSecret: !row.isSecret })}
+                  onClick={() => view.toggleRowMask(row.rowId)}
+                />
+                <IconButton
+                  icon="key"
+                  label={text.generateFieldButton}
+                  size="sm"
+                  aria-expanded={view.isGeneratorOpen(row.rowId)}
+                  onClick={() => view.toggleGenerator(row.rowId)}
                 />
                 <IconButton
                   icon="trash"
@@ -91,7 +90,7 @@ export const EntryFieldsEditor = ({ editor }: EntryFieldsEditorProps) => {
                 isLabelHidden
                 name={`field-value-${row.rowId}`}
                 rows={VALUE_ROWS}
-                isMonospace={row.isSecret}
+                isMonospace
                 autoComplete="off"
                 autoCapitalize="off"
                 spellCheck={false}
@@ -99,6 +98,9 @@ export const EntryFieldsEditor = ({ editor }: EntryFieldsEditorProps) => {
                 error={rowState.valueError}
                 onChange={(event) => editor.changeRow(row.rowId, { value: event.target.value })}
               />
+            )}
+            {view.isGeneratorOpen(row.rowId) && (
+              <PasswordGenerator onGenerate={(password) => view.applyGeneratedPassword(row.rowId, password)} />
             )}
           </div>
         )

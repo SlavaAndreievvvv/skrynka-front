@@ -13,7 +13,13 @@ import {
 import { StaleImportError } from '../errors/backupErrors.ts'
 import { mapVaultError } from '../errors/mapVaultError.ts'
 import { EntryTooLargeError, UnreadableEntryError } from '../errors/vaultErrors.ts'
-import { parseEntryData, readPreservedFields, toEntryPlaintext, toVaultEntry } from '../mappers/entryMapper.ts'
+import {
+  parseEntryData,
+  readPreservedFields,
+  toEntryPlaintext,
+  toVaultEntry,
+  type LegacyFieldNames,
+} from '../mappers/entryMapper.ts'
 import { readBackupContents } from './backupReader.ts'
 
 /** The slices of the api client and session the vault needs (easy to fake). */
@@ -23,6 +29,8 @@ export type VaultSession = Pick<Session, 'encrypt' | 'decrypt' | 'getSnapshot'>
 export interface VaultDeps {
   api: VaultApi
   session: VaultSession
+  /** Names for the fields of pre-fields entries, read at load time (the interface language may change). */
+  getLegacyFieldNames: () => LegacyFieldNames
   /** Injectable clock for the backup timestamp. */
   now?: () => Date
 }
@@ -69,7 +77,7 @@ interface EncryptedDraft {
 }
 
 /** Stateless; plaintext reaches the API only as session.encrypt output. */
-export function createVault({ api, session, now = () => new Date() }: VaultDeps): Vault {
+export function createVault({ api, session, getLegacyFieldNames, now = () => new Date() }: VaultDeps): Vault {
   async function requestApi<T>(request: () => Promise<T>): Promise<T> {
     try {
       return await request()
@@ -99,7 +107,7 @@ export function createVault({ api, session, now = () => new Date() }: VaultDeps)
   async function decryptRecord(record: EntryRecord): Promise<VaultEntry | null> {
     try {
       const decrypted = await session.decrypt(record)
-      return toVaultEntry(record, parseEntryData(decrypted), readPreservedFields(decrypted))
+      return toVaultEntry(record, parseEntryData(decrypted, getLegacyFieldNames()), readPreservedFields(decrypted))
     } catch (error) {
       const isUnreadable = error instanceof DecryptionError || error instanceof UnreadableEntryError
       if (!isUnreadable) throw error
@@ -150,7 +158,7 @@ export function createVault({ api, session, now = () => new Date() }: VaultDeps)
 
     async prepareImport(backup, password) {
       const { kdf } = getOpenSnapshot()
-      const contents = await readBackupContents({ backup, session, password })
+      const contents = await readBackupContents({ backup, session, password, legacyFieldNames: getLegacyFieldNames() })
       const { entries: existingEntries } = await loadEntries()
       const { newEntries, duplicateCount } = findNewEntries(contents.entries, existingEntries)
       const payloads: EntryPayload[] = []

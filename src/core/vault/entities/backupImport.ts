@@ -23,15 +23,8 @@ export function isSameKdf(backup: VaultBackup, currentKdf: KdfParams): boolean {
 }
 
 function buildEntryFingerprint(entryData: VaultEntryData): string {
-  return JSON.stringify([
-    entryData.name,
-    entryData.label,
-    entryData.value,
-    entryData.note ?? '',
-    entryData.username ?? '',
-    entryData.url ?? '',
-    entryData.fields ?? [],
-  ])
+  const fields = entryData.fields.map((field) => [field.name, field.value])
+  return JSON.stringify([entryData.name, entryData.label, entryData.url ?? '', entryData.note ?? '', fields])
 }
 
 /** Skips entries identical to one in the vault or earlier in the file: re-importing adds nothing. */

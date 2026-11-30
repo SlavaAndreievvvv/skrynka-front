@@ -13,15 +13,14 @@ export function toCustomFieldRows(fields: readonly CustomField[], createRowId: R
 /** Back to fields: the row id goes, a newer version's `extra` stays. */
 export function toCustomFields(rows: readonly CustomFieldRow[]): CustomField[] {
   return rows.map((row) => {
-    const field: CustomField = { name: row.name, value: row.value, isSecret: row.isSecret }
+    const field: CustomField = { name: row.name, value: row.value }
     if (row.extra) field.extra = row.extra
     return field
   })
 }
 
-/** A new row starts secret: hiding is the safe default, one click on the lock opens it. */
 export function addEmptyRow(rows: readonly CustomFieldRow[], rowId: number): CustomFieldRow[] {
-  return [...rows, { rowId, name: '', value: '', isSecret: true }]
+  return [...rows, { rowId, name: '', value: '' }]
 }
 
 export function updateRow(rows: readonly CustomFieldRow[], rowId: number, patch: CustomFieldPatch): CustomFieldRow[] {
@@ -32,18 +31,13 @@ export function removeRow(rows: readonly CustomFieldRow[], rowId: number): Custo
   return rows.filter((row) => row.rowId !== rowId)
 }
 
-/** The empty slots a template offers (card: holder, expiry, CVV, PIN), named in the current language. */
+/** The empty slots a template offers (card: number, holder, expiry, CVV, PIN), named in the current language. */
 export function buildTemplateRows(
   template: EntryTemplate,
   fieldNames: Readonly<Record<TemplateFieldKey, string>>,
   createRowId: RowIdFactory,
 ): CustomFieldRow[] {
-  return template.fields.map((field) => ({
-    rowId: createRowId(),
-    name: fieldNames[field.key],
-    value: '',
-    isSecret: field.isSecret,
-  }))
+  return template.fields.map((fieldKey) => ({ rowId: createRowId(), name: fieldNames[fieldKey], value: '' }))
 }
 
 export interface TemplateSwitch {
@@ -59,7 +53,7 @@ export interface TemplateSwitch {
  */
 export function canSwitchTemplateRows({ rows, previousTemplate, nextTemplate, fieldNames }: TemplateSwitch): boolean {
   if (previousTemplate === nextTemplate) return false
-  const slotNames = previousTemplate.fields.map((field) => fieldNames[field.key])
+  const slotNames = previousTemplate.fields.map((fieldKey) => fieldNames[fieldKey])
   return rows.length === slotNames.length && rows.every((row, index) => row.value === '' && row.name === slotNames[index])
 }
 
@@ -72,7 +66,7 @@ export function mergeEnvRows(
   const envValues = new Map(envFields.map((field) => [field.name, field.value]))
   const merged = rows.map((row) => {
     const envValue = envValues.get(row.name.trim())
-    return envValue === undefined ? row : { ...row, value: envValue, isSecret: true }
+    return envValue === undefined ? row : { ...row, value: envValue }
   })
   const existingNames = new Set(rows.map((row) => row.name.trim()))
   const added = envFields.filter((field) => !existingNames.has(field.name))

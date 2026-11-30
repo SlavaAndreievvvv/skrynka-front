@@ -21,6 +21,8 @@ import { BackupPasswordError, createVault, EntryNotFoundError } from '#core/vaul
 import { createCookieJarFetch } from './cookieJarFetch.ts'
 import { createRequestProbe } from './requestProbe.ts'
 
+const getLegacyFieldNames = () => ({ username: 'Username', value: 'Value' })
+
 const BASE_URL = process.env.SKRYNKA_API_URL ?? 'http://127.0.0.1:3000/api'
 
 async function isBackendUp(): Promise<boolean> {
@@ -107,8 +109,8 @@ describe('full flow against a running backend', {
   })
 
   it('vault: create → load → update → export → remove, with no plaintext on the wire', async () => {
-    const vault = createVault({ api, session })
-    const draft = { name: 'VAULT-NAME', label: 'api-key', value: 'VAULT-SECRET 🔑', note: 'VAULT-NOTE' }
+    const vault = createVault({ api, session, getLegacyFieldNames })
+    const draft = { name: 'VAULT-NAME', label: 'api-key', fields: [{ name: 'Key', value: 'VAULT-SECRET 🔑' }], note: 'VAULT-NOTE' }
 
     const created = await vault.create(draft)
     const updated = await vault.update(created.id, { ...draft, note: 'VAULT-NOTE-v2' })
@@ -127,8 +129,8 @@ describe('full flow against a running backend', {
   })
 
   it('master-password change: data re-encrypted, old password and other devices stop working', async () => {
-    const vault = createVault({ api, session })
-    const created = await vault.create({ name: 'PW-NAME', label: 'password', value: 'PW-SECRET 🔐' })
+    const vault = createVault({ api, session, getLegacyFieldNames })
+    const created = await vault.create({ name: 'PW-NAME', label: 'password', fields: [{ name: 'Пароль', value: 'PW-SECRET 🔐' }] })
 
     const otherApi = createApiClient({ fetch: createCookieJarFetch().fetch, baseUrl: BASE_URL })
     const otherDevice = createSession(otherApi)
@@ -138,7 +140,7 @@ describe('full flow against a running backend', {
 
     // This tab goes on with the new key; nothing was lost.
     const { entries, unreadableCount } = await vault.load()
-    assert.deepEqual(entries.map((entry) => entry.value), ['PW-SECRET 🔐'])
+    assert.deepEqual(entries.map((entry) => entry.fields[0]?.value), ['PW-SECRET 🔐'])
     assert.equal(unreadableCount, 0)
 
     // The other device still holds the old key: its next request ends its session.
@@ -156,8 +158,8 @@ describe('full flow against a running backend', {
 
   it('backup import: restores deleted entries; a backup from before a password change opens with the old password', async () => {
     const latestPassword = 'integration LATEST master password'
-    const vault = createVault({ api, session })
-    const created = await vault.create({ name: 'BK-NAME', label: 'token', value: 'BK-SECRET 🔑', note: 'BK-NOTE' })
+    const vault = createVault({ api, session, getLegacyFieldNames })
+    const created = await vault.create({ name: 'BK-NAME', label: 'token', fields: [{ name: 'Token', value: 'BK-SECRET 🔑' }], note: 'BK-NOTE' })
     const backup = await vault.exportBackup()
 
     // Same key: no password needed; a deleted entry comes back, a second import adds nothing.
@@ -167,8 +169,8 @@ describe('full flow against a running backend', {
     assert.equal((await vault.prepareImport(backup, null)).duplicateCount, 1)
     const [restored] = (await vault.load()).entries
     assert.deepEqual(
-      { name: restored.name, label: restored.label, value: restored.value, note: restored.note },
-      { name: 'BK-NAME', label: 'token', value: 'BK-SECRET 🔑', note: 'BK-NOTE' },
+      { name: restored.name, label: restored.label, fields: restored.fields, note: restored.note },
+      { name: 'BK-NAME', label: 'token', fields: [{ name: 'Token', value: 'BK-SECRET 🔑' }], note: 'BK-NOTE' },
     )
 
     // After a password change the old backup needs the password it was made with.
@@ -180,7 +182,7 @@ describe('full flow against a running backend', {
     assert.doesNotMatch(JSON.stringify(plan), /BK-/)
     assert.equal(await vault.importBackup(plan), 1)
     const { entries, unreadableCount } = await vault.load()
-    assert.deepEqual(entries.map((entry) => entry.value), ['BK-SECRET 🔑'])
+    assert.deepEqual(entries.map((entry) => entry.fields[0]?.value), ['BK-SECRET 🔑'])
     assert.equal(unreadableCount, 0)
 
     await vault.remove(entries[0].id)

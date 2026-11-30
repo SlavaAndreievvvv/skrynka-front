@@ -65,7 +65,7 @@ function readEnvValue(lines: readonly string[], lineIndex: number, rawValue: str
 }
 
 /**
- * `.env` text → secret custom fields: `KEY=value`, `export KEY=…`, quotes, `#` comments, blank lines.
+ * `.env` text → fields: `KEY=value`, `export KEY=…`, quotes, `#` comments, blank lines.
  * A repeated key keeps its first position and its last value (as dotenv does). Lines without `=` are skipped.
  */
 export function parseEnvFile(envText: string): CustomField[] {
@@ -79,7 +79,7 @@ export function parseEnvFile(envText: string): CustomField[] {
     valuesByName.set(line.slice(0, separatorIndex).trim(), envValue.value)
     lineIndex = envValue.lastLineIndex
   }
-  return [...valuesByName].map(([name, value]) => ({ name, value, isSecret: true }))
+  return [...valuesByName].map(([name, value]) => ({ name, value }))
 }
 
 /** Plain when safe, else in the first quote the value does not contain (literal, line breaks kept as is). */

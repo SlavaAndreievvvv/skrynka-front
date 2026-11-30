@@ -1,36 +1,35 @@
 import {
+  getEntryTemplate,
   InvalidEntryError,
   SUGGESTED_LABELS,
   type EntryField,
   type EntryProblems,
   type InvalidEntryProblem,
+  type TemplateFieldKey,
   type VaultEntry,
   type VaultEntryData,
 } from '#core/vault/index.ts'
 import { getErrorMessage } from '#i18n/index.ts'
 import type { EntryDraft, EntryFormErrors } from '../entities/vaultTypes.ts'
-import { toCustomFieldRows, toCustomFields, type RowIdFactory } from './customFieldRows.ts'
+import { buildTemplateRows, toCustomFieldRows, toCustomFields, type RowIdFactory } from './customFieldRows.ts'
 
-export const EMPTY_ENTRY_DRAFT: EntryDraft = Object.freeze({
-  name: '',
-  label: '',
-  username: '',
-  url: '',
-  value: '',
-  note: '',
-  fields: [],
-})
+export interface DraftSource {
+  createRowId: RowIdFactory
+  /** A new entry starts with the fields of a type-less entry (a single «Значення»), named in this language. */
+  templateFieldNames: Readonly<Record<TemplateFieldKey, string>>
+}
 
-export function buildEntryDraft(entry: VaultEntry | null, createRowId: RowIdFactory): EntryDraft {
-  if (!entry) return EMPTY_ENTRY_DRAFT
+export function buildEntryDraft(entry: VaultEntry | null, { createRowId, templateFieldNames }: DraftSource): EntryDraft {
+  if (!entry) {
+    const fields = buildTemplateRows(getEntryTemplate(''), templateFieldNames, createRowId)
+    return { name: '', label: '', url: '', note: '', fields }
+  }
   return {
     name: entry.name,
     label: entry.label,
-    username: entry.username ?? '',
     url: entry.url ?? '',
-    value: entry.value,
     note: entry.note ?? '',
-    fields: toCustomFieldRows(entry.fields ?? [], createRowId),
+    fields: toCustomFieldRows(entry.fields, createRowId),
   }
 }
 

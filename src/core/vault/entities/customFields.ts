@@ -1,11 +1,12 @@
 import type { CustomFieldLocation, InvalidEntryProblem } from '../errors/invalidEntryError.ts'
 
-/** An extra field of an entry (card CVV, an env variable …). Lives inside the encrypted entry. */
+/**
+ * A field of an entry (login, password, CVV, an env variable …) — the entry's content is a list of these.
+ * Every value is a secret: hidden until revealed, never searchable, copied through the clearing clipboard.
+ */
 export interface CustomField {
   name: string
   value: string
-  /** Hidden by default, not searchable, copied through the clearing clipboard. */
-  isSecret: boolean
   /** Properties a newer app version added to this field: re-encrypted untouched, never shown. */
   extra?: Readonly<Record<string, unknown>>
 }
@@ -28,13 +29,11 @@ function isFilledField(field: CustomField): boolean {
 
 /** Trims names, keeps values byte-for-byte, drops rows without a value. */
 export function normalizeCustomFields(fields: readonly CustomField[]): CustomField[] {
-  return fields
-    .filter(isFilledField)
-    .map((field) => {
-      const normalized: CustomField = { name: field.name.trim(), value: field.value, isSecret: field.isSecret }
-      if (field.extra) normalized.extra = field.extra
-      return normalized
-    })
+  return fields.filter(isFilledField).map((field) => {
+    const normalized: CustomField = { name: field.name.trim(), value: field.value }
+    if (field.extra) normalized.extra = field.extra
+    return normalized
+  })
 }
 
 function findRowProblems(field: CustomField, index: number): CustomFieldProblem[] {

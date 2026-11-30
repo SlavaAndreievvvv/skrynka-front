@@ -1,7 +1,7 @@
 import { getMessages } from '#i18n/index.ts'
 import { Icon } from '#ui/Icon/index.ts'
 import { VisuallyHidden } from '#ui/VisuallyHidden/index.ts'
-import { buildEntryWebsite } from '../../utils/entryDisplayRows.ts'
+import { buildEntryWebsite } from '../../utils/entryWebsite.ts'
 import styles from './EntryWebsite.module.css'
 
 interface EntryWebsiteProps {

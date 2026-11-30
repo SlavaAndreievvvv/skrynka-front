@@ -1,4 +1,4 @@
-/* Out of sight, still read aloud; other modules reuse it with `composes`. */
+/* Out of sight, still read aloud. Reuse the component, not the class (`composes` trips a PostCSS warning). */
 .visuallyHidden {
   position: absolute;
   width: 1px;

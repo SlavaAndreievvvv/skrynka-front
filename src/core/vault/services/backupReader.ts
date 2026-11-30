@@ -7,7 +7,12 @@ import { validateEntryData, type StoredEntryData } from '../entities/vaultEntry.
 import { BackupPasswordError, InvalidBackupError } from '../errors/backupErrors.ts'
 import { InvalidEntryError } from '../errors/invalidEntryError.ts'
 import { UnreadableEntryError } from '../errors/vaultErrors.ts'
-import { parseEntryData, readPreservedFields, toStoredEntryData } from '../mappers/entryMapper.ts'
+import {
+  parseEntryData,
+  readPreservedFields,
+  toStoredEntryData,
+  type LegacyFieldNames,
+} from '../mappers/entryMapper.ts'
 import type { VaultSession } from './vault.ts'
 
 export interface BackupReadOptions {
@@ -15,6 +20,8 @@ export interface BackupReadOptions {
   session: VaultSession
   /** The password the backup was made with; `null` when it uses the current key. */
   password: string | null
+  /** A backup may predate fields: its `username` / `value` become fields with these names. */
+  legacyFieldNames: LegacyFieldNames
 }
 
 export interface BackupContents {
@@ -64,7 +71,7 @@ export async function readBackupContents(options: BackupReadOptions): Promise<Ba
   for (const record of options.backup.entries) {
     try {
       const decrypted = await decrypt(record)
-      entries.push(toStoredEntryData(validateEntryData(parseEntryData(decrypted)), readPreservedFields(decrypted)))
+      entries.push(toStoredEntryData(validateEntryData(parseEntryData(decrypted, options.legacyFieldNames)), readPreservedFields(decrypted)))
     } catch (error) {
       if (error instanceof DecryptionError) undecryptableCount++
       else if (error instanceof UnreadableEntryError || error instanceof InvalidEntryError) invalidCount++

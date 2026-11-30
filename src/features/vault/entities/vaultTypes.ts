@@ -71,7 +71,7 @@ export interface CustomFieldsEditor {
   rows: CustomFieldRow[]
   /** Live errors by row id, only for rows the user has left. */
   rowStates: ReadonlyMap<number, CustomFieldRowState>
-  /** The list as a whole (none filled for `env`, too many). */
+  /** The list as a whole (nothing filled in, too many). */
   listError?: string
   addRow(): void
   changeRow(rowId: number, patch: Partial<CustomField>): void

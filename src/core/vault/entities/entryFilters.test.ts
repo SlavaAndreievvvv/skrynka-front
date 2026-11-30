@@ -8,7 +8,7 @@ function buildEntry(name: string, overrides: Partial<VaultEntry> = {}): VaultEnt
     id: name,
     name,
     label: 'password',
-    value: `secret-of-${name}`,
+    fields: [{ name: 'Пароль', value: `secret-of-${name}` }],
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '2026-01-01T00:00:00.000Z',
     ...overrides,
@@ -17,8 +17,8 @@ function buildEntry(name: string, overrides: Partial<VaultEntry> = {}): VaultEnt
 
 const vaultEntries = [
   buildEntry('Gmail', { note: 'Особиста пошта' }),
-  buildEntry('GitHub', { label: 'token', username: 'octo-cat', url: 'https://github.com/login' }),
-  buildEntry('Сервер', { label: 'ssh-key', value: 'ssh-ed25519 AAAA' }),
+  buildEntry('GitHub', { label: 'token', url: 'https://github.com/login' }),
+  buildEntry('Сервер', { label: 'ssh-key', fields: [{ name: 'Приватний ключ', value: 'ssh-ed25519 AAAA' }] }),
 ]
 
 const namesOf = (entries: VaultEntry[]) => entries.map((entry) => entry.name)
@@ -35,21 +35,20 @@ describe('filterEntries', () => {
     assert.deepEqual(namesOf(filterEntries(vaultEntries, { query: '  СЕРВ ', label: null })), ['Сервер'])
   })
 
-  it('searches username and website too', () => {
-    assert.deepEqual(namesOf(filterEntries(vaultEntries, { query: 'octo', label: null })), ['GitHub'])
+  it('searches the website too', () => {
     assert.deepEqual(namesOf(filterEntries(vaultEntries, { query: 'github.com', label: null })), ['GitHub'])
   })
 
-  it('searches custom field names and non-secret values, never secret values', () => {
+  it('searches field names, never field values (every value is a secret)', () => {
     const card = buildEntry('Картка', {
       label: 'card',
       fields: [
-        { name: 'Власник', value: 'IVAN PETRENKO', isSecret: false },
-        { name: 'CVV', value: '987', isSecret: true },
+        { name: 'Власник', value: 'IVAN PETRENKO' },
+        { name: 'CVV', value: '987' },
       ],
     })
-    assert.deepEqual(namesOf(filterEntries([card], { query: 'petrenko', label: null })), ['Картка'])
     assert.deepEqual(namesOf(filterEntries([card], { query: 'cvv', label: null })), ['Картка'])
+    assert.deepEqual(filterEntries([card], { query: 'petrenko', label: null }), [])
     assert.deepEqual(filterEntries([card], { query: '987', label: null }), [])
   })
 
@@ -59,7 +58,7 @@ describe('filterEntries', () => {
     assert.deepEqual(namesOf(filterEntries([router], { query: '192.168', label: null })), ['Роутер'])
   })
 
-  it('never matches on the secret value', () => {
+  it('never matches on a field value', () => {
     assert.deepEqual(filterEntries(vaultEntries, { query: 'secret-of', label: null }), [])
     assert.deepEqual(filterEntries(vaultEntries, { query: 'ed25519', label: null }), [])
   })

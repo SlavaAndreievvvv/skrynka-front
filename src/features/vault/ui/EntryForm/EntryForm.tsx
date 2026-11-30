@@ -8,8 +8,6 @@ import { FormError } from '#ui/FormError/index.ts'
 import { TextArea } from '#ui/TextArea/index.ts'
 import { TextField } from '#ui/TextField/index.ts'
 import { EntryFieldsEditor } from '../EntryFieldsEditor/index.ts'
-import { EntryValueInput } from '../EntryValueInput/index.ts'
-import { PasswordGenerator } from '../PasswordGenerator/index.ts'
 import { useEntryForm } from './useEntryForm.ts'
 import styles from './EntryForm.module.css'
 
@@ -20,7 +18,7 @@ interface EntryFormProps {
   onDone: () => void
 }
 
-/** Values reach the server only encrypted (vault.create/update). */
+/** Name, type + website, the fields (the secrets), note. Values reach the server only encrypted (vault.create/update). */
 export const EntryForm = ({ entry, onDone }: EntryFormProps) => {
   const form = useEntryForm({ entry, onDone })
   const labelListId = useId()
@@ -79,38 +77,6 @@ export const EntryForm = ({ entry, onDone }: EntryFormProps) => {
         </div>
         <fieldset className={styles.fields}>
           <legend className={styles.fieldsTitle}>{text.fieldsTitle}</legend>
-          {/* autoComplete="off": the browser must not fill in the owner's own sign-in here. */}
-          {form.builtInFields.has('username') && (
-            <TextField
-              label={fieldNames.username}
-              name="username"
-              autoComplete="off"
-              autoCapitalize="off"
-              spellCheck={false}
-              value={draft.username}
-              error={fieldStates.username.error}
-              isValid={fieldStates.username.isValid}
-              onChange={form.handleFieldChange('username')}
-              onBlur={form.handleFieldBlur('username')}
-            />
-          )}
-          {form.builtInFields.has('value') && (
-            <EntryValueInput
-              label={form.valueLabel}
-              valueKind={form.valueKind}
-              value={draft.value}
-              error={fieldStates.value.error}
-              isValid={fieldStates.value.isValid}
-              isShown={form.isValueShown}
-              canHide={form.canHideValue}
-              focusTarget={form.valueFocusTarget}
-              onChange={form.handleFieldChange('value')}
-              onBlur={form.handleFieldBlur('value')}
-              onReveal={form.revealValue}
-              onHide={form.hideValue}
-            />
-          )}
-          {form.canGeneratePassword && <PasswordGenerator onGenerate={form.applyGeneratedPassword} />}
           <EntryFieldsEditor editor={form.fieldsEditor} />
         </fieldset>
         <TextArea
