@@ -6,10 +6,10 @@ import { IconButton } from '#ui/IconButton/index.ts'
 import { TextArea } from '#ui/TextArea/index.ts'
 import styles from './EntryValueInput.module.css'
 
-/** A card number fits one row, a private key needs room. A textarea everywhere: it keeps line breaks. */
+/** A password or card number fits one row, a private key needs room. A textarea everywhere: it keeps line breaks. */
 const ROWS_BY_KIND: Readonly<Record<EntryValueKind, number>> = {
   value: 3,
-  password: 3,
+  password: 1,
   cardNumber: 1,
   privateKey: 6,
 }

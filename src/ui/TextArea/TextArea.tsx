@@ -10,6 +10,8 @@ interface TextAreaProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>
   isValid?: boolean
   hint?: string
   isMonospace?: boolean
+  /** For screen readers only, when something visible already names the field (a custom field's name). */
+  isLabelHidden?: boolean
 }
 
 export const TextArea = ({
@@ -19,6 +21,7 @@ export const TextArea = ({
   isValid = false,
   hint,
   isMonospace = false,
+  isLabelHidden = false,
   className,
   ...textareaAttributes
 }: TextAreaProps) => {
@@ -31,7 +34,7 @@ export const TextArea = ({
   const fieldClassName = clsx(styles.field, error && styles.hasError, !error && isValid && styles.isValid)
   return (
     <div className={fieldClassName}>
-      <label className={styles.label} htmlFor={textareaId}>
+      <label className={clsx(styles.label, isLabelHidden && styles.visuallyHidden)} htmlFor={textareaId}>
         {label}
       </label>
       <textarea

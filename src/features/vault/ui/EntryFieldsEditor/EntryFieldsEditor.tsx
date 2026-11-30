@@ -2,9 +2,9 @@ import { getMessages } from '#i18n/index.ts'
 import { Button } from '#ui/Button/index.ts'
 import { Checkbox } from '#ui/Checkbox/index.ts'
 import { FormError } from '#ui/FormError/index.ts'
+import { Icon } from '#ui/Icon/index.ts'
 import { IconButton } from '#ui/IconButton/index.ts'
 import { TextArea } from '#ui/TextArea/index.ts'
-import { TextField } from '#ui/TextField/index.ts'
 import type { CustomFieldRowState, CustomFieldsEditor } from '../../entities/vaultTypes.ts'
 import { useEntryFieldsEditor } from './useEntryFieldsEditor.ts'
 import styles from './EntryFieldsEditor.module.css'
@@ -18,7 +18,8 @@ interface EntryFieldsEditorProps {
 }
 
 /**
- * Extra fields of an entry. No `type="password"` inputs: a password manager would treat the dialog as a
+ * The user's own rows of the «Поля» list, styled like the built-in ones: the name sits where a label
+ * would, the value under it. No `type="password"` inputs: a password manager would treat the dialog as a
  * sign-in form (autofill the master password, offer to "update" it with a CVV). A masked row shows dots.
  */
 export const EntryFieldsEditor = ({ editor }: EntryFieldsEditorProps) => {
@@ -26,74 +27,76 @@ export const EntryFieldsEditor = ({ editor }: EntryFieldsEditorProps) => {
   const text = getMessages().vault
 
   return (
-    <fieldset className={styles.editor}>
-      <legend className={styles.title}>{text.fieldsTitle}</legend>
+    <>
       <FormError message={editor.listError} />
-      {editor.rows.length > 0 && (
-        <ul className={styles.rows}>
-          {editor.rows.map((row) => {
-            const rowState = editor.rowStates.get(row.rowId) ?? NO_ROW_STATE
-            const isMasked = row.isSecret && view.isRowMasked(row.rowId)
-            return (
-              <li key={row.rowId} className={styles.row} onBlur={() => editor.blurRow(row.rowId)}>
-                <TextField
-                  label={text.fieldNameLabel}
-                  name={`field-name-${row.rowId}`}
-                  autoComplete="off"
-                  value={row.name}
-                  error={rowState.nameError}
-                  onChange={(event) => editor.changeRow(row.rowId, { name: event.target.value })}
-                />
-                {isMasked ? (
-                  <div className={styles.maskedValue}>
-                    <span className={styles.label}>{text.fieldValueLabel}</span>
-                    <span className={styles.masked}>{text.hiddenValue}</span>
-                  </div>
-                ) : (
-                  <TextArea
-                    label={text.fieldValueLabel}
-                    name={`field-value-${row.rowId}`}
-                    rows={VALUE_ROWS}
-                    isMonospace={row.isSecret}
-                    autoComplete="off"
-                    autoCapitalize="off"
-                    spellCheck={false}
-                    value={row.value}
-                    error={rowState.valueError}
-                    onChange={(event) => editor.changeRow(row.rowId, { value: event.target.value })}
+      {editor.rows.map((row) => {
+        const rowState = editor.rowStates.get(row.rowId) ?? NO_ROW_STATE
+        const isMasked = row.isSecret && view.isRowMasked(row.rowId)
+        const nameErrorId = `field-name-error-${row.rowId}`
+        return (
+          <div key={row.rowId} className={styles.row} onBlur={() => editor.blurRow(row.rowId)}>
+            <div className={styles.head}>
+              <input
+                className={styles.name}
+                name={`field-name-${row.rowId}`}
+                aria-label={text.fieldNameLabel}
+                placeholder={text.fieldNameLabel}
+                autoComplete="off"
+                value={row.name}
+                aria-invalid={rowState.nameError ? true : undefined}
+                aria-describedby={rowState.nameError ? nameErrorId : undefined}
+                onChange={(event) => editor.changeRow(row.rowId, { name: event.target.value })}
+              />
+              <div className={styles.tools}>
+                {row.isSecret && (
+                  <IconButton
+                    icon={isMasked ? 'eye' : 'eyeOff'}
+                    label={isMasked ? text.showValue : text.hideValue}
+                    size="sm"
+                    onClick={() => view.toggleRowMask(row.rowId)}
                   />
                 )}
-                <div className={styles.rowActions}>
-                  {row.isSecret && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      icon={isMasked ? 'eye' : 'eyeOff'}
-                      reservedLabel={isMasked ? text.hideValue : text.showValue}
-                      onClick={() => view.toggleRowMask(row.rowId)}
-                    >
-                      {isMasked ? text.showValue : text.hideValue}
-                    </Button>
-                  )}
-                  <Checkbox
-                    label={text.secretFieldLabel}
-                    name={`field-secret-${row.rowId}`}
-                    checked={row.isSecret}
-                    onChange={(event) => editor.changeRow(row.rowId, { isSecret: event.target.checked })}
-                  />
-                  <IconButton
-                    icon="trash"
-                    label={text.removeFieldButton}
-                    size="sm"
-                    tone="danger"
-                    onClick={() => editor.removeRow(row.rowId)}
-                  />
-                </div>
-              </li>
-            )
-          })}
-        </ul>
-      )}
+                <Checkbox
+                  label={text.secretFieldLabel}
+                  name={`field-secret-${row.rowId}`}
+                  checked={row.isSecret}
+                  onChange={(event) => editor.changeRow(row.rowId, { isSecret: event.target.checked })}
+                />
+                <IconButton
+                  icon="trash"
+                  label={text.removeFieldButton}
+                  size="sm"
+                  tone="danger"
+                  onClick={() => editor.removeRow(row.rowId)}
+                />
+              </div>
+            </div>
+            {rowState.nameError && (
+              <p id={nameErrorId} className={styles.error}>
+                <Icon name="alert" />
+                {rowState.nameError}
+              </p>
+            )}
+            {isMasked ? (
+              <span className={styles.masked}>{text.hiddenValue}</span>
+            ) : (
+              <TextArea
+                label={row.name || text.fieldValueLabel}
+                isLabelHidden
+                name={`field-value-${row.rowId}`}
+                rows={VALUE_ROWS}
+                isMonospace={row.isSecret}
+                autoComplete="off"
+                autoCapitalize="off"
+                spellCheck={false}
+                value={row.value}
+                error={rowState.valueError}
+                onChange={(event) => editor.changeRow(row.rowId, { value: event.target.value })}
+              />
+            )}
+          </div>
+        )
+      })}
       <div className={styles.actions}>
         <Button variant="ghost" size="sm" icon="plus" onClick={editor.addRow}>
           {text.addFieldButton}
@@ -122,6 +125,6 @@ export const EntryFieldsEditor = ({ editor }: EntryFieldsEditorProps) => {
           </Button>
         </div>
       )}
-    </fieldset>
+    </>
   )
 }

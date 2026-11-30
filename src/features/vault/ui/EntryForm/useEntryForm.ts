@@ -1,5 +1,11 @@
 import { useMemo, useState, type ChangeEvent, type FormEvent } from 'react'
-import { findEntryProblems, getEntryTemplate, type EntryField, type VaultEntry } from '#core/vault/index.ts'
+import {
+  findEntryProblems,
+  getBuiltInFields,
+  getEntryTemplate,
+  type EntryField,
+  type VaultEntry,
+} from '#core/vault/index.ts'
 import { getEntryProblemMessage, getMessages } from '#i18n/index.ts'
 import type { EntryDraft, EntryFormErrors } from '../../entities/vaultTypes.ts'
 import { useVault } from '../../hooks/useVault.ts'
@@ -54,6 +60,7 @@ export const useEntryForm = ({ entry, onDone }: EntryFormOptions) => {
     listError,
   })
   const hasProblems = Object.keys(problems).length > 0 || fields.hasRowProblems
+  const builtInFields = new Set(getBuiltInFields(draft))
 
   const getFieldState = (field: EntryField) => {
     const feedback = getEntryFieldFeedback({ field, draft, problems, touchedFields })
@@ -151,9 +158,9 @@ export const useEntryForm = ({ entry, onDone }: EntryFormOptions) => {
     fieldsEditor: fields.editor,
     valueKind: template.valueKind,
     valueLabel,
-    // A type without a main value (env) hides it — unless something was typed there before the switch.
-    hasValueField: template.valueKind !== null || draft.value !== '',
-    canGeneratePassword: template.valueKind === 'password' || template.valueKind === 'value',
+    // Rows by type (a card has no username or website); a filled one stays whatever the type becomes.
+    builtInFields,
+    canGeneratePassword: builtInFields.has('value') && (template.valueKind === 'password' || template.valueKind === 'value'),
     // A value with an error stays visible: the user has to see what to fix.
     isValueShown: isValueRevealed || hasValueError,
     canHideValue: !hasValueError,

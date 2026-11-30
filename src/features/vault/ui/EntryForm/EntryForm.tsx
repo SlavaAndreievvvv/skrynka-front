@@ -59,52 +59,59 @@ export const EntryForm = ({ entry, onDone }: EntryFormProps) => {
             <option key={label} value={label} />
           ))}
         </datalist>
-        {/* autoComplete="off": the browser must not fill in the owner's own sign-in here. */}
-        <TextField
-          label={fieldNames.username}
-          name="username"
-          autoComplete="off"
-          autoCapitalize="off"
-          spellCheck={false}
-          value={draft.username}
-          error={fieldStates.username.error}
-          isValid={fieldStates.username.isValid}
-          onChange={form.handleFieldChange('username')}
-          onBlur={form.handleFieldBlur('username')}
-        />
-        <TextField
-          label={fieldNames.url}
-          name="url"
-          type="url"
-          inputMode="url"
-          autoComplete="off"
-          autoCapitalize="off"
-          spellCheck={false}
-          placeholder={text.urlPlaceholder}
-          value={draft.url}
-          error={fieldStates.url.error}
-          isValid={fieldStates.url.isValid}
-          onChange={form.handleFieldChange('url')}
-          onBlur={form.handleFieldBlur('url')}
-        />
-        {form.hasValueField && (
-          <EntryValueInput
-            label={form.valueLabel}
-            valueKind={form.valueKind}
-            value={draft.value}
-            error={fieldStates.value.error}
-            isValid={fieldStates.value.isValid}
-            isShown={form.isValueShown}
-            canHide={form.canHideValue}
-            focusTarget={form.valueFocusTarget}
-            onChange={form.handleFieldChange('value')}
-            onBlur={form.handleFieldBlur('value')}
-            onReveal={form.revealValue}
-            onHide={form.hideValue}
-          />
-        )}
-        {form.canGeneratePassword && <PasswordGenerator onGenerate={form.applyGeneratedPassword} />}
-        <EntryFieldsEditor editor={form.fieldsEditor} />
+        <fieldset className={styles.fields}>
+          <legend className={styles.fieldsTitle}>{text.fieldsTitle}</legend>
+          {/* autoComplete="off": the browser must not fill in the owner's own sign-in here. */}
+          {form.builtInFields.has('username') && (
+            <TextField
+              label={fieldNames.username}
+              name="username"
+              autoComplete="off"
+              autoCapitalize="off"
+              spellCheck={false}
+              value={draft.username}
+              error={fieldStates.username.error}
+              isValid={fieldStates.username.isValid}
+              onChange={form.handleFieldChange('username')}
+              onBlur={form.handleFieldBlur('username')}
+            />
+          )}
+          {form.builtInFields.has('value') && (
+            <EntryValueInput
+              label={form.valueLabel}
+              valueKind={form.valueKind}
+              value={draft.value}
+              error={fieldStates.value.error}
+              isValid={fieldStates.value.isValid}
+              isShown={form.isValueShown}
+              canHide={form.canHideValue}
+              focusTarget={form.valueFocusTarget}
+              onChange={form.handleFieldChange('value')}
+              onBlur={form.handleFieldBlur('value')}
+              onReveal={form.revealValue}
+              onHide={form.hideValue}
+            />
+          )}
+          {form.canGeneratePassword && <PasswordGenerator onGenerate={form.applyGeneratedPassword} />}
+          {form.builtInFields.has('url') && (
+            <TextField
+              label={fieldNames.url}
+              name="url"
+              type="url"
+              inputMode="url"
+              autoComplete="off"
+              autoCapitalize="off"
+              spellCheck={false}
+              placeholder={text.urlPlaceholder}
+              value={draft.url}
+              error={fieldStates.url.error}
+              isValid={fieldStates.url.isValid}
+              onChange={form.handleFieldChange('url')}
+              onBlur={form.handleFieldBlur('url')}
+            />
+          )}
+          <EntryFieldsEditor editor={form.fieldsEditor} />
+        </fieldset>
         <TextArea
           label={fieldNames.note}
           name="note"

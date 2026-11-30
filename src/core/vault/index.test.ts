@@ -24,6 +24,7 @@ describe('core/vault public API', () => {
       'filterEntries',
       'findCustomFieldProblems',
       'findEntryProblems',
+      'getBuiltInFields',
       'getEntryTemplate',
       'getUsedLabels',
       'maskCardNumber',

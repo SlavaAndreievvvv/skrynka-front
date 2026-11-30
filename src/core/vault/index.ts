@@ -14,7 +14,9 @@ export {
   type CustomFieldProblem,
 } from './entities/customFields.ts'
 export {
+  getBuiltInFields,
   getEntryTemplate,
+  type BuiltInField,
   type EntryTemplate,
   type EntryValueKind,
   type TemplateFieldKey,
