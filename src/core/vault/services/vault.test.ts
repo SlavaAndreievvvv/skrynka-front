@@ -6,6 +6,7 @@ import { createFakeSessionApi } from '#core/session/testing/fakeSessionApi.ts'
 import { InvalidEntryError } from '../errors/invalidEntryError.ts'
 import { EntryNotFoundError, EntryTooLargeError, TooManyRequestsError } from '../errors/vaultErrors.ts'
 import { createFakeVaultApi } from '../testing/fakeVaultApi.ts'
+import { TEST_FIELD_NAMES } from '../testing/templateFieldNames.ts'
 import { createVault } from './vault.ts'
 
 const EMAIL = 'user@example.com'
@@ -16,8 +17,9 @@ const SECRET_DRAFT = {
   fields: [{ name: 'PLAIN-FIELD', value: 'PLAIN-VALUE-🔐' }],
   note: 'PLAIN-NOTE',
 }
-const LEGACY_NAMES = { username: 'Логін', value: 'Значення' }
-const getLegacyFieldNames = () => LEGACY_NAMES
+const getTemplateFieldNames = () => TEST_FIELD_NAMES
+/** Every saved entry carries `value: ''` for readers of the previous format. */
+const stored = (plaintext: object) => ({ ...plaintext, value: '' })
 
 describe('createVault', () => {
   let session: Session
@@ -30,7 +32,7 @@ describe('createVault', () => {
 
   function setup() {
     const fakeApi = createFakeVaultApi()
-    const vault = createVault({ api: fakeApi.api, session, getLegacyFieldNames, now: () => EXPORTED_AT })
+    const vault = createVault({ api: fakeApi.api, session, getTemplateFieldNames, now: () => EXPORTED_AT })
     return { vault, fakeApi }
   }
 
@@ -41,7 +43,7 @@ describe('createVault', () => {
     assert.equal(entry.name, 'PLAIN-NAME')
     assert.equal(fakeApi.receivedPayloads.length, 1)
     assert.doesNotMatch(JSON.stringify([...fakeApi.records.values()]), /PLAIN-/)
-    assert.deepEqual(await session.decrypt(fakeApi.receivedPayloads[0]), SECRET_DRAFT)
+    assert.deepEqual(await session.decrypt(fakeApi.receivedPayloads[0]), stored(SECRET_DRAFT))
   })
 
   it('load decrypts every entry', async () => {
@@ -85,9 +87,9 @@ describe('createVault', () => {
     assert.deepEqual(loaded.preservedFields, { totp: 'JBSWY3DP' })
     const updated = await vault.update(loaded.id, { ...SECRET_DRAFT, url: '' }, loaded.preservedFields)
 
-    const stored = fakeApi.records.get('newer')
-    assert.ok(stored)
-    assert.deepEqual(await session.decrypt(stored), { ...SECRET_DRAFT, totp: 'JBSWY3DP' })
+    const storedRecord = fakeApi.records.get('newer')
+    assert.ok(storedRecord)
+    assert.deepEqual(await session.decrypt(storedRecord), stored({ ...SECRET_DRAFT, totp: 'JBSWY3DP' }))
     assert.deepEqual(updated.preservedFields, { totp: 'JBSWY3DP' })
   })
 
@@ -100,9 +102,9 @@ describe('createVault', () => {
     const [loaded] = (await vault.load()).entries
     assert.ok(loaded)
     await vault.update(loaded.id, { ...loaded, note: 'edited' }, loaded.preservedFields)
-    const stored = fakeApi.records.get('newer-field')
-    assert.ok(stored)
-    assert.deepEqual(await session.decrypt(stored), { ...SECRET_DRAFT, note: 'edited', fields })
+    const storedRecord = fakeApi.records.get('newer-field')
+    assert.ok(storedRecord)
+    assert.deepEqual(await session.decrypt(storedRecord), stored({ ...SECRET_DRAFT, note: 'edited', fields }))
   })
 
   it('an entry of the pre-fields format loads with its username and value as fields', async () => {
@@ -112,7 +114,7 @@ describe('createVault', () => {
     const [loaded] = (await vault.load()).entries
     assert.deepEqual(loaded?.fields, [
       { name: 'Логін', value: 'me' },
-      { name: 'Значення', value: 's3cret' },
+      { name: 'Пароль', value: 's3cret' },
     ])
   })
 
@@ -156,7 +158,7 @@ describe('createVault', () => {
   it('a locked session cannot read, write or export', async () => {
     const lockedSession = createSession(createFakeSessionApi().api)
     const fakeApi = createFakeVaultApi()
-    const vault = createVault({ api: fakeApi.api, session: lockedSession, getLegacyFieldNames })
+    const vault = createVault({ api: fakeApi.api, session: lockedSession, getTemplateFieldNames })
     fakeApi.records.set('x', { id: 'x', ...V.entry, createdAt: '', updatedAt: '' })
 
     await assert.rejects(vault.load(), SessionLockedError)

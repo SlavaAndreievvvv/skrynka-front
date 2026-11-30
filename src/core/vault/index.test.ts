@@ -26,6 +26,7 @@ describe('core/vault public API', () => {
       'findEntryProblems',
       'getEntryTemplate',
       'getUsedLabels',
+      'isEnvLabel',
       'maskUrlPassword',
       'parseBackup',
       'parseEnvFile',

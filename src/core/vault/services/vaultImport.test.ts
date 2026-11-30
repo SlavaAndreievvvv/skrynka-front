@@ -7,6 +7,7 @@ import { createFakeSessionApi } from '#core/session/testing/fakeSessionApi.ts'
 import { buildBackup, type VaultBackup } from '../entities/vaultBackup.ts'
 import { BackupPasswordError, InvalidBackupError, StaleImportError } from '../errors/backupErrors.ts'
 import { createFakeVaultApi } from '../testing/fakeVaultApi.ts'
+import { TEST_FIELD_NAMES } from '../testing/templateFieldNames.ts'
 import { createVault } from './vault.ts'
 
 const EMAIL = 'user@example.com'
@@ -47,7 +48,7 @@ describe('vault backup import', () => {
     const vault = createVault({
       api: fakeApi.api,
       session,
-      getLegacyFieldNames: () => ({ username: 'Логін', value: 'Значення' }),
+      getTemplateFieldNames: () => TEST_FIELD_NAMES,
     })
     return { vault, fakeApi }
   }
@@ -70,7 +71,7 @@ describe('vault backup import', () => {
     await vault.importBackup(await vault.prepareImport(backup, null))
     const [imported] = [...fakeApi.records.values()]
     assert.ok(imported)
-    assert.deepEqual(await session.decrypt(imported), newerPlaintext)
+    assert.deepEqual(await session.decrypt(imported), { ...newerPlaintext, value: '' })
   })
 
   it('a backup of the pre-fields format (value, username) imports as fields', async () => {
@@ -89,9 +90,10 @@ describe('vault backup import', () => {
       name: 'Old mail',
       label: 'password',
       note: 'n',
+      value: '',
       fields: [
         { name: 'Логін', value: 'me' },
-        { name: 'Значення', value: 'old-s3cret' },
+        { name: 'Пароль', value: 'old-s3cret' },
       ],
     })
   })
@@ -137,7 +139,7 @@ describe('vault backup import', () => {
     const plan = await vault.prepareImport(oldBackup, OLD_PASSWORD)
     await vault.importBackup(plan)
     const restored = await Promise.all(fakeApi.receivedPayloads.map((payload) => session.decrypt(payload)))
-    assert.deepEqual(restored, DRAFTS)
+    assert.deepEqual(restored, DRAFTS.map((draft) => ({ ...draft, value: '' })))
     assert.doesNotMatch(JSON.stringify(fakeApi.receivedPayloads), /PLAIN-|the password before/)
   })
 

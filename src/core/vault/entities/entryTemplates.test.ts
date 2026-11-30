@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { SUGGESTED_LABELS } from './entryLabels.ts'
-import { getEntryTemplate } from './entryTemplates.ts'
+import { getEntryTemplate, getLegacyValueKey, isEnvLabel } from './entryTemplates.ts'
 
 describe('getEntryTemplate', () => {
   it('a type gives a new entry its named fields', () => {
@@ -26,5 +26,22 @@ describe('getEntryTemplate', () => {
     for (const label of ['password', 'card', 'wifi', 'ssh-key', 'env']) {
       assert.ok(SUGGESTED_LABELS.some((suggested) => suggested === label), label)
     }
+  })
+})
+
+describe('isEnvLabel / getLegacyValueKey', () => {
+  it('recognises env the same way templates match a type', () => {
+    assert.equal(isEnvLabel(' ENV '), true)
+    assert.equal(isEnvLabel('envelope'), false)
+  })
+
+  it('names the old single value by type, «value» for any other', () => {
+    assert.deepEqual(['password', 'wifi', 'card', 'ssh-key', 'api-key'].map(getLegacyValueKey), [
+      'password',
+      'password',
+      'cardNumber',
+      'privateKey',
+      'value',
+    ])
   })
 })

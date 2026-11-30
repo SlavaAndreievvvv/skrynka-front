@@ -25,7 +25,7 @@ export const useEntryFieldsEditor = (editor: CustomFieldsEditor) => {
     setPasteError(undefined)
   }
 
-  // The pasted secrets leave this state as soon as they became rows.
+  // The pasted secrets leave this state as soon as they became rows; the rows show what was just pasted.
   const applyEnvText = () => {
     if (!editor.pasteEnv(envText)) {
       setPasteError(getMessages().vault.envNothingFound)
@@ -33,6 +33,7 @@ export const useEntryFieldsEditor = (editor: CustomFieldsEditor) => {
     }
     setEnvText('')
     setIsPasteOpen(false)
+    setMaskedRowIds(new Set())
   }
 
   const toggleRowMask = (rowId: number) => {

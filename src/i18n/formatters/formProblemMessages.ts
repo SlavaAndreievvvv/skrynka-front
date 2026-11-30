@@ -22,26 +22,19 @@ export function getFormProblemMessage(problem: CredentialsFormProblem | undefine
   return messageByProblem[problem]
 }
 
-/** The custom field list as a whole: none filled in for a type without a main value, or too many rows. */
+/** The field list as a whole: nothing filled in, or too many rows. */
 function getFieldListProblemMessage(problem: InvalidEntryProblem): string {
   const { errors } = getMessages()
   if (problem === 'too-many') return errors.fieldsTooMany(CUSTOM_FIELD_LIMITS.count)
   return errors.fieldsRequired
 }
 
-/**
- * `fieldName` overrides the generic name: the main value is called «Пароль», «Номер картки» … by the entry type.
- */
-export function getEntryProblemMessage(
-  field: EntryField | 'fields',
-  problem: InvalidEntryProblem,
-  fieldName?: string,
-): string {
+export function getEntryProblemMessage(field: EntryField | 'fields', problem: InvalidEntryProblem): string {
   if (field === 'fields') return getFieldListProblemMessage(problem)
   const messages = getMessages()
-  const shownName = fieldName ?? messages.vault.entryFieldNames[field]
-  if (problem === 'required') return messages.errors.entryFieldRequired(shownName)
-  return messages.errors.entryFieldTooLong(shownName, ENTRY_FIELD_LIMITS[field])
+  const fieldName = messages.vault.entryFieldNames[field]
+  if (problem === 'required') return messages.errors.entryFieldRequired(fieldName)
+  return messages.errors.entryFieldTooLong(fieldName, ENTRY_FIELD_LIMITS[field])
 }
 
 /** One row of the custom fields: its name or its value. */

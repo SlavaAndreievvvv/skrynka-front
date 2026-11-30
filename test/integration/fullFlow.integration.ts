@@ -20,8 +20,9 @@ import { AccountExistsError, createSession, InvalidCredentialsError } from '#cor
 import { BackupPasswordError, createVault, EntryNotFoundError } from '#core/vault/index.ts'
 import { createCookieJarFetch } from './cookieJarFetch.ts'
 import { createRequestProbe } from './requestProbe.ts'
+import { TEST_FIELD_NAMES } from '#core/vault/testing/templateFieldNames.ts'
 
-const getLegacyFieldNames = () => ({ username: 'Username', value: 'Value' })
+const getTemplateFieldNames = () => TEST_FIELD_NAMES
 
 const BASE_URL = process.env.SKRYNKA_API_URL ?? 'http://127.0.0.1:3000/api'
 
@@ -109,7 +110,7 @@ describe('full flow against a running backend', {
   })
 
   it('vault: create → load → update → export → remove, with no plaintext on the wire', async () => {
-    const vault = createVault({ api, session, getLegacyFieldNames })
+    const vault = createVault({ api, session, getTemplateFieldNames })
     const draft = { name: 'VAULT-NAME', label: 'api-key', fields: [{ name: 'Key', value: 'VAULT-SECRET 🔑' }], note: 'VAULT-NOTE' }
 
     const created = await vault.create(draft)
@@ -129,7 +130,7 @@ describe('full flow against a running backend', {
   })
 
   it('master-password change: data re-encrypted, old password and other devices stop working', async () => {
-    const vault = createVault({ api, session, getLegacyFieldNames })
+    const vault = createVault({ api, session, getTemplateFieldNames })
     const created = await vault.create({ name: 'PW-NAME', label: 'password', fields: [{ name: 'Пароль', value: 'PW-SECRET 🔐' }] })
 
     const otherApi = createApiClient({ fetch: createCookieJarFetch().fetch, baseUrl: BASE_URL })
@@ -158,7 +159,7 @@ describe('full flow against a running backend', {
 
   it('backup import: restores deleted entries; a backup from before a password change opens with the old password', async () => {
     const latestPassword = 'integration LATEST master password'
-    const vault = createVault({ api, session, getLegacyFieldNames })
+    const vault = createVault({ api, session, getTemplateFieldNames })
     const created = await vault.create({ name: 'BK-NAME', label: 'token', fields: [{ name: 'Token', value: 'BK-SECRET 🔑' }], note: 'BK-NOTE' })
     const backup = await vault.exportBackup()
 

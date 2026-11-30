@@ -61,7 +61,7 @@ export const OPTIONAL_ENTRY_FIELDS: readonly OptionalEntryField[] = ['url', 'not
 
 /**
  * Every top-level key this version understands; anything else is preserved as is.
- * `value` and `username` are the pre-fields format: read as fields (entryMapper), never written again.
+ * `value` and `username` are the pre-fields format: read as fields (entryMapper); `value` is written as ''.
  */
 export const KNOWN_ENTRY_FIELDS: ReadonlySet<string> = new Set<string>([
   'name',

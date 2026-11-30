@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { UnreadableEntryError } from '../errors/vaultErrors.ts'
+import { TEST_FIELD_NAMES } from '../testing/templateFieldNames.ts'
 import { parseEntryData, readPreservedFields, toEntryPlaintext, toVaultEntry } from './entryMapper.ts'
 
-const LEGACY_NAMES = { username: 'Логін', value: 'Значення' }
+
 const ENTRY_DATA = { name: 'Gmail', label: 'password', fields: [{ name: 'Пароль', value: 's3cret' }] }
-const parse = (decrypted: unknown) => parseEntryData(decrypted, LEGACY_NAMES)
+const parse = (decrypted: unknown) => parseEntryData(decrypted, TEST_FIELD_NAMES)
 
 describe('parseEntryData', () => {
   it('accepts a valid shape, with or without website and note, and drops unknown top-level fields', () => {
@@ -14,7 +15,7 @@ describe('parseEntryData', () => {
     assert.deepEqual(parse({ ...ENTRY_DATA, extra: true }), ENTRY_DATA)
   })
 
-  it('reads the pre-fields format: username and value become the first fields (an old backup)', () => {
+  it('reads the pre-fields format: username and value become the first fields, named by type (an old backup)', () => {
     const legacy = { name: 'Gmail', label: 'password', username: 'me@example.com', value: 's3cret', note: 'n' }
     assert.deepEqual(parse(legacy), {
       name: 'Gmail',
@@ -22,9 +23,11 @@ describe('parseEntryData', () => {
       note: 'n',
       fields: [
         { name: 'Логін', value: 'me@example.com' },
-        { name: 'Значення', value: 's3cret' },
+        { name: 'Пароль', value: 's3cret' },
       ],
     })
+    assert.equal(parse({ name: 'Key', label: 'ssh-key', value: 'k' }).fields[0]?.name, 'Приватний ключ')
+    assert.equal(parse({ name: 'API', label: 'api-key', value: 'k' }).fields[0]?.name, 'Значення')
     assert.deepEqual(parse({ name: 'Env', label: 'env', value: '', fields: [{ name: 'A', value: '1' }] }).fields, [
       { name: 'A', value: '1' },
     ])
@@ -63,8 +66,15 @@ describe('toEntryPlaintext', () => {
     assert.deepEqual(toEntryPlaintext({ ...ENTRY_DATA, fields }, { folder: 'Work', name: 'ignored' }), {
       folder: 'Work',
       ...ENTRY_DATA,
+      value: '',
       fields: [{ kind: 'totp', name: 'OTP', value: 'JBSW' }],
     })
+  })
+
+  it('writes an empty value, so a reader of the previous format still parses the entry; it reads back the same', () => {
+    const plaintext = toEntryPlaintext(ENTRY_DATA)
+    assert.equal(plaintext.value, '')
+    assert.deepEqual(parse(plaintext), ENTRY_DATA)
   })
 })
 

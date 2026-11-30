@@ -11,7 +11,8 @@ import { useEntryFieldsEditor } from './useEntryFieldsEditor.ts'
 import styles from './EntryFieldsEditor.module.css'
 
 const ENV_ROWS = 5
-const VALUE_ROWS = 1
+/** A value grows with its lines (a private key) up to this; one line by default. */
+const MAX_VALUE_ROWS = 8
 const NO_ROW_STATE: CustomFieldRowState = {}
 
 interface EntryFieldsEditorProps {
@@ -19,9 +20,9 @@ interface EntryFieldsEditorProps {
 }
 
 /**
- * The entry's fields: the name sits where a label would, the value under it; each row can generate a password.
- * Every value is a secret: a saved one shows dots until revealed. No `type="password"` inputs: a password manager would treat the dialog as a
- * sign-in form (autofill the master password, offer to "update" it with a CVV). A masked row shows dots.
+ * The entry's fields: the name sits where a label would, the value under it, a password generator per row.
+ * Every value is a secret: a saved one shows dots until revealed — never in a `type="password"` input (a password
+ * manager would treat the dialog as a sign-in form: autofill the master password, "update" it with a CVV).
  */
 export const EntryFieldsEditor = ({ editor }: EntryFieldsEditorProps) => {
   const view = useEntryFieldsEditor(editor)
@@ -32,7 +33,9 @@ export const EntryFieldsEditor = ({ editor }: EntryFieldsEditorProps) => {
       <FormError message={editor.listError} />
       {editor.rows.map((row) => {
         const rowState = editor.rowStates.get(row.rowId) ?? NO_ROW_STATE
-        const isMasked = view.isRowMasked(row.rowId)
+        // A value with an error stays visible: the user has to see what to fix.
+        const isMasked = view.isRowMasked(row.rowId) && !rowState.valueError
+        const valueRows = Math.min(MAX_VALUE_ROWS, row.value.split('\n').length)
         const nameErrorId = `field-name-error-${row.rowId}`
         return (
           <div key={row.rowId} className={styles.row} onBlur={() => editor.blurRow(row.rowId)}>
@@ -89,7 +92,7 @@ export const EntryFieldsEditor = ({ editor }: EntryFieldsEditorProps) => {
                 label={row.name || text.fieldValueLabel}
                 isLabelHidden
                 name={`field-value-${row.rowId}`}
-                rows={VALUE_ROWS}
+                rows={valueRows}
                 isMonospace
                 autoComplete="off"
                 autoCapitalize="off"

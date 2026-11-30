@@ -3,6 +3,7 @@ import { DecryptionError } from '#core/crypto/index.ts'
 import { SessionLockedError, type Session } from '#core/session/index.ts'
 import { findNewEntries, isSameKdf, splitIntoBatches } from '../entities/backupImport.ts'
 import { buildBackup, type VaultBackup } from '../entities/vaultBackup.ts'
+import type { TemplateFieldNames } from '../entities/entryTemplates.ts'
 import {
   MAX_CIPHERTEXT_LENGTH,
   validateEntryData,
@@ -18,7 +19,6 @@ import {
   readPreservedFields,
   toEntryPlaintext,
   toVaultEntry,
-  type LegacyFieldNames,
 } from '../mappers/entryMapper.ts'
 import { readBackupContents } from './backupReader.ts'
 
@@ -29,8 +29,8 @@ export type VaultSession = Pick<Session, 'encrypt' | 'decrypt' | 'getSnapshot'>
 export interface VaultDeps {
   api: VaultApi
   session: VaultSession
-  /** Names for the fields of pre-fields entries, read at load time (the interface language may change). */
-  getLegacyFieldNames: () => LegacyFieldNames
+  /** Template field names in the interface language: they name the fields of pre-fields entries on reading. */
+  getTemplateFieldNames: () => TemplateFieldNames
   /** Injectable clock for the backup timestamp. */
   now?: () => Date
 }
@@ -77,7 +77,7 @@ interface EncryptedDraft {
 }
 
 /** Stateless; plaintext reaches the API only as session.encrypt output. */
-export function createVault({ api, session, getLegacyFieldNames, now = () => new Date() }: VaultDeps): Vault {
+export function createVault({ api, session, getTemplateFieldNames, now = () => new Date() }: VaultDeps): Vault {
   async function requestApi<T>(request: () => Promise<T>): Promise<T> {
     try {
       return await request()
@@ -107,7 +107,7 @@ export function createVault({ api, session, getLegacyFieldNames, now = () => new
   async function decryptRecord(record: EntryRecord): Promise<VaultEntry | null> {
     try {
       const decrypted = await session.decrypt(record)
-      return toVaultEntry(record, parseEntryData(decrypted, getLegacyFieldNames()), readPreservedFields(decrypted))
+      return toVaultEntry(record, parseEntryData(decrypted, getTemplateFieldNames()), readPreservedFields(decrypted))
     } catch (error) {
       const isUnreadable = error instanceof DecryptionError || error instanceof UnreadableEntryError
       if (!isUnreadable) throw error
@@ -158,7 +158,7 @@ export function createVault({ api, session, getLegacyFieldNames, now = () => new
 
     async prepareImport(backup, password) {
       const { kdf } = getOpenSnapshot()
-      const contents = await readBackupContents({ backup, session, password, legacyFieldNames: getLegacyFieldNames() })
+      const contents = await readBackupContents({ backup, session, password, fieldNames: getTemplateFieldNames() })
       const { entries: existingEntries } = await loadEntries()
       const { newEntries, duplicateCount } = findNewEntries(contents.entries, existingEntries)
       const payloads: EntryPayload[] = []

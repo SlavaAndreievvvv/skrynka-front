@@ -12,7 +12,13 @@ export {
   type CustomField,
   type CustomFieldProblem,
 } from './entities/customFields.ts'
-export { getEntryTemplate, type EntryTemplate, type TemplateFieldKey } from './entities/entryTemplates.ts'
+export {
+  getEntryTemplate,
+  isEnvLabel,
+  type EntryTemplate,
+  type TemplateFieldKey,
+  type TemplateFieldNames,
+} from './entities/entryTemplates.ts'
 export { buildEnvFile, parseEnvFile } from './mappers/envFile.ts'
 export { SUGGESTED_LABELS } from './entities/entryLabels.ts'
 export { buildEntryLink, maskUrlPassword, type EntryLink } from './entities/entryLink.ts'
@@ -43,7 +49,6 @@ export {
   type InvalidEntryProblem,
 } from './errors/invalidEntryError.ts'
 export { parseBackup } from './mappers/backupMapper.ts'
-export type { LegacyFieldNames } from './mappers/entryMapper.ts'
 export { EntryNotFoundError, EntryTooLargeError, TooManyRequestsError } from './errors/vaultErrors.ts'
 export {
   createVault,

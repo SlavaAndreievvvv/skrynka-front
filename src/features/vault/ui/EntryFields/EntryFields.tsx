@@ -1,11 +1,9 @@
-import { buildEnvFile, type VaultEntry } from '#core/vault/index.ts'
+import { buildEnvFile, isEnvLabel, type VaultEntry } from '#core/vault/index.ts'
 import { getMessages } from '#i18n/index.ts'
 import { Button } from '#ui/Button/index.ts'
 import { IconButton } from '#ui/IconButton/index.ts'
 import { useEntryFields } from './useEntryFields.ts'
 import styles from './EntryFields.module.css'
-
-const ENV_LABEL = 'env'
 
 interface EntryFieldsProps {
   entry: Pick<VaultEntry, 'label' | 'fields'>
@@ -19,7 +17,7 @@ export const EntryFields = ({ entry, onCopy }: EntryFieldsProps) => {
   const text = getMessages().vault
 
   if (entry.fields.length === 0) return null
-  const isEnv = entry.label.trim().toLowerCase() === ENV_LABEL
+  const isEnv = isEnvLabel(entry.label)
   return (
     <div className={styles.fields}>
       <dl className={styles.list}>
