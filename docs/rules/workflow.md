@@ -39,7 +39,7 @@ Every change goes through the same pipeline (the `stage` skill in `.claude/skill
 | `tsc` | types; a missing translation (i18n.md) |
 | `.oxlintrc.json` | style rules (typescript.md) + size limits: file ≤ 200 code lines, function ≤ 140, complexity ≤ 15, nesting ≤ 3 |
 | `test/architecture/dependencyRules.ts` | layer boundaries, `#aliases`, allowed packages |
-| `test/architecture/codeRules.ts` | texts read during render, safe `href`, `noopener`, storage in one place, no HTML injection / `eval` / inline styles / `Math.random` |
+| `test/architecture/codeRules.ts` | texts read during render, safe `href`, `noopener`, password inputs only in credential forms, storage in one place, no HTML injection / `eval` / inline styles / `Math.random` |
 | unit tests | behaviour, security invariants (mutation-checked) |
 | CI | all of the above + `npm audit`, build, integration against the real backend |
 

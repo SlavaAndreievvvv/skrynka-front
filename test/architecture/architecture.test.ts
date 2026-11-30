@@ -123,6 +123,13 @@ describe('code rules: each rule catches its violation', () => {
     ['eval', file('src/core/x/services/x.ts', 'eval(code)'), /HTML injection/],
     ['an inline style', file('src/ui/X/X.tsx', '<div style={{ color: "red" }} />'), /inline styles/],
     ['Math.random', file('src/core/x/services/x.ts', 'const n = Math.random()'), /randomness/],
+    ['a password input in the vault', file('src/features/vault/ui/X/X.tsx', '<input type="password" />'), /password input only/],
+    [
+      'a computed password type',
+      file('src/features/vault/ui/X/X.tsx', "<TextField type={isMasked ? 'password' : 'text'} />"),
+      /password input only/,
+    ],
+    ['PasswordField outside credential forms', file('src/features/vault/ui/X/X.tsx', '<PasswordField label="CVV" />'), /credential forms/],
   ]
 
   for (const [name, sourceFile, expectedRule] of cases) {
@@ -153,6 +160,10 @@ describe('code rules: each rule catches its violation', () => {
         lines('<a', '  rel="noopener noreferrer"', '  onClick={() => track()}', '  target="_blank"', '  href={entryLink.href}', '>'),
       ),
       file('src/core/vault/entities/x.ts', "const SCHEME = 'https://' // not a comment start inside the string"),
+      file('src/ui/PasswordField/PasswordField.tsx', "<TextField type={isVisible ? 'text' : 'password'} />"),
+      file('src/features/auth/ui/LoginForm/LoginForm.tsx', '<PasswordField label="Пароль" autoComplete="current-password" />'),
+      file('src/features/backup/ui/ImportBackup/ImportBackup.tsx', '<PasswordField label="Пароль бекапу" />'),
+      file('src/features/vault/ui/X/X.tsx', 'autoComplete="new-password"'),
     ]
     assert.deepEqual(findCodeViolations(allowed), [])
   })
