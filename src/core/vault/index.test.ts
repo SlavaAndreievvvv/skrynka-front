@@ -22,6 +22,7 @@ describe('core/vault public API', () => {
       'filterEntries',
       'findEntryProblems',
       'getUsedLabels',
+      'maskUrlPassword',
       'parseBackup',
       'serializeBackup',
       'sortEntriesByName',

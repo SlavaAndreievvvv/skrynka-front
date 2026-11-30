@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useReducer, useState } from 'react'
 import { CLIPBOARD_CLEAR_MS } from '#core/clipboard/index.ts'
-import { EntryNotFoundError, type EntryFilter, type VaultEntryData } from '#core/vault/index.ts'
+import { EntryNotFoundError, type EntryFilter, type VaultEntry, type VaultEntryData } from '#core/vault/index.ts'
 import type {
   ClipboardCountdown,
   EntryClipboard,
@@ -61,13 +61,13 @@ export const useVaultState = ({ vault, clipboard }: VaultStateDeps): VaultContex
   )
 
   const updateEntry = useCallback(
-    async (id: string, draft: VaultEntryData) => {
+    async (entry: VaultEntry, draft: VaultEntryData) => {
       try {
-        const entry = await vault.update(id, draft)
-        dispatch({ type: 'entryUpdated', entry })
+        const updatedEntry = await vault.update(entry.id, draft, entry.preservedFields)
+        dispatch({ type: 'entryUpdated', entry: updatedEntry })
       } catch (error) {
         // Deleted in another tab: drop it here too, and still tell the user why the save failed.
-        if (error instanceof EntryNotFoundError) dispatch({ type: 'entryRemoved', id })
+        if (error instanceof EntryNotFoundError) dispatch({ type: 'entryRemoved', id: entry.id })
         throw error
       }
     },

@@ -54,6 +54,21 @@ describe('vault backup import', () => {
     return source.vault.exportBackup()
   }
 
+  it('keeps fields a newer version saved in the backup', async () => {
+    const snapshot = session.getSnapshot()
+    assert.equal(snapshot.status, 'unlocked')
+    if (snapshot.status !== 'unlocked') return
+    const newerPlaintext = { ...DRAFTS[0], totp: 'JBSWY3DP' }
+    const record = { id: 'newer', ...(await session.encrypt(newerPlaintext)), createdAt: '', updatedAt: '' }
+    const backup = buildBackup({ email: EMAIL, kdf: snapshot.kdf, entryRecords: [record], exportedAt: new Date(0) })
+    const { vault, fakeApi } = setup()
+
+    await vault.importBackup(await vault.prepareImport(backup, null))
+    const [imported] = [...fakeApi.records.values()]
+    assert.ok(imported)
+    assert.deepEqual(await session.decrypt(imported), newerPlaintext)
+  })
+
   it('a backup made with the current key needs no password and restores every entry', async () => {
     const backup = await exportDrafts(DRAFTS)
     const { vault, fakeApi } = setup()

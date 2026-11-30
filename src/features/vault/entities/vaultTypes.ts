@@ -38,7 +38,7 @@ export interface VaultContextValue {
   /** Encrypts and stores a new entry. Throws InvalidEntryError, EntryTooLargeError, … */
   createEntry(draft: VaultEntryData): Promise<void>
   /** Throws like createEntry; an entry deleted elsewhere also leaves the list. */
-  updateEntry(id: string, draft: VaultEntryData): Promise<void>
+  updateEntry(entry: VaultEntry, draft: VaultEntryData): Promise<void>
   /** An entry that is already gone counts as removed. */
   removeEntry(id: string): Promise<void>
   /** Rejects when the browser refuses to copy. */

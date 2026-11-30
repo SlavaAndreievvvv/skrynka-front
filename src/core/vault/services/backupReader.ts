@@ -3,11 +3,11 @@ import { DecryptionError, decryptJson, deriveKeys } from '#core/crypto/index.ts'
 import { SessionLockedError } from '#core/session/index.ts'
 import { isSameKdf } from '../entities/backupImport.ts'
 import type { VaultBackup } from '../entities/vaultBackup.ts'
-import { validateEntryData, type VaultEntryData } from '../entities/vaultEntry.ts'
+import { validateEntryData, type StoredEntryData } from '../entities/vaultEntry.ts'
 import { BackupPasswordError, InvalidBackupError } from '../errors/backupErrors.ts'
 import { InvalidEntryError } from '../errors/invalidEntryError.ts'
 import { UnreadableEntryError } from '../errors/vaultErrors.ts'
-import { parseEntryData } from '../mappers/entryMapper.ts'
+import { parseEntryData, readPreservedFields, toStoredEntryData } from '../mappers/entryMapper.ts'
 import type { VaultSession } from './vault.ts'
 
 export interface BackupReadOptions {
@@ -18,8 +18,8 @@ export interface BackupReadOptions {
 }
 
 export interface BackupContents {
-  /** Validated plaintext — in memory only, re-encrypted before anything is sent. */
-  entries: VaultEntryData[]
+  /** Validated plaintext — in memory only, re-encrypted before anything is sent. Fields of a newer version are kept. */
+  entries: StoredEntryData[]
   unreadableCount: number
 }
 
@@ -57,13 +57,14 @@ async function buildBackupDecryptor({ backup, session, password }: BackupReadOpt
 /** Unreadable entries are counted, not imported; a password that opens none is wrong. */
 export async function readBackupContents(options: BackupReadOptions): Promise<BackupContents> {
   const { decrypt, usesCurrentKey } = await buildBackupDecryptor(options)
-  const entries: VaultEntryData[] = []
+  const entries: StoredEntryData[] = []
   let undecryptableCount = 0
   let invalidCount = 0
 
   for (const record of options.backup.entries) {
     try {
-      entries.push(validateEntryData(parseEntryData(await decrypt(record))))
+      const decrypted = await decrypt(record)
+      entries.push(toStoredEntryData(validateEntryData(parseEntryData(decrypted)), readPreservedFields(decrypted)))
     } catch (error) {
       if (error instanceof DecryptionError) undecryptableCount++
       else if (error instanceof UnreadableEntryError || error instanceof InvalidEntryError) invalidCount++

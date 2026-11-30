@@ -10,18 +10,23 @@ export const LanguageSwitcher = () => {
   return (
     <div className={styles.switcher} role="group" aria-label={text.languageLabel}>
       <Icon name="globe" className={styles.icon} />
-      {switcher.languages.map((language) => (
-        <button
-          key={language.locale}
-          type="button"
-          lang={language.locale}
-          className={styles.option}
-          aria-pressed={language.locale === switcher.currentLocale}
-          onClick={() => switcher.selectLanguage(language.locale)}
-        >
-          {language.name}
-        </button>
-      ))}
+      {switcher.languages.map((language) => {
+        const isCurrent = language.locale === switcher.currentLocale
+        return (
+          <button
+            key={language.locale}
+            type="button"
+            lang={language.locale}
+            className={styles.option}
+            aria-pressed={isCurrent}
+            disabled={switcher.isLocked}
+            autoFocus={isCurrent && switcher.shouldFocusCurrent}
+            onClick={() => switcher.selectLanguage(language.locale)}
+          >
+            {language.name}
+          </button>
+        )
+      })}
     </div>
   )
 }

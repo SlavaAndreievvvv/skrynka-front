@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { UnreadableEntryError } from '../errors/vaultErrors.ts'
-import { parseEntryData, toVaultEntry } from './entryMapper.ts'
+import { parseEntryData, readPreservedFields, toVaultEntry } from './entryMapper.ts'
 
 const ENTRY_DATA = { name: 'Gmail', label: 'password', value: 's3cret' }
 
@@ -30,6 +30,14 @@ describe('parseEntryData', () => {
     ]) {
       assert.throws(() => parseEntryData(decrypted), UnreadableEntryError, JSON.stringify(decrypted))
     }
+  })
+})
+
+describe('readPreservedFields', () => {
+  it('keeps only the fields this version does not know', () => {
+    const decrypted = { ...ENTRY_DATA, note: 'n', username: 'me', totp: 'JBSWY3DP', fields: [{ name: 'PIN' }] }
+    assert.deepEqual(readPreservedFields(decrypted), { totp: 'JBSWY3DP', fields: [{ name: 'PIN' }] })
+    assert.deepEqual(readPreservedFields(ENTRY_DATA), {})
   })
 })
 

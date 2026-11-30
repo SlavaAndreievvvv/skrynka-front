@@ -1,11 +1,18 @@
 import type { EntryRecord } from '#core/api/index.ts'
 import { readJsonObject, readOptionalString, readRequiredString } from '#core/common/index.ts'
-import { OPTIONAL_ENTRY_FIELDS, type VaultEntry, type VaultEntryData } from '../entities/vaultEntry.ts'
+import {
+  KNOWN_ENTRY_FIELDS,
+  OPTIONAL_ENTRY_FIELDS,
+  type PreservedEntryFields,
+  type StoredEntryData,
+  type VaultEntry,
+  type VaultEntryData,
+} from '../entities/vaultEntry.ts'
 import { UnreadableEntryError } from '../errors/vaultErrors.ts'
 
 const toUnreadableEntryError = () => new UnreadableEntryError()
 
-/** Boundary: decrypted JSON is checked before it becomes an entry. Unknown fields are dropped. */
+/** Boundary: decrypted JSON is checked before it becomes an entry. Unknown fields: see readPreservedFields. */
 export function parseEntryData(decrypted: unknown): VaultEntryData {
   const json = readJsonObject(decrypted, toUnreadableEntryError)
   const entryData: VaultEntryData = {
@@ -21,11 +28,30 @@ export function parseEntryData(decrypted: unknown): VaultEntryData {
   return entryData
 }
 
-export function toVaultEntry(record: EntryRecord, entryData: VaultEntryData): VaultEntry {
+/**
+ * Fields a newer app version saved: an older tab that edits the entry must not erase them.
+ * They come from our own authenticated ciphertext and are only ever re-encrypted, never shown.
+ */
+export function readPreservedFields(decrypted: unknown): PreservedEntryFields {
+  const json = readJsonObject(decrypted, toUnreadableEntryError)
+  return Object.fromEntries(Object.entries(json).filter(([field]) => !KNOWN_ENTRY_FIELDS.has(field)))
+}
+
+/** Known fields + preserved ones; `preservedFields` only when there are any. */
+export function toStoredEntryData(entryData: VaultEntryData, preservedFields: PreservedEntryFields = {}): StoredEntryData {
+  if (Object.keys(preservedFields).length === 0) return entryData
+  return { ...entryData, preservedFields }
+}
+
+export function toVaultEntry(
+  record: EntryRecord,
+  entryData: VaultEntryData,
+  preservedFields: PreservedEntryFields = {},
+): VaultEntry {
   return {
     id: record.id,
     createdAt: record.createdAt,
     updatedAt: record.updatedAt,
-    ...entryData,
+    ...toStoredEntryData(entryData, preservedFields),
   }
 }

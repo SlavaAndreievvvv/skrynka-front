@@ -1,7 +1,10 @@
 import { useCallback, useState } from 'react'
-import { getErrorMessage } from '#i18n/index.ts'
+import { getErrorMessage, withLocaleLocked } from '#i18n/index.ts'
 
-/** Key derivation takes a noticeable moment, so the UI shows it; `submit` never rejects. */
+/**
+ * Key derivation takes a noticeable moment, so the UI shows it; `submit` never rejects.
+ * The language stays fixed meanwhile: a switch would remount the form and lose the result.
+ */
 export const useAuthSubmit = () => {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string>()
@@ -10,7 +13,7 @@ export const useAuthSubmit = () => {
     setIsSubmitting(true)
     setErrorMessage(undefined)
     try {
-      await action()
+      await withLocaleLocked(action)
       setIsSubmitting(false)
       return true
     } catch (error) {

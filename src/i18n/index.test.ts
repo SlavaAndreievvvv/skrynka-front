@@ -16,9 +16,11 @@ describe('i18n public API', () => {
       'getFormProblemMessage',
       'getLocale',
       'getMessages',
+      'isLocaleLocked',
       'pickLocale',
       'setLocale',
       'subscribeToLocale',
+      'withLocaleLocked',
     ])
   })
 })

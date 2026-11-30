@@ -1,7 +1,7 @@
 import { getBrowserStorage, type KeyValueStorage } from '#core/common/index.ts'
 import { isEmailWellFormed, normalizeEmail } from '../entities/credentials.ts'
 
-/** The only thing Skrynka ever keeps in localStorage (security.md). */
+/** Next to the interface language, the only thing Skrynka keeps in localStorage (security.md). */
 export const LAST_EMAIL_STORAGE_KEY = 'skrynka:last-email'
 
 export type EmailStorage = KeyValueStorage

@@ -12,7 +12,16 @@ export interface VaultEntryData {
   url?: string
 }
 
-export interface VaultEntry extends VaultEntryData {
+/** Fields this app version does not know (saved by a newer one): carried through edits untouched. */
+export type PreservedEntryFields = Readonly<Record<string, unknown>>
+
+/** Plaintext as stored: the known fields plus the ones a newer version added. */
+export interface StoredEntryData extends VaultEntryData {
+  /** Absent when the entry has no unknown fields. Never rendered. */
+  preservedFields?: PreservedEntryFields
+}
+
+export interface VaultEntry extends StoredEntryData {
   id: string
   createdAt: string
   updatedAt: string
@@ -44,6 +53,14 @@ export type OptionalEntryField = 'username' | 'url' | 'note'
 
 /** Kept only when filled in: an empty one is not stored at all. */
 export const OPTIONAL_ENTRY_FIELDS: readonly OptionalEntryField[] = ['username', 'url', 'note']
+
+/** Every field of the plaintext this version understands; anything else is preserved as is. */
+export const KNOWN_ENTRY_FIELDS: ReadonlySet<string> = new Set<string>([
+  'name',
+  'label',
+  'value',
+  ...OPTIONAL_ENTRY_FIELDS,
+])
 
 function countCodePoints(text: string): number {
   return [...text].length

@@ -1,0 +1,8 @@
+#!/bin/sh
+# Every commit passes what CI checks (docs/rules/workflow.md): types, lint, unit + architecture tests.
+# `npm run build` and integration tests stay in CI. Skipping this hook needs the user's explicit consent.
+set -e
+echo "pre-commit: tsc, lint, tests…"
+npx tsc -b
+npm run lint --silent
+npm test --silent > /dev/null || { echo "pre-commit: unit tests failed — run npm test"; exit 1; }

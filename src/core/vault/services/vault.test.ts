@@ -72,6 +72,23 @@ describe('createVault', () => {
     await assert.rejects(vault.update('missing', SECRET_DRAFT), EntryNotFoundError)
   })
 
+  it('an edit keeps fields saved by a newer version, but a cleared known field stays cleared', async () => {
+    const { vault, fakeApi } = setup()
+    const newerPlaintext = { ...SECRET_DRAFT, username: 'me', totp: 'JBSWY3DP' }
+    const payload = await session.encrypt(newerPlaintext)
+    fakeApi.records.set('newer', { id: 'newer', ...payload, createdAt: '', updatedAt: '' })
+
+    const { entries } = await vault.load()
+    const [loaded] = entries
+    assert.deepEqual(loaded.preservedFields, { totp: 'JBSWY3DP' })
+    const updated = await vault.update(loaded.id, { ...SECRET_DRAFT, username: '' }, loaded.preservedFields)
+
+    const stored = fakeApi.records.get('newer')
+    assert.ok(stored)
+    assert.deepEqual(await session.decrypt(stored), { ...SECRET_DRAFT, totp: 'JBSWY3DP' })
+    assert.deepEqual(updated.preservedFields, { totp: 'JBSWY3DP' })
+  })
+
   it('remove deletes; a second remove → EntryNotFoundError', async () => {
     const { vault, fakeApi } = setup()
     const created = await vault.create(SECRET_DRAFT)

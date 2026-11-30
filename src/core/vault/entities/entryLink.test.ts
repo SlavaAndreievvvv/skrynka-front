@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { buildEntryLink } from './entryLink.ts'
+import { buildEntryLink, maskUrlPassword } from './entryLink.ts'
 
 describe('buildEntryLink', () => {
   it('keeps an http(s) address and shows its host', () => {
@@ -55,6 +55,35 @@ describe('buildEntryLink', () => {
       'https://exa%20mple.com',
     ]) {
       assert.equal(buildEntryLink(url), null, String(url))
+    }
+  })
+})
+
+describe('maskUrlPassword', () => {
+  it('hides the password between user: and @, keeps the rest', () => {
+    assert.equal(maskUrlPassword('http://admin:S3cret@192.168.0.1/setup'), 'http://admin:•••@192.168.0.1/setup')
+    assert.equal(maskUrlPassword('admin:p@ss@10.0.0.1'), 'admin:•••@10.0.0.1')
+    assert.equal(maskUrlPassword('ftp://user:pw@files.example.com'), 'ftp://user:•••@files.example.com')
+  })
+
+  it('masks a password with a slash or a space in it', () => {
+    assert.equal(maskUrlPassword('http://admin:pa/ss@10.0.0.1'), 'http://admin:•••@10.0.0.1')
+    assert.equal(maskUrlPassword('admin:pa ss@10.0.0.1'), 'admin:•••@10.0.0.1')
+  })
+
+  it('errs towards masking when unsure (accepted: hiding too much is safe)', () => {
+    assert.equal(maskUrlPassword('mailto:support@example.com'), 'mailto:•••@example.com')
+    assert.equal(maskUrlPassword('https://example.com:8080/a@b'), 'https://example.com:•••@b')
+  })
+
+  it('leaves addresses without a password unchanged', () => {
+    for (const url of [
+      'https://github.com/login',
+      'admin@192.168.1.1',
+      'https://example.com/login?next=a:b@c',
+      '192.168.1.1 — роутер',
+    ]) {
+      assert.equal(maskUrlPassword(url), url)
     }
   })
 })

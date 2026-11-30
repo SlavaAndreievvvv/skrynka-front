@@ -1,3 +1,4 @@
+import { maskUrlPassword } from './entryLink.ts'
 import type { VaultEntry } from './vaultEntry.ts'
 
 export interface EntryFilter {
@@ -15,9 +16,9 @@ function normalizeForSearch(text: string): string {
   return text.normalize('NFKC').toLocaleLowerCase(UKRAINIAN).trim()
 }
 
-/** `value` is NOT searchable: typing one character at a time would reveal it. */
+/** Secrets are NOT searchable (`value`, a password inside the url): typing one letter at a time reveals them. */
 function getSearchableTexts(entry: VaultEntry): string[] {
-  return [entry.name, entry.label, entry.username ?? '', entry.url ?? '', entry.note ?? '']
+  return [entry.name, entry.label, entry.username ?? '', maskUrlPassword(entry.url ?? ''), entry.note ?? '']
 }
 
 export function filterEntries(entries: readonly VaultEntry[], filter: EntryFilter): VaultEntry[] {

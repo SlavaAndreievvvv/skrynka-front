@@ -9,7 +9,9 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "node --test --test-timeout=20000 \"src/**/*.test.ts\" \"test/**/*.test.ts\"",
-    "test:integration": "node --test --test-timeout=60000 \"test/**/*.integration.ts\""
+    "test:integration": "node --test --test-timeout=60000 \"test/**/*.integration.ts\"",
+    "prepare": "node scripts/installGitHooks.mjs",
+    "check": "tsc -b && oxlint && npm test --silent && vite build"
   },
   "dependencies": {
     "clsx": "^2.1.1",

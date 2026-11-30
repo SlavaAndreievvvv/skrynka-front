@@ -38,3 +38,4 @@ oxlint enforces part of this (`npm run lint`): no `any`, `import type`, no `!`, 
 - No magic numbers/strings: name them (`IV_BYTES`, `HTTP_STATUS.CONFLICT`, `AUTH_PATH.login`).
 - Comments explain *why* (security reason, contract, race), not *what*. No commented-out code, no `TODO` without an owner.
 - YAGNI: no abstraction without a real consumer; on the second duplicate extract, on the third refactor unconditionally.
+- **Size limits** (oxlint): file ≤ 200 code lines, function ≤ 140, complexity ≤ 15 (`getErrorMessage`, a flat `instanceof` list, ≤ 25), nesting ≤ 3. Reaching one means split, not raise.

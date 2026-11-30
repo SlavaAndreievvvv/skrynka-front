@@ -26,9 +26,14 @@
     border-color var(--duration) var(--ease),
     color var(--duration) var(--ease);
 
-  &:hover {
+  &:hover:not(:disabled) {
     background: var(--surface-2);
     color: var(--fg);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
   }
 
   &[aria-pressed='true'] {
