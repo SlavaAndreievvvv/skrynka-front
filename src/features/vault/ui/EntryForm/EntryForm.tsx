@@ -8,8 +8,6 @@ import { FormError } from '#ui/FormError/index.ts'
 import { TextArea } from '#ui/TextArea/index.ts'
 import { TextField } from '#ui/TextField/index.ts'
 import { EntryFieldsEditor } from '../EntryFieldsEditor/index.ts'
-import { EntryValueInput } from '../EntryValueInput/index.ts'
-import { PasswordGenerator } from '../PasswordGenerator/index.ts'
 import { useEntryForm } from './useEntryForm.ts'
 import styles from './EntryForm.module.css'
 
@@ -20,7 +18,7 @@ interface EntryFormProps {
   onDone: () => void
 }
 
-/** Values reach the server only encrypted (vault.create/update). */
+/** Name, type + website, the fields (the secrets), note. Values reach the server only encrypted (vault.create/update). */
 export const EntryForm = ({ entry, onDone }: EntryFormProps) => {
   const form = useEntryForm({ entry, onDone })
   const labelListId = useId()
@@ -42,69 +40,45 @@ export const EntryForm = ({ entry, onDone }: EntryFormProps) => {
           onChange={form.handleFieldChange('name')}
           onBlur={form.handleFieldBlur('name')}
         />
-        <TextField
-          label={fieldNames.label}
-          name="label"
-          autoComplete="off"
-          list={labelListId}
-          hint={text.labelHint}
-          value={draft.label}
-          error={fieldStates.label.error}
-          isValid={fieldStates.label.isValid}
-          onChange={form.handleFieldChange('label')}
-          onBlur={form.handleFieldBlur('label')}
-        />
-        <datalist id={labelListId}>
-          {form.labelSuggestions.map((label) => (
-            <option key={label} value={label} />
-          ))}
-        </datalist>
-        {/* autoComplete="off": the browser must not fill in the owner's own sign-in here. */}
-        <TextField
-          label={fieldNames.username}
-          name="username"
-          autoComplete="off"
-          autoCapitalize="off"
-          spellCheck={false}
-          value={draft.username}
-          error={fieldStates.username.error}
-          isValid={fieldStates.username.isValid}
-          onChange={form.handleFieldChange('username')}
-          onBlur={form.handleFieldBlur('username')}
-        />
-        <TextField
-          label={fieldNames.url}
-          name="url"
-          type="url"
-          inputMode="url"
-          autoComplete="off"
-          autoCapitalize="off"
-          spellCheck={false}
-          placeholder={text.urlPlaceholder}
-          value={draft.url}
-          error={fieldStates.url.error}
-          isValid={fieldStates.url.isValid}
-          onChange={form.handleFieldChange('url')}
-          onBlur={form.handleFieldBlur('url')}
-        />
-        {form.hasValueField && (
-          <EntryValueInput
-            label={form.valueLabel}
-            valueKind={form.valueKind}
-            value={draft.value}
-            error={fieldStates.value.error}
-            isValid={fieldStates.value.isValid}
-            isShown={form.isValueShown}
-            canHide={form.canHideValue}
-            focusTarget={form.valueFocusTarget}
-            onChange={form.handleFieldChange('value')}
-            onBlur={form.handleFieldBlur('value')}
-            onReveal={form.revealValue}
-            onHide={form.hideValue}
+        {/* The website describes the entry, like its type; it is not one of its secrets. */}
+        <div className={styles.typeRow}>
+          <TextField
+            label={fieldNames.label}
+            name="label"
+            autoComplete="off"
+            list={labelListId}
+            hint={text.labelHint}
+            value={draft.label}
+            error={fieldStates.label.error}
+            isValid={fieldStates.label.isValid}
+            onChange={form.handleFieldChange('label')}
+            onBlur={form.handleFieldBlur('label')}
           />
-        )}
-        {form.canGeneratePassword && <PasswordGenerator onGenerate={form.applyGeneratedPassword} />}
-        <EntryFieldsEditor editor={form.fieldsEditor} />
+          <datalist id={labelListId}>
+            {form.labelSuggestions.map((label) => (
+              <option key={label} value={label} />
+            ))}
+          </datalist>
+          <TextField
+            label={fieldNames.url}
+            name="url"
+            type="url"
+            inputMode="url"
+            autoComplete="off"
+            autoCapitalize="off"
+            spellCheck={false}
+            placeholder={text.urlPlaceholder}
+            value={draft.url}
+            error={fieldStates.url.error}
+            isValid={fieldStates.url.isValid}
+            onChange={form.handleFieldChange('url')}
+            onBlur={form.handleFieldBlur('url')}
+          />
+        </div>
+        <fieldset className={styles.fields}>
+          <legend className={styles.fieldsTitle}>{text.fieldsTitle}</legend>
+          <EntryFieldsEditor editor={form.fieldsEditor} />
+        </fieldset>
         <TextArea
           label={fieldNames.note}
           name="note"

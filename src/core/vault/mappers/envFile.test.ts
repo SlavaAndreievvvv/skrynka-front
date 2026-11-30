@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { buildEnvFile, parseEnvFile } from './envFile.ts'
 
-const secret = (name: string, value: string) => ({ name, value, isSecret: true })
+const secret = (name: string, value: string) => ({ name, value })
 
 describe('parseEnvFile (dotenv rules)', () => {
   it('reads KEY=value lines as secret fields, in order', () => {

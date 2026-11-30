@@ -16,10 +16,10 @@ describe('isSameKdf', () => {
 })
 
 describe('findNewEntries', () => {
-  const mail = { name: 'Пошта', label: 'password', value: 's3cret' }
+  const mail = { name: 'Пошта', label: 'password', fields: [{ name: 'Пароль', value: 's3cret' }] }
 
   it('skips entries already in the vault and repeats inside the backup', () => {
-    const github = { name: 'GitHub', label: 'token', value: 'ghp_x', note: 'work' }
+    const github = { name: 'GitHub', label: 'token', fields: [{ name: 'Токен', value: 'ghp_x' }], note: 'work' }
     const { newEntries, duplicateCount } = findNewEntries([mail, github, github], [mail])
     assert.deepEqual(newEntries, [github])
     assert.equal(duplicateCount, 2)
@@ -28,12 +28,11 @@ describe('findNewEntries', () => {
   it('a missing note equals an empty one; any other difference makes a new entry', () => {
     assert.equal(findNewEntries([{ ...mail, note: '' }], [mail]).duplicateCount, 1)
     for (const changed of [
-      { ...mail, value: 's3cret ' },
+      { ...mail, fields: [{ name: 'Пароль', value: 's3cret ' }] },
+      { ...mail, fields: [{ name: 'PIN', value: 's3cret' }] },
       { ...mail, label: 'pin' },
       { ...mail, note: 'x' },
-      { ...mail, username: 'me' },
       { ...mail, url: 'mail.example.com' },
-      { ...mail, fields: [{ name: 'PIN', value: '1234', isSecret: true }] },
     ]) {
       assert.equal(findNewEntries([changed], [mail]).newEntries.length, 1)
     }

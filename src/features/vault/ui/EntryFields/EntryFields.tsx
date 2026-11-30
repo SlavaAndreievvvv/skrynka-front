@@ -1,4 +1,4 @@
-import { buildEnvFile, getEntryTemplate, type VaultEntry } from '#core/vault/index.ts'
+import { buildEnvFile, isEnvLabel, type VaultEntry } from '#core/vault/index.ts'
 import { getMessages } from '#i18n/index.ts'
 import { Button } from '#ui/Button/index.ts'
 import { IconButton } from '#ui/IconButton/index.ts'
@@ -7,52 +7,51 @@ import styles from './EntryFields.module.css'
 
 interface EntryFieldsProps {
   entry: Pick<VaultEntry, 'label' | 'fields'>
-  /** Copies through the clearing clipboard (30 s), like the main value. */
+  /** Copies through the clearing clipboard (30 s). */
   onCopy: (copiedText: string) => void
 }
 
-/** Extra fields of a card: secret ones hidden until revealed; never put into attributes. */
+/** The entry's fields: every value hidden until revealed, never put into an attribute. */
 export const EntryFields = ({ entry, onCopy }: EntryFieldsProps) => {
   const view = useEntryFields()
   const text = getMessages().vault
 
-  const fields = entry.fields ?? []
-  if (fields.length === 0) return null
-  const isEnv = getEntryTemplate(entry.label).valueKind === null
+  if (entry.fields.length === 0) return null
+  const isEnv = isEnvLabel(entry.label)
   return (
     <div className={styles.fields}>
       <dl className={styles.list}>
-        {fields.map((field, fieldIndex) => {
-          const isShown = !field.isSecret || view.isRevealed(fieldIndex)
+        {entry.fields.map((field, fieldIndex) => {
+          // Fields have no ids; EntryRow remounts this list after a save, so a position is stable here.
+          const rowKey = `field-${fieldIndex}`
+          const isShown = view.isRevealed(rowKey)
           return (
-            // Fields have no ids; the list only changes when the entry is saved.
-            <div key={fieldIndex} className={styles.field}>
+            <div key={rowKey} className={styles.field}>
               <dt className={styles.name}>{field.name}</dt>
               <dd className={styles.value} data-hidden={!isShown}>
                 {isShown ? field.value : text.hiddenValue}
               </dd>
               <dd className={styles.actions}>
-                {field.isSecret && (
-                  <IconButton
-                    icon={isShown ? 'eyeOff' : 'eye'}
-                    label={isShown ? text.hideValue : text.showValue}
-                    size="sm"
-                    onClick={() => view.toggleReveal(fieldIndex)}
-                  />
-                )}
                 <IconButton
-                  icon="copy"
-                  label={text.copyFieldButton(field.name)}
+                  icon={isShown ? 'eyeOff' : 'eye'}
+                  label={isShown ? text.hideValue : text.showValue}
                   size="sm"
-                  onClick={() => onCopy(field.value)}
+                  onClick={() => view.toggleReveal(rowKey)}
                 />
+                <IconButton icon="copy" label={text.copyFieldButton(field.name)} size="sm" onClick={() => onCopy(field.value)} />
               </dd>
             </div>
           )
         })}
       </dl>
       {isEnv && (
-        <Button variant="secondary" size="sm" icon="copy" className={styles.copyEnv} onClick={() => onCopy(buildEnvFile(fields))}>
+        <Button
+          variant="secondary"
+          size="sm"
+          icon="copy"
+          className={styles.copyEnv}
+          onClick={() => onCopy(buildEnvFile(entry.fields))}
+        >
           {text.copyAsEnvButton}
         </Button>
       )}

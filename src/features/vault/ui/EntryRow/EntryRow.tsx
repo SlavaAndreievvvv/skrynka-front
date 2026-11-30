@@ -8,8 +8,7 @@ import { Icon } from '#ui/Icon/index.ts'
 import { IconButton } from '#ui/IconButton/index.ts'
 import { EntryFields } from '../EntryFields/index.ts'
 import { EntryForm } from '../EntryForm/index.ts'
-import { EntryLogin } from '../EntryLogin/index.ts'
-import { EntryValue } from '../EntryValue/index.ts'
+import { EntryWebsite } from '../EntryWebsite/index.ts'
 import { RemoveEntryDialog } from '../RemoveEntryDialog/index.ts'
 import { useEntryActions } from './useEntryActions.ts'
 import { useEntryMenu } from './useEntryMenu.ts'
@@ -22,7 +21,7 @@ interface EntryRowProps {
   entry: VaultEntry
 }
 
-/** One entry card. The value is never put into an attribute (title, aria-label). */
+/** One entry card: its fields in one list (EntryFields). Values never go into attributes (title, aria-label). */
 export const EntryRow = ({ entry }: EntryRowProps) => {
   const actions = useEntryActions(entry)
   const { menuContainerRef, ...menu } = useEntryMenu()
@@ -80,15 +79,7 @@ export const EntryRow = ({ entry }: EntryRowProps) => {
           )}
         </div>
       </header>
-      <EntryLogin entry={entry} onCopyUsername={actions.copyUsername} />
-      {entry.value !== '' && (
-        <EntryValue
-          entry={entry}
-          isRevealed={actions.isRevealed}
-          onToggleReveal={actions.toggleReveal}
-          onCopy={actions.copyValue}
-        />
-      )}
+      <EntryWebsite url={entry.url} />
       {/* Keyed by the save: a revealed field must not move onto another one after an edit. */}
       <EntryFields key={entry.updatedAt} entry={entry} onCopy={actions.copyText} />
       {entry.note && <p className={styles.note}>{entry.note}</p>}

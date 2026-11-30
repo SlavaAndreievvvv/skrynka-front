@@ -1,19 +1,19 @@
 import { useState } from 'react'
 
-const NO_REVEALED_FIELDS: ReadonlySet<number> = new Set()
+const NO_REVEALED_ROWS: ReadonlySet<string> = new Set()
 
-/** Which secret fields of a card are shown in clear (by position; the list changes only on save). */
+/** Which secret rows of a card are shown in clear (by row key; EntryRow resets it after a save). */
 export const useEntryFields = () => {
-  const [revealedIndexes, setRevealedIndexes] = useState(NO_REVEALED_FIELDS)
+  const [revealedKeys, setRevealedKeys] = useState(NO_REVEALED_ROWS)
 
-  const toggleReveal = (fieldIndex: number) => {
-    setRevealedIndexes((previous) => {
+  const toggleReveal = (rowKey: string) => {
+    setRevealedKeys((previous) => {
       const revealed = new Set(previous)
-      if (revealed.has(fieldIndex)) revealed.delete(fieldIndex)
-      else revealed.add(fieldIndex)
+      if (revealed.has(rowKey)) revealed.delete(rowKey)
+      else revealed.add(rowKey)
       return revealed
     })
   }
 
-  return { isRevealed: (fieldIndex: number) => revealedIndexes.has(fieldIndex), toggleReveal }
+  return { isRevealed: (rowKey: string) => revealedKeys.has(rowKey), toggleReveal }
 }

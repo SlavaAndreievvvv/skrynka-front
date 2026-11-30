@@ -1,69 +1,80 @@
-.editor {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  min-width: 0;
-  padding: var(--space-3) var(--space-4) var(--space-4);
-  border: var(--border-width) solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface-2);
-}
-
-/* float + full width pulls the legend inside the box instead of onto its border. */
-.title {
-  float: left;
-  width: 100%;
-  font-size: var(--font-size-small);
-  font-weight: 650;
-}
-
-.rows {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-/* Name and value share a line when there is room; the secret flag and removal sit under them. */
+/* A custom row reads like a built-in field: name where the label is, value under it. */
 .row {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-3);
-  padding-bottom: var(--space-3);
-  border-bottom: var(--border-width) solid var(--border);
-
-  & > :nth-child(1) {
-    flex: 1 1 10rem;
-    min-width: 0;
-  }
-
-  & > :nth-child(2) {
-    flex: 999 1 14rem;
-    min-width: 0;
-  }
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
 }
 
-.rowActions {
+.head {
   display: flex;
-  flex: 1 1 100%;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2) var(--space-3);
+  gap: var(--space-1) var(--space-2);
+}
 
-  /* The remove button keeps to the right edge. */
-  & > :last-child {
-    margin-left: auto;
+.nameField {
+  display: flex;
+  flex: 999 1 8rem;
+  min-width: 0;
+}
+
+/* The editable name looks like a label until it is hovered or focused. */
+.name {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 2px var(--space-1);
+  margin-left: calc(-1 * var(--space-1));
+  border: var(--border-width) dashed transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  font-size: var(--font-size-small);
+  font-weight: 600;
+
+  &::placeholder {
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  &:hover {
+    border-color: var(--border-mid);
+  }
+
+  &:focus-visible {
+    border-style: solid;
+    border-color: var(--accent);
+    outline: none;
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--danger);
   }
 }
 
-.maskedValue {
+.tools {
   display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
 }
 
-.label {
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  color: var(--danger);
   font-size: var(--font-size-small);
-  font-weight: 600;
+  font-weight: 500;
+  line-height: 1.45;
+
+  & > svg {
+    flex: none;
+    width: 1.1em;
+    height: 1.1em;
+    margin-top: 0.12em;
+  }
 }
 
 .masked {
@@ -73,7 +84,7 @@
   padding: 0 var(--space-3);
   border: var(--border-width) solid var(--border-mid);
   border-radius: var(--radius);
-  background: var(--surface);
+  background: var(--surface-2);
   color: var(--muted);
   font-family: var(--font-mono);
   letter-spacing: 0.12em;

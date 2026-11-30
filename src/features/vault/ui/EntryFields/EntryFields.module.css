@@ -35,6 +35,8 @@
   min-width: 0;
   font-family: var(--font-mono);
   font-size: var(--font-size-small);
+  max-height: 12rem;
+  overflow: auto;
   /* Spaces and line breaks in a secret are part of it. */
   white-space: pre-wrap;
   overflow-wrap: anywhere;

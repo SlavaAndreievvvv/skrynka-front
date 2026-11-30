@@ -1,6 +1,7 @@
 import { clsx } from 'clsx'
 import { useId, type TextareaHTMLAttributes } from 'react'
 import { Icon } from '#ui/Icon/index.ts'
+import { VisuallyHidden } from '#ui/VisuallyHidden/index.ts'
 import styles from './TextArea.module.css'
 
 interface TextAreaProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'id'> {
@@ -10,7 +11,16 @@ interface TextAreaProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>
   isValid?: boolean
   hint?: string
   isMonospace?: boolean
+  /** For screen readers only, when something visible already names the field (a custom field's name). */
+  isLabelHidden?: boolean
 }
+
+/** A visible label, or one for screen readers only that keeps no box (see labelHidden). */
+const renderLabel = (label: string, isLabelHidden: boolean, textareaId: string) => (
+  <label className={isLabelHidden ? styles.labelHidden : styles.label} htmlFor={textareaId}>
+    {isLabelHidden ? <VisuallyHidden>{label}</VisuallyHidden> : label}
+  </label>
+)
 
 export const TextArea = ({
   label,
@@ -19,6 +29,7 @@ export const TextArea = ({
   isValid = false,
   hint,
   isMonospace = false,
+  isLabelHidden = false,
   className,
   ...textareaAttributes
 }: TextAreaProps) => {
@@ -31,9 +42,7 @@ export const TextArea = ({
   const fieldClassName = clsx(styles.field, error && styles.hasError, !error && isValid && styles.isValid)
   return (
     <div className={fieldClassName}>
-      <label className={styles.label} htmlFor={textareaId}>
-        {label}
-      </label>
+      {renderLabel(label, isLabelHidden, textareaId)}
       <textarea
         {...textareaAttributes}
         id={textareaId}

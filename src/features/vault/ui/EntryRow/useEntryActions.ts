@@ -6,16 +6,12 @@ type EntryDialogName = 'edit' | 'remove'
 
 export const useEntryActions = (entry: VaultEntry) => {
   const { copySecret, clipboardCountdown } = useVault()
-  const [isRevealed, setIsRevealed] = useState(false)
   const [hasCopyFailed, setHasCopyFailed] = useState(false)
   const [openedDialog, setOpenedDialog] = useState<EntryDialogName | null>(null)
   const isInClipboard = clipboardCountdown !== null && clipboardCountdown.entryId === entry.id
 
-  const toggleReveal = () => {
-    setIsRevealed((wasRevealed) => !wasRevealed)
-  }
-
-  const copyToClipboard = async (copiedText: string) => {
+  // Everything copied from the vault (username included) is wiped after 30 s: one clipboard rule.
+  const copyText = async (copiedText: string) => {
     try {
       await copySecret(entry.id, copiedText)
       setHasCopyFailed(false)
@@ -24,11 +20,6 @@ export const useEntryActions = (entry: VaultEntry) => {
       setHasCopyFailed(true)
     }
   }
-
-  const copyValue = () => copyToClipboard(entry.value)
-
-  // A username is wiped after 30 s too: one clipboard rule for everything copied from the vault.
-  const copyUsername = () => copyToClipboard(entry.username ?? '')
 
   const openDialog = (dialogName: EntryDialogName) => {
     setOpenedDialog(dialogName)
@@ -39,14 +30,10 @@ export const useEntryActions = (entry: VaultEntry) => {
   }
 
   return {
-    isRevealed,
     hasCopyFailed,
     clipboardCountdown: isInClipboard ? clipboardCountdown : null,
     openedDialog,
-    toggleReveal,
-    copyValue,
-    copyUsername,
-    copyText: copyToClipboard,
+    copyText,
     openDialog,
     closeDialog,
   }

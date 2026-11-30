@@ -21,6 +21,9 @@ interface CodeRule {
 }
 
 const BROWSER_STORAGE_FILE = 'src/core/common/services/browserStorage.ts'
+const PASSWORD_FIELD_FOLDER = 'src/ui/PasswordField/'
+/** Forms where the browser's password manager is welcome: sign-in, sign-up, password change, backup password. */
+const CREDENTIAL_FORM_FOLDERS = ['src/features/auth/', 'src/features/backup/']
 const TEXT_READERS = 'getMessages|getErrorMessage|getFormProblemMessage|getEntryProblemMessage|formatEntryCount|formatDate|formatInteger'
 /** The result of buildEntryLink is named `…Link` (`entryLink.href`). */
 const SAFE_HREF = /^href=\{\w*Link\.href\}$/
@@ -45,6 +48,18 @@ const CODE_RULES: readonly CodeRule[] = [
     // A whole <a …> element: `=>` inside handlers is not its end.
     pattern: /<a\b(?:=>|[^>])*>/g,
     isViolation: (element) => element.includes('target="_blank"') && !element.includes(NO_OPENER),
+  },
+  {
+    // A password manager treats any password input as a sign-in form: it would autofill the master
+    // password into it, or offer to "update" the master password with a CVV typed there (security.md).
+    rule: 'a password input only inside ui/PasswordField (security.md)',
+    pattern: /\btype=\{?[^}\n>]*['"]password['"]/g,
+    isAllowedIn: (path) => path.startsWith(PASSWORD_FIELD_FOLDER),
+  },
+  {
+    rule: 'PasswordField only in credential forms: features/auth, features/backup (security.md)',
+    pattern: /<PasswordField\b/g,
+    isAllowedIn: (path) => CREDENTIAL_FORM_FOLDERS.some((folder) => path.startsWith(folder)),
   },
   {
     rule: 'browser storage only through getBrowserStorage (security.md)',

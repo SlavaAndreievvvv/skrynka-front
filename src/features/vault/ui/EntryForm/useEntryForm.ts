@@ -17,10 +17,9 @@ type TouchableField = EntryField | 'fields'
 
 const NO_ERRORS: EntryFormErrors = { fieldErrors: {} }
 const NO_TOUCHED_FIELDS: ReadonlySet<TouchableField> = new Set()
-const ALL_FIELDS: ReadonlySet<TouchableField> = new Set(['name', 'label', 'username', 'url', 'value', 'fields', 'note'])
+const ALL_FIELDS: ReadonlySet<TouchableField> = new Set(['name', 'label', 'url', 'fields', 'note'])
 
 type FieldChangeEvent = ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-type ValueFocusTarget = 'value' | 'reveal'
 
 interface EntryFormOptions {
   /** `null` creates a new entry. */
@@ -32,20 +31,18 @@ interface EntryFormOptions {
 let lastRowId = 0
 const createRowId = () => ++lastRowId
 
-/** The value of an existing entry stays hidden until the user asks to see it. */
+/** Name, type, website and note; the secrets are the field rows (useCustomFieldsEditor). */
 export const useEntryForm = ({ entry, onDone }: EntryFormOptions) => {
   const { usedLabels, createEntry, updateEntry } = useVault()
-  const [draft, setDraft] = useState<EntryDraft>(() => buildEntryDraft(entry, createRowId))
+  const text = getMessages().vault
+  const [draft, setDraft] = useState<EntryDraft>(() =>
+    buildEntryDraft(entry, { createRowId, templateFieldNames: text.templateFieldNames }),
+  )
   const [touchedFields, setTouchedFields] = useState(NO_TOUCHED_FIELDS)
-  const [isValueRevealed, setIsValueRevealed] = useState(entry === null)
-  const [valueFocusTarget, setValueFocusTarget] = useState<ValueFocusTarget | null>(null)
   const [isSaving, setIsSaving] = useState(false)
   const [submitErrors, setSubmitErrors] = useState<EntryFormErrors>(NO_ERRORS)
   const labelSuggestions = useMemo(() => buildLabelSuggestions(usedLabels), [usedLabels])
   const problems = useMemo(() => findEntryProblems(draft), [draft])
-  const template = getEntryTemplate(draft.label)
-  const text = getMessages().vault
-  const valueLabel = text.valueLabels[template.valueKind ?? 'value']
   const listError = touchedFields.has('fields') && problems.fields ? getEntryProblemMessage('fields', problems.fields) : undefined
   const fields = useCustomFieldsEditor({
     rows: draft.fields,
@@ -57,8 +54,7 @@ export const useEntryForm = ({ entry, onDone }: EntryFormOptions) => {
 
   const getFieldState = (field: EntryField) => {
     const feedback = getEntryFieldFeedback({ field, draft, problems, touchedFields })
-    const shownName = field === 'value' ? valueLabel : undefined
-    const liveError = feedback.problem && getEntryProblemMessage(field, feedback.problem, shownName)
+    const liveError = feedback.problem && getEntryProblemMessage(field, feedback.problem)
     return { error: submitErrors.fieldErrors[field] ?? liveError, isValid: feedback.isValid }
   }
 
@@ -90,23 +86,6 @@ export const useEntryForm = ({ entry, onDone }: EntryFormOptions) => {
 
   const handleFieldBlur = (field: EntryField) => () => touchField(field)
 
-  // The clicked control unmounts, so focus goes to its counterpart instead of <body>.
-  const revealValue = () => {
-    setIsValueRevealed(true)
-    setValueFocusTarget('value')
-  }
-
-  const hideValue = () => {
-    setIsValueRevealed(false)
-    setValueFocusTarget('reveal')
-  }
-
-  const applyGeneratedPassword = (password: string) => {
-    updateDraftField('value', password)
-    touchField('value')
-    setIsValueRevealed(true)
-  }
-
   const saveDraft = async () => {
     const entryData = toEntryData(draft)
     if (entry) {
@@ -133,8 +112,6 @@ export const useEntryForm = ({ entry, onDone }: EntryFormOptions) => {
     }
   }
 
-  const valueState = getFieldState('value')
-  const hasValueError = valueState.error !== undefined
   return {
     draft,
     labelSuggestions,
@@ -143,26 +120,12 @@ export const useEntryForm = ({ entry, onDone }: EntryFormOptions) => {
     fieldStates: {
       name: getFieldState('name'),
       label: getFieldState('label'),
-      username: getFieldState('username'),
       url: getFieldState('url'),
-      value: valueState,
       note: getFieldState('note'),
     },
     fieldsEditor: fields.editor,
-    valueKind: template.valueKind,
-    valueLabel,
-    // A type without a main value (env) hides it — unless something was typed there before the switch.
-    hasValueField: template.valueKind !== null || draft.value !== '',
-    canGeneratePassword: template.valueKind === 'password' || template.valueKind === 'value',
-    // A value with an error stays visible: the user has to see what to fix.
-    isValueShown: isValueRevealed || hasValueError,
-    canHideValue: !hasValueError,
-    valueFocusTarget,
     handleFieldChange,
     handleFieldBlur,
-    revealValue,
-    hideValue,
-    applyGeneratedPassword,
     handleSubmit,
   }
 }

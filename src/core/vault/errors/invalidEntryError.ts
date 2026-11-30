@@ -1,5 +1,5 @@
 /** Field names are spelled out here (not imported) to keep errors free of entity imports. */
-export type InvalidEntryField = 'name' | 'label' | 'username' | 'url' | 'value' | 'fields' | 'note'
+export type InvalidEntryField = 'name' | 'label' | 'url' | 'fields' | 'note'
 export type InvalidEntryProblem = 'required' | 'too-long' | 'too-many'
 
 /** Which part of which custom field (row of `fields`) is invalid. */

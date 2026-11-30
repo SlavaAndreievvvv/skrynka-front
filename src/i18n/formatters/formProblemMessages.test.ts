@@ -47,10 +47,6 @@ describe('custom field messages', () => {
     assert.match(getEntryProblemMessage('fields', 'too-many'), /50/)
   })
 
-  it('the main value is named by the entry type when the form says so', () => {
-    assert.equal(getEntryProblemMessage('value', 'required', 'Номер картки'), 'Заповніть поле «Номер картки».')
-  })
-
   it('a row: a missing or too long name, a too long value', () => {
     assert.equal(getCustomFieldProblemMessage('name', 'required'), 'Вкажіть назву поля.')
     assert.match(getCustomFieldProblemMessage('name', 'too-long'), /100/)

@@ -9,6 +9,7 @@ import {
   mergeEnvRows,
   removeRow,
   toCustomFieldRows,
+  toCustomFields,
   updateRow,
 } from './customFieldRows.ts'
 
@@ -18,53 +19,59 @@ function createCounter() {
 }
 
 const FIELD_NAMES = {
+  value: 'Значення',
+  login: 'Логін',
+  password: 'Пароль',
+  cardNumber: 'Номер картки',
   cardholder: 'Власник',
   expiry: 'Термін дії',
   cvv: 'CVV',
   pin: 'PIN',
   networkName: 'Назва мережі',
+  privateKey: 'Приватний ключ',
   publicKey: 'Публічний ключ',
   host: 'Хост',
 }
 
+const namesOf = (rows: { name: string }[]) => rows.map((row) => row.name)
+
 describe('custom field rows', () => {
   it('add, update and remove work by row id and keep the order', () => {
     const rows = addEmptyRow(addEmptyRow([], 1), 2)
-    const updated = updateRow(rows, 2, { name: 'API_KEY', isSecret: true })
-    assert.deepEqual(updated[1], { rowId: 2, name: 'API_KEY', value: '', isSecret: true })
+    const updated = updateRow(rows, 2, { name: 'API_KEY', value: 'k' })
+    assert.deepEqual(updated[1], { rowId: 2, name: 'API_KEY', value: 'k' })
     assert.deepEqual(removeRow(updated, 1).map((row) => row.rowId), [2])
   })
 
-  it('a card template gives named empty slots, CVV and PIN secret', () => {
+  it('a template gives named empty slots with unique row ids', () => {
     const rows = buildTemplateRows(getEntryTemplate('card'), FIELD_NAMES, createCounter())
-    assert.deepEqual(
-      rows.map(({ name, value, isSecret }) => [name, value, isSecret]),
-      [
-        ['Власник', '', false],
-        ['Термін дії', '', false],
-        ['CVV', '', true],
-        ['PIN', '', true],
-      ],
-    )
+    assert.deepEqual(namesOf(rows), ['Номер картки', 'Власник', 'Термін дії', 'CVV', 'PIN'])
+    assert.ok(rows.every((row) => row.value === ''))
     assert.equal(new Set(rows.map((row) => row.rowId)).size, rows.length)
+    assert.deepEqual(namesOf(buildTemplateRows(getEntryTemplate('password'), FIELD_NAMES, createCounter())), ['Логін', 'Пароль'])
   })
 
-  it('pasted .env replaces the value of a same-named row (made secret) and appends the rest', () => {
+  it('back to fields: the row id goes, a newer version extra stays', () => {
+    const rows = toCustomFieldRows([{ name: 'OTP', value: 'J', extra: { kind: 'totp' } }], createCounter())
+    assert.deepEqual(toCustomFields(rows), [{ name: 'OTP', value: 'J', extra: { kind: 'totp' } }])
+  })
+
+  it('pasted .env replaces the value of a same-named row and appends the rest', () => {
     const createRowId = createCounter()
-    const rows = toCustomFieldRows([{ name: ' PORT ', value: '80', isSecret: false }], createRowId)
+    const rows = toCustomFieldRows([{ name: ' PORT ', value: '80' }], createRowId)
     const merged = mergeEnvRows(
       rows,
       [
-        { name: 'PORT', value: '3000', isSecret: true },
-        { name: 'TOKEN', value: 'abc', isSecret: true },
+        { name: 'PORT', value: '3000' },
+        { name: 'TOKEN', value: 'abc' },
       ],
       createRowId,
     )
     assert.deepEqual(
-      merged.map(({ name, value, isSecret }) => [name, value, isSecret]),
+      merged.map(({ name, value }) => [name, value]),
       [
-        [' PORT ', '3000', true],
-        ['TOKEN', 'abc', true],
+        [' PORT ', '3000'],
+        ['TOKEN', 'abc'],
       ],
     )
     assert.equal(merged[0]?.rowId, rows[0]?.rowId)
@@ -79,29 +86,28 @@ describe('canSwitchTemplateRows', () => {
   const check = (rows: typeof cardRows, previousTemplate = card, nextTemplate = wifi) =>
     canSwitchTemplateRows({ rows, previousTemplate, nextTemplate, fieldNames: FIELD_NAMES })
 
-  it('swaps the untouched slots of the previous template (card → wifi, empty → card)', () => {
+  it('swaps the untouched slots of the previous template (card → wifi, «Значення» → card)', () => {
     assert.equal(check(cardRows), true)
-    assert.equal(check([], plain, card), true)
+    assert.equal(check(buildTemplateRows(plain, FIELD_NAMES, createCounter()), plain, card), true)
   })
 
   it('keeps the rows while the template stays the same (typing "car" → "card " or another plain type)', () => {
     assert.equal(check(cardRows, card, card), false)
-    assert.equal(check([], plain, getEntryTemplate('router-2')), false)
+    assert.equal(check(buildTemplateRows(plain, FIELD_NAMES, createCounter()), plain, getEntryTemplate('router-2')), false)
   })
 
   it('never drops a row the user added, renamed or filled', () => {
     assert.equal(check(addEmptyRow(cardRows, 1)), false)
     assert.equal(check(updateRow(cardRows, cardRows[0]?.rowId ?? 0, { name: 'Holder' })), false)
     assert.equal(check(updateRow(cardRows, cardRows[2]?.rowId ?? 0, { value: '1' })), false)
-    assert.equal(check(addEmptyRow([], 1), plain, card), false)
   })
 })
 
 describe('getCustomFieldRowFeedback', () => {
   const rows = toCustomFieldRows(
     [
-      { name: '', value: 'orphan', isSecret: false },
-      { name: 'OK', value: '1', isSecret: false },
+      { name: '', value: 'orphan' },
+      { name: 'OK', value: '1' },
     ],
     createCounter(),
   )

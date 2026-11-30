@@ -7,14 +7,15 @@ import { createFakeSessionApi } from '#core/session/testing/fakeSessionApi.ts'
 import { buildBackup, type VaultBackup } from '../entities/vaultBackup.ts'
 import { BackupPasswordError, InvalidBackupError, StaleImportError } from '../errors/backupErrors.ts'
 import { createFakeVaultApi } from '../testing/fakeVaultApi.ts'
+import { TEST_FIELD_NAMES } from '../testing/templateFieldNames.ts'
 import { createVault } from './vault.ts'
 
 const EMAIL = 'user@example.com'
 const OLD_PASSWORD = 'the password before the change'
 const OLD_KDF = { kdfSalt: 'ZmZmZmZmZmZmZmZmZmZmZg==', kdfIterations: 600_000 }
 const DRAFTS = [
-  { name: 'PLAIN-mail', label: 'password', value: 'PLAIN-secret-1' },
-  { name: 'PLAIN-github', label: 'token', value: 'PLAIN-secret-2', note: 'PLAIN-note' },
+  { name: 'PLAIN-mail', label: 'password', fields: [{ name: 'Пароль', value: 'PLAIN-secret-1' }] },
+  { name: 'PLAIN-github', label: 'token', fields: [{ name: 'Токен', value: 'PLAIN-secret-2' }], note: 'PLAIN-note' },
 ]
 
 let recordCounter = 0
@@ -44,7 +45,11 @@ describe('vault backup import', () => {
 
   function setup() {
     const fakeApi = createFakeVaultApi()
-    const vault = createVault({ api: fakeApi.api, session })
+    const vault = createVault({
+      api: fakeApi.api,
+      session,
+      getTemplateFieldNames: () => TEST_FIELD_NAMES,
+    })
     return { vault, fakeApi }
   }
 
@@ -66,7 +71,31 @@ describe('vault backup import', () => {
     await vault.importBackup(await vault.prepareImport(backup, null))
     const [imported] = [...fakeApi.records.values()]
     assert.ok(imported)
-    assert.deepEqual(await session.decrypt(imported), newerPlaintext)
+    assert.deepEqual(await session.decrypt(imported), { ...newerPlaintext, value: '' })
+  })
+
+  it('a backup of the pre-fields format (value, username) imports as fields', async () => {
+    const snapshot = session.getSnapshot()
+    assert.equal(snapshot.status, 'unlocked')
+    if (snapshot.status !== 'unlocked') return
+    const legacyPlaintext = { name: 'Old mail', label: 'password', username: 'me', value: 'old-s3cret', note: 'n' }
+    const record = { id: 'legacy', ...(await session.encrypt(legacyPlaintext)), createdAt: '', updatedAt: '' }
+    const backup = buildBackup({ email: EMAIL, kdf: snapshot.kdf, entryRecords: [record], exportedAt: new Date(0) })
+    const { vault, fakeApi } = setup()
+
+    await vault.importBackup(await vault.prepareImport(backup, null))
+    const [imported] = [...fakeApi.records.values()]
+    assert.ok(imported)
+    assert.deepEqual(await session.decrypt(imported), {
+      name: 'Old mail',
+      label: 'password',
+      note: 'n',
+      value: '',
+      fields: [
+        { name: 'Логін', value: 'me' },
+        { name: 'Пароль', value: 'old-s3cret' },
+      ],
+    })
   })
 
   it('a backup made with the current key needs no password and restores every entry', async () => {
@@ -84,7 +113,7 @@ describe('vault backup import', () => {
     assert.equal(await vault.importBackup(plan), 2)
     const { entries } = await vault.load()
     assert.deepEqual(
-      entries.map(({ name, label, value, note }) => ({ name, label, value, note })),
+      entries.map(({ name, label, fields, note }) => ({ name, label, fields, note })),
       DRAFTS.map((draft) => ({ note: undefined, ...draft })),
     )
     assert.doesNotMatch(JSON.stringify(fakeApi.receivedPayloads), /PLAIN-/)
@@ -110,7 +139,7 @@ describe('vault backup import', () => {
     const plan = await vault.prepareImport(oldBackup, OLD_PASSWORD)
     await vault.importBackup(plan)
     const restored = await Promise.all(fakeApi.receivedPayloads.map((payload) => session.decrypt(payload)))
-    assert.deepEqual(restored, DRAFTS)
+    assert.deepEqual(restored, DRAFTS.map((draft) => ({ ...draft, value: '' })))
     assert.doesNotMatch(JSON.stringify(fakeApi.receivedPayloads), /PLAIN-|the password before/)
   })
 

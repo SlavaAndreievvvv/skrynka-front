@@ -2,7 +2,7 @@ import { maskUrlPassword } from './entryLink.ts'
 import type { VaultEntry } from './vaultEntry.ts'
 
 export interface EntryFilter {
-  /** Free-text search over name, label, username, website, note and custom fields (names; values only when not secret). */
+  /** Free-text search over name, label, website, note and field names — never field values. */
   query: string
   /** Only entries with this label; `null` = every label. */
   label: string | null
@@ -16,10 +16,10 @@ function normalizeForSearch(text: string): string {
   return text.normalize('NFKC').toLocaleLowerCase(UKRAINIAN).trim()
 }
 
-/** Secrets are NOT searchable (`value`, a password inside the url): typing one letter at a time reveals them. */
+/** Field values (and a password inside the url) are secrets: typing one letter at a time would reveal them. */
 function getSearchableTexts(entry: VaultEntry): string[] {
-  const fieldTexts = (entry.fields ?? []).flatMap((field) => (field.isSecret ? [field.name] : [field.name, field.value]))
-  return [entry.name, entry.label, entry.username ?? '', maskUrlPassword(entry.url ?? ''), entry.note ?? '', ...fieldTexts]
+  const fieldNames = entry.fields.map((field) => field.name)
+  return [entry.name, entry.label, maskUrlPassword(entry.url ?? ''), entry.note ?? '', ...fieldNames]
 }
 
 export function filterEntries(entries: readonly VaultEntry[], filter: EntryFilter): VaultEntry[] {

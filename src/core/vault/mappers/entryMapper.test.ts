@@ -1,47 +1,47 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { UnreadableEntryError } from '../errors/vaultErrors.ts'
+import { TEST_FIELD_NAMES } from '../testing/templateFieldNames.ts'
 import { parseEntryData, readPreservedFields, toEntryPlaintext, toVaultEntry } from './entryMapper.ts'
 
-const ENTRY_DATA = { name: 'Gmail', label: 'password', value: 's3cret' }
+
+const ENTRY_DATA = { name: 'Gmail', label: 'password', fields: [{ name: 'Пароль', value: 's3cret' }] }
+const parse = (decrypted: unknown) => parseEntryData(decrypted, TEST_FIELD_NAMES)
 
 describe('parseEntryData', () => {
-  it('accepts a valid shape, with or without a note, and drops unknown fields', () => {
-    assert.deepEqual(parseEntryData(ENTRY_DATA), ENTRY_DATA)
-    assert.deepEqual(parseEntryData({ ...ENTRY_DATA, note: 'n' }), { ...ENTRY_DATA, note: 'n' })
-    assert.deepEqual(parseEntryData({ ...ENTRY_DATA, extra: true }), ENTRY_DATA)
+  it('accepts a valid shape, with or without website and note, and drops unknown top-level fields', () => {
+    assert.deepEqual(parse(ENTRY_DATA), ENTRY_DATA)
+    assert.deepEqual(parse({ ...ENTRY_DATA, url: 'github.com', note: 'n' }), { ...ENTRY_DATA, url: 'github.com', note: 'n' })
+    assert.deepEqual(parse({ ...ENTRY_DATA, extra: true }), ENTRY_DATA)
   })
 
-  it('reads custom fields; a malformed row makes the entry unreadable', () => {
-    const fields = [{ name: 'CVV', value: '123', isSecret: true }]
-    assert.deepEqual(parseEntryData({ ...ENTRY_DATA, fields }), { ...ENTRY_DATA, fields })
-    for (const malformed of [
-      'CVV=123',
-      [{ name: 'CVV', value: 123, isSecret: true }],
-      [{ name: 'CVV', value: '123', isSecret: 'yes' }],
-      [null],
-    ]) {
-      assert.throws(() => parseEntryData({ ...ENTRY_DATA, fields: malformed }), UnreadableEntryError, JSON.stringify(malformed))
+  it('reads the pre-fields format: username and value become the first fields, named by type (an old backup)', () => {
+    const legacy = { name: 'Gmail', label: 'password', username: 'me@example.com', value: 's3cret', note: 'n' }
+    assert.deepEqual(parse(legacy), {
+      name: 'Gmail',
+      label: 'password',
+      note: 'n',
+      fields: [
+        { name: 'Логін', value: 'me@example.com' },
+        { name: 'Пароль', value: 's3cret' },
+      ],
+    })
+    assert.equal(parse({ name: 'Key', label: 'ssh-key', value: 'k' }).fields[0]?.name, 'Приватний ключ')
+    assert.equal(parse({ name: 'API', label: 'api-key', value: 'k' }).fields[0]?.name, 'Значення')
+    assert.deepEqual(parse({ name: 'Env', label: 'env', value: '', fields: [{ name: 'A', value: '1' }] }).fields, [
+      { name: 'A', value: '1' },
+    ])
+  })
+
+  it('a malformed field makes the entry unreadable', () => {
+    for (const malformed of ['CVV=123', [{ name: 'CVV', value: 123 }], [{ value: '123' }], [null]]) {
+      assert.throws(() => parse({ ...ENTRY_DATA, fields: malformed }), UnreadableEntryError, JSON.stringify(malformed))
     }
   })
 
-  it('a field without isSecret is secret; unknown field properties are kept in extra', () => {
-    const [field] = parseEntryData({ ...ENTRY_DATA, fields: [{ name: 'OTP', value: 'JBSW', kind: 'totp' }] }).fields ?? []
-    assert.deepEqual(field, { name: 'OTP', value: 'JBSW', isSecret: true, extra: { kind: 'totp' } })
-  })
-
-  it('toEntryPlaintext flattens field extra back and puts known fields over preserved ones', () => {
-    const fields = [{ name: 'OTP', value: 'JBSW', isSecret: true, extra: { kind: 'totp', name: 'ignored' } }]
-    assert.deepEqual(toEntryPlaintext({ ...ENTRY_DATA, fields }, { folder: 'Work', name: 'ignored' }), {
-      folder: 'Work',
-      ...ENTRY_DATA,
-      fields: [{ kind: 'totp', name: 'OTP', value: 'JBSW', isSecret: true }],
-    })
-  })
-
-  it('reads username and website when present (older entries have none)', () => {
-    const withLogin = { ...ENTRY_DATA, username: 'me', url: 'github.com' }
-    assert.deepEqual(parseEntryData(withLogin), withLogin)
+  it('unknown field properties are kept in extra; the old isSecret flag is dropped (every field is secret)', () => {
+    const [field] = parse({ ...ENTRY_DATA, fields: [{ name: 'OTP', value: 'JBSW', isSecret: false, kind: 'totp' }] }).fields
+    assert.deepEqual(field, { name: 'OTP', value: 'JBSW', extra: { kind: 'totp' } })
   })
 
   it('rejects anything that is not an entry', () => {
@@ -50,19 +50,37 @@ describe('parseEntryData', () => {
       'Gmail',
       [ENTRY_DATA],
       { ...ENTRY_DATA, name: 1 },
-      { label: 'password', value: 's3cret' },
+      { label: 'password', fields: [] },
       { ...ENTRY_DATA, note: 42 },
-      { ...ENTRY_DATA, username: ['me'] },
+      { ...ENTRY_DATA, value: ['legacy'] },
       { ...ENTRY_DATA, url: { href: 'x' } },
     ]) {
-      assert.throws(() => parseEntryData(decrypted), UnreadableEntryError, JSON.stringify(decrypted))
+      assert.throws(() => parse(decrypted), UnreadableEntryError, JSON.stringify(decrypted))
     }
   })
 })
 
+describe('toEntryPlaintext', () => {
+  it('flattens field extra back and puts known fields over preserved ones', () => {
+    const fields = [{ name: 'OTP', value: 'JBSW', extra: { kind: 'totp', name: 'ignored' } }]
+    assert.deepEqual(toEntryPlaintext({ ...ENTRY_DATA, fields }, { folder: 'Work', name: 'ignored' }), {
+      folder: 'Work',
+      ...ENTRY_DATA,
+      value: '',
+      fields: [{ kind: 'totp', name: 'OTP', value: 'JBSW' }],
+    })
+  })
+
+  it('writes an empty value, so a reader of the previous format still parses the entry; it reads back the same', () => {
+    const plaintext = toEntryPlaintext(ENTRY_DATA)
+    assert.equal(plaintext.value, '')
+    assert.deepEqual(parse(plaintext), ENTRY_DATA)
+  })
+})
+
 describe('readPreservedFields', () => {
-  it('keeps only the fields this version does not know', () => {
-    const decrypted = { ...ENTRY_DATA, note: 'n', username: 'me', fields: [], totp: 'JBSWY3DP', folders: [{ name: 'x' }] }
+  it('keeps only the fields this version does not know (old value / username are known, not preserved)', () => {
+    const decrypted = { ...ENTRY_DATA, note: 'n', value: 'old', username: 'me', totp: 'JBSWY3DP', folders: [{ name: 'x' }] }
     assert.deepEqual(readPreservedFields(decrypted), { totp: 'JBSWY3DP', folders: [{ name: 'x' }] })
     assert.deepEqual(readPreservedFields(ENTRY_DATA), {})
   })

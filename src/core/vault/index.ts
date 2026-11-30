@@ -6,7 +6,6 @@ export {
   type EntryFilter,
 } from './entities/entryFilters.ts'
 export { MAX_BACKUP_BYTES } from './entities/backupImport.ts'
-export { maskCardNumber } from './entities/cardNumber.ts'
 export {
   CUSTOM_FIELD_LIMITS,
   findCustomFieldProblems,
@@ -15,9 +14,10 @@ export {
 } from './entities/customFields.ts'
 export {
   getEntryTemplate,
+  isEnvLabel,
   type EntryTemplate,
-  type EntryValueKind,
   type TemplateFieldKey,
+  type TemplateFieldNames,
 } from './entities/entryTemplates.ts'
 export { buildEnvFile, parseEnvFile } from './mappers/envFile.ts'
 export { SUGGESTED_LABELS } from './entities/entryLabels.ts'
