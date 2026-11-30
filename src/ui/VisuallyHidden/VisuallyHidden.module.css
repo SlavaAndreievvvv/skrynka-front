@@ -1,0 +1,9 @@
+/* Out of sight, still read aloud; other modules reuse it with `composes`. */
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

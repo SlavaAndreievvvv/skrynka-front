@@ -58,16 +58,19 @@ interface BuiltInFieldTexts {
   url?: string
 }
 
+const NONE_SHOWN: ReadonlySet<BuiltInField> = new Set()
+
 /**
- * Which built-in rows an entry shows: the ones its type offers, plus any already filled in
- * (switching a sign-in to «card» must not hide its username).
+ * Which built-in rows an entry shows: the ones its type offers, plus any filled in (switching a sign-in
+ * to «card» must not hide its username), plus `alreadyShown` — a form never removes a row while it is
+ * open, or clearing a field would unmount the input under the cursor.
  */
-export function getBuiltInFields(entry: BuiltInFieldTexts): BuiltInField[] {
+export function getBuiltInFields(entry: BuiltInFieldTexts, alreadyShown = NONE_SHOWN): BuiltInField[] {
   const template = getEntryTemplate(entry.label)
   const isShown: Record<BuiltInField, boolean> = {
     username: template.hasLogin || Boolean(entry.username),
     value: template.valueKind !== null || entry.value !== '',
     url: template.hasLogin || Boolean(entry.url),
   }
-  return (['username', 'value', 'url'] as const).filter((field) => isShown[field])
+  return (['username', 'value', 'url'] as const).filter((field) => isShown[field] || alreadyShown.has(field))
 }

@@ -63,7 +63,6 @@ export const vault = {
   hiddenValue: '••••••••',
   showValue: 'Показати',
   hideValue: 'Сховати',
-  copyValue: 'Копіювати',
   opensInNewTab: '(відкриється в новій вкладці)',
   urlPlaceholder: 'example.com',
   copied: 'Скопійовано.',

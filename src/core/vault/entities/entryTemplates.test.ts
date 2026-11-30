@@ -57,6 +57,10 @@ describe('getBuiltInFields', () => {
     assert.deepEqual(getBuiltInFields(entry('env')), [])
   })
 
+  it('a row already shown in an open form stays, even emptied (the input must not vanish while typing)', () => {
+    assert.deepEqual(getBuiltInFields(entry('card'), new Set(['username'])), ['username', 'value'])
+  })
+
   it('a filled row stays visible whatever the type (nothing saved is hidden)', () => {
     assert.deepEqual(getBuiltInFields(entry('card', { username: 'me', url: 'bank.ua' })), ['username', 'value', 'url'])
     assert.deepEqual(getBuiltInFields(entry('env', { value: 'old secret' })), ['value'])

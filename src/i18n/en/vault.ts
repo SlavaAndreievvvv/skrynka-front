@@ -58,7 +58,6 @@ export const vault: Messages['vault'] = {
   hiddenValue: '••••••••',
   showValue: 'Show',
   hideValue: 'Hide',
-  copyValue: 'Copy',
   opensInNewTab: '(opens in a new tab)',
   urlPlaceholder: 'example.com',
   copied: 'Copied.',

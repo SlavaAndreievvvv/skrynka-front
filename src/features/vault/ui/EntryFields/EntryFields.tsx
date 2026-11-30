@@ -3,6 +3,7 @@ import { getMessages } from '#i18n/index.ts'
 import { Button } from '#ui/Button/index.ts'
 import { Icon } from '#ui/Icon/index.ts'
 import { IconButton } from '#ui/IconButton/index.ts'
+import { VisuallyHidden } from '#ui/VisuallyHidden/index.ts'
 import { buildEntryDisplayRows, type EntryDisplayRow } from '../../utils/entryDisplayRows.ts'
 import { useEntryFields } from './useEntryFields.ts'
 import styles from './EntryFields.module.css'
@@ -27,7 +28,7 @@ const renderRowValue = (row: EntryDisplayRow, isShown: boolean, texts: RowTexts)
     <a className={styles.link} href={entryLink.href} target="_blank" rel="noopener noreferrer">
       {entryLink.host}
       <Icon name="external" />
-      <span className={styles.visuallyHidden}>{texts.opensInNewTab}</span>
+      <VisuallyHidden>{texts.opensInNewTab}</VisuallyHidden>
     </a>
   )
 }

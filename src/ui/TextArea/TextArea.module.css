@@ -11,12 +11,7 @@
 }
 
 .visuallyHidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+  composes: visuallyHidden from '../VisuallyHidden/VisuallyHidden.module.css';
 }
 
 /* `rows` decides the height; one row is as tall as a text input. */

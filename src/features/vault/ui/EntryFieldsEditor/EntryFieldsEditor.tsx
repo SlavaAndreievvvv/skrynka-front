@@ -5,6 +5,7 @@ import { FormError } from '#ui/FormError/index.ts'
 import { Icon } from '#ui/Icon/index.ts'
 import { IconButton } from '#ui/IconButton/index.ts'
 import { TextArea } from '#ui/TextArea/index.ts'
+import { VisuallyHidden } from '#ui/VisuallyHidden/index.ts'
 import type { CustomFieldRowState, CustomFieldsEditor } from '../../entities/vaultTypes.ts'
 import { useEntryFieldsEditor } from './useEntryFieldsEditor.ts'
 import styles from './EntryFieldsEditor.module.css'
@@ -36,17 +37,19 @@ export const EntryFieldsEditor = ({ editor }: EntryFieldsEditorProps) => {
         return (
           <div key={row.rowId} className={styles.row} onBlur={() => editor.blurRow(row.rowId)}>
             <div className={styles.head}>
-              <input
-                className={styles.name}
-                name={`field-name-${row.rowId}`}
-                aria-label={text.fieldNameLabel}
-                placeholder={text.fieldNameLabel}
-                autoComplete="off"
-                value={row.name}
-                aria-invalid={rowState.nameError ? true : undefined}
-                aria-describedby={rowState.nameError ? nameErrorId : undefined}
-                onChange={(event) => editor.changeRow(row.rowId, { name: event.target.value })}
-              />
+              <label className={styles.nameField}>
+                <VisuallyHidden>{text.fieldNameLabel}</VisuallyHidden>
+                <input
+                  className={styles.name}
+                  name={`field-name-${row.rowId}`}
+                  placeholder={text.fieldNameLabel}
+                  autoComplete="off"
+                  value={row.name}
+                  aria-invalid={rowState.nameError ? true : undefined}
+                  aria-describedby={rowState.nameError ? nameErrorId : undefined}
+                  onChange={(event) => editor.changeRow(row.rowId, { name: event.target.value })}
+                />
+              </label>
               <div className={styles.tools}>
                 {row.isSecret && (
                   <IconButton
@@ -78,7 +81,10 @@ export const EntryFieldsEditor = ({ editor }: EntryFieldsEditorProps) => {
               </p>
             )}
             {isMasked ? (
-              <span className={styles.masked}>{text.hiddenValue}</span>
+              <span className={styles.masked}>
+                <VisuallyHidden>{row.name || text.fieldValueLabel}: </VisuallyHidden>
+                {text.hiddenValue}
+              </span>
             ) : (
               <TextArea
                 label={row.name || text.fieldValueLabel}

@@ -3,6 +3,7 @@ import {
   findEntryProblems,
   getBuiltInFields,
   getEntryTemplate,
+  type BuiltInField,
   type EntryField,
   type VaultEntry,
 } from '#core/vault/index.ts'
@@ -47,6 +48,8 @@ export const useEntryForm = ({ entry, onDone }: EntryFormOptions) => {
   const [valueFocusTarget, setValueFocusTarget] = useState<ValueFocusTarget | null>(null)
   const [isSaving, setIsSaving] = useState(false)
   const [submitErrors, setSubmitErrors] = useState<EntryFormErrors>(NO_ERRORS)
+  // Rows once shown stay until the form closes (see getBuiltInFields).
+  const [shownBuiltIns, setShownBuiltIns] = useState<ReadonlySet<BuiltInField>>(() => new Set(getBuiltInFields(draft)))
   const labelSuggestions = useMemo(() => buildLabelSuggestions(usedLabels), [usedLabels])
   const problems = useMemo(() => findEntryProblems(draft), [draft])
   const template = getEntryTemplate(draft.label)
@@ -60,7 +63,9 @@ export const useEntryForm = ({ entry, onDone }: EntryFormOptions) => {
     listError,
   })
   const hasProblems = Object.keys(problems).length > 0 || fields.hasRowProblems
-  const builtInFields = new Set(getBuiltInFields(draft))
+  const builtInFields = new Set(getBuiltInFields(draft, shownBuiltIns))
+  const hasNewBuiltIn = [...builtInFields].some((field) => !shownBuiltIns.has(field))
+  if (hasNewBuiltIn) setShownBuiltIns(builtInFields)
 
   const getFieldState = (field: EntryField) => {
     const feedback = getEntryFieldFeedback({ field, draft, problems, touchedFields })
