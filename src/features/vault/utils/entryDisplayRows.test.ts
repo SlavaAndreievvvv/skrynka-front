@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { buildEntryDisplayRows } from './entryDisplayRows.ts'
+import { buildEntryDisplayRows, buildEntryWebsite } from './entryDisplayRows.ts'
 
 const NAMES = {
   username: 'Логін',
-  url: 'Сайт',
   valueLabels: { value: 'Значення', password: 'Пароль', cardNumber: 'Номер картки', privateKey: 'Приватний ключ' },
 }
 
@@ -12,13 +11,12 @@ const summarize = (rows: ReturnType<typeof buildEntryDisplayRows>) =>
   rows.map((row) => [row.name, row.value, row.isSecret])
 
 describe('buildEntryDisplayRows', () => {
-  it('a sign-in: username, password, website, then custom fields — one list', () => {
+  it('a sign-in: username, password, then custom fields — one list (the website is not a row)', () => {
     const rows = buildEntryDisplayRows(
       {
         label: 'password',
         username: 'octo',
         value: 's3cret',
-        url: 'github.com/login',
         fields: [{ name: 'Recovery', value: 'r3c', isSecret: true }],
       },
       NAMES,
@@ -26,10 +24,8 @@ describe('buildEntryDisplayRows', () => {
     assert.deepEqual(summarize(rows), [
       ['Логін', 'octo', false],
       ['Пароль', 's3cret', true],
-      ['Сайт', 'github.com', false],
       ['Recovery', 'r3c', true],
     ])
-    assert.equal(rows[2]?.link?.href, 'https://github.com/login')
     assert.deepEqual(new Set(rows.map((row) => row.key)).size, rows.length)
   })
 
@@ -43,9 +39,19 @@ describe('buildEntryDisplayRows', () => {
     const rows = buildEntryDisplayRows({ label: 'env', value: '', fields: [{ name: 'PORT', value: '3000', isSecret: true }] }, NAMES)
     assert.deepEqual(summarize(rows), [['PORT', '3000', true]])
   })
+})
 
-  it('a website is opened, not copied; one that is not a safe link stays text with its password masked', () => {
-    const [row] = buildEntryDisplayRows({ label: 'router', value: '', url: 'http://admin:S3cret@10.0.0.1 hall' }, NAMES)
-    assert.deepEqual([row?.value, row?.link, row?.isCopyable], ['http://admin:•••@10.0.0.1 hall', undefined, false])
+describe('buildEntryWebsite', () => {
+  it('a safe address becomes a link showing its host', () => {
+    assert.deepEqual(buildEntryWebsite('github.com/login'), {
+      text: 'github.com',
+      link: { href: 'https://github.com/login', host: 'github.com' },
+    })
+  })
+
+  it('anything else stays text, with a password in it masked; nothing when empty', () => {
+    assert.deepEqual(buildEntryWebsite('http://admin:S3cret@10.0.0.1 hall'), { text: 'http://admin:•••@10.0.0.1 hall' })
+    assert.equal(buildEntryWebsite(''), null)
+    assert.equal(buildEntryWebsite(undefined), null)
   })
 })

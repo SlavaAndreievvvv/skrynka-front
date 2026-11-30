@@ -42,23 +42,41 @@ export const EntryForm = ({ entry, onDone }: EntryFormProps) => {
           onChange={form.handleFieldChange('name')}
           onBlur={form.handleFieldBlur('name')}
         />
-        <TextField
-          label={fieldNames.label}
-          name="label"
-          autoComplete="off"
-          list={labelListId}
-          hint={text.labelHint}
-          value={draft.label}
-          error={fieldStates.label.error}
-          isValid={fieldStates.label.isValid}
-          onChange={form.handleFieldChange('label')}
-          onBlur={form.handleFieldBlur('label')}
-        />
-        <datalist id={labelListId}>
-          {form.labelSuggestions.map((label) => (
-            <option key={label} value={label} />
-          ))}
-        </datalist>
+        {/* The website describes the entry, like its type; it is not one of its secrets. */}
+        <div className={styles.typeRow}>
+          <TextField
+            label={fieldNames.label}
+            name="label"
+            autoComplete="off"
+            list={labelListId}
+            hint={text.labelHint}
+            value={draft.label}
+            error={fieldStates.label.error}
+            isValid={fieldStates.label.isValid}
+            onChange={form.handleFieldChange('label')}
+            onBlur={form.handleFieldBlur('label')}
+          />
+          <datalist id={labelListId}>
+            {form.labelSuggestions.map((label) => (
+              <option key={label} value={label} />
+            ))}
+          </datalist>
+          <TextField
+            label={fieldNames.url}
+            name="url"
+            type="url"
+            inputMode="url"
+            autoComplete="off"
+            autoCapitalize="off"
+            spellCheck={false}
+            placeholder={text.urlPlaceholder}
+            value={draft.url}
+            error={fieldStates.url.error}
+            isValid={fieldStates.url.isValid}
+            onChange={form.handleFieldChange('url')}
+            onBlur={form.handleFieldBlur('url')}
+          />
+        </div>
         <fieldset className={styles.fields}>
           <legend className={styles.fieldsTitle}>{text.fieldsTitle}</legend>
           {/* autoComplete="off": the browser must not fill in the owner's own sign-in here. */}
@@ -93,23 +111,6 @@ export const EntryForm = ({ entry, onDone }: EntryFormProps) => {
             />
           )}
           {form.canGeneratePassword && <PasswordGenerator onGenerate={form.applyGeneratedPassword} />}
-          {form.builtInFields.has('url') && (
-            <TextField
-              label={fieldNames.url}
-              name="url"
-              type="url"
-              inputMode="url"
-              autoComplete="off"
-              autoCapitalize="off"
-              spellCheck={false}
-              placeholder={text.urlPlaceholder}
-              value={draft.url}
-              error={fieldStates.url.error}
-              isValid={fieldStates.url.isValid}
-              onChange={form.handleFieldChange('url')}
-              onBlur={form.handleFieldBlur('url')}
-            />
-          )}
           <EntryFieldsEditor editor={form.fieldsEditor} />
         </fieldset>
         <TextArea

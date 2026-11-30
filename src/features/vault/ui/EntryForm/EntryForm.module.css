@@ -23,3 +23,15 @@
   font-size: var(--font-size-small);
   font-weight: 650;
 }
+
+/* Type and website share a line when there is room. */
+.typeRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-3);
+
+  & > * {
+    flex: 1 1 13rem;
+    min-width: 0;
+  }
+}

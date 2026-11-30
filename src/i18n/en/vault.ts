@@ -28,7 +28,7 @@ export const vault: Messages['vault'] = {
   fieldsTitle: 'Fields',
   fieldNameLabel: 'Field name',
   fieldValueLabel: 'Value',
-  secretFieldLabel: 'Secret',
+  secretFieldLabel: 'Hide the value',
   addFieldButton: 'Add field',
   removeFieldButton: 'Remove field',
   pasteEnvButton: 'Paste .env',

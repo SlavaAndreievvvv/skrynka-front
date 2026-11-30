@@ -11,13 +11,13 @@ export interface TemplateField {
 
 export interface EntryTemplate {
   valueKind: EntryValueKind | null
-  /** Offers the username and website rows (a sign-in); other types show them only when filled. */
+  /** Offers the username row (a sign-in); other types show it only when filled. */
   hasLogin: boolean
   fields: readonly TemplateField[]
 }
 
-/** Rows every entry may have besides custom fields, in the order they are shown. */
-export type BuiltInField = 'username' | 'value' | 'url'
+/** Rows of the «Поля» list besides custom fields, in the order they are shown (the website sits by the type). */
+export type BuiltInField = 'username' | 'value'
 
 const DEFAULT_TEMPLATE: EntryTemplate = { valueKind: 'value', hasLogin: true, fields: [] }
 
@@ -55,22 +55,20 @@ interface BuiltInFieldTexts {
   label: string
   username?: string
   value: string
-  url?: string
 }
 
 const NONE_SHOWN: ReadonlySet<BuiltInField> = new Set()
 
 /**
- * Which built-in rows an entry shows: the ones its type offers, plus any filled in (switching a sign-in
- * to «card» must not hide its username), plus `alreadyShown` — a form never removes a row while it is
- * open, or clearing a field would unmount the input under the cursor.
+ * Which built-in rows the «Поля» list shows: the ones its type offers, plus any filled in (switching a sign-in
+ * to «card» must not hide its username), plus `typedInto` — rows the user typed into while the form is open:
+ * clearing one must not unmount the input under the cursor.
  */
-export function getBuiltInFields(entry: BuiltInFieldTexts, alreadyShown = NONE_SHOWN): BuiltInField[] {
+export function getBuiltInFields(entry: BuiltInFieldTexts, typedInto = NONE_SHOWN): BuiltInField[] {
   const template = getEntryTemplate(entry.label)
   const isShown: Record<BuiltInField, boolean> = {
     username: template.hasLogin || Boolean(entry.username),
     value: template.valueKind !== null || entry.value !== '',
-    url: template.hasLogin || Boolean(entry.url),
   }
-  return (['username', 'value', 'url'] as const).filter((field) => isShown[field] || alreadyShown.has(field))
+  return (['username', 'value'] as const).filter((field) => isShown[field] || typedInto.has(field))
 }

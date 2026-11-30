@@ -56,22 +56,3 @@
 .copyEnv {
   align-self: flex-start;
 }
-
-.link {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  color: var(--accent);
-  font-family: var(--font-sans);
-  text-decoration: none;
-
-  &:hover {
-    text-decoration: underline;
-  }
-
-  & > svg {
-    width: 0.95em;
-    height: 0.95em;
-  }
-}
-

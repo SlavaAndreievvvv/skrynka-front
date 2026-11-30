@@ -1,6 +1,5 @@
 import { getMessages } from '#i18n/index.ts'
 import { Button } from '#ui/Button/index.ts'
-import { Checkbox } from '#ui/Checkbox/index.ts'
 import { FormError } from '#ui/FormError/index.ts'
 import { Icon } from '#ui/Icon/index.ts'
 import { IconButton } from '#ui/IconButton/index.ts'
@@ -59,11 +58,12 @@ export const EntryFieldsEditor = ({ editor }: EntryFieldsEditorProps) => {
                     onClick={() => view.toggleRowMask(row.rowId)}
                   />
                 )}
-                <Checkbox
+                <IconButton
+                  icon={row.isSecret ? 'lock' : 'unlock'}
                   label={text.secretFieldLabel}
-                  name={`field-secret-${row.rowId}`}
-                  checked={row.isSecret}
-                  onChange={(event) => editor.changeRow(row.rowId, { isSecret: event.target.checked })}
+                  size="sm"
+                  aria-pressed={row.isSecret}
+                  onClick={() => editor.changeRow(row.rowId, { isSecret: !row.isSecret })}
                 />
                 <IconButton
                   icon="trash"

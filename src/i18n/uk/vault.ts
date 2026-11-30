@@ -33,7 +33,7 @@ export const vault = {
   fieldsTitle: 'Поля',
   fieldNameLabel: 'Назва поля',
   fieldValueLabel: 'Значення',
-  secretFieldLabel: 'Секретне',
+  secretFieldLabel: 'Приховувати значення',
   addFieldButton: 'Додати поле',
   removeFieldButton: 'Видалити поле',
   pasteEnvButton: 'Вставити .env',

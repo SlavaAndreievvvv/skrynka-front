@@ -19,8 +19,9 @@ export function toCustomFields(rows: readonly CustomFieldRow[]): CustomField[] {
   })
 }
 
+/** A new row starts secret: hiding is the safe default, one click on the lock opens it. */
 export function addEmptyRow(rows: readonly CustomFieldRow[], rowId: number): CustomFieldRow[] {
-  return [...rows, { rowId, name: '', value: '', isSecret: false }]
+  return [...rows, { rowId, name: '', value: '', isSecret: true }]
 }
 
 export function updateRow(rows: readonly CustomFieldRow[], rowId: number, patch: CustomFieldPatch): CustomFieldRow[] {

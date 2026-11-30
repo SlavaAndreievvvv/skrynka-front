@@ -8,6 +8,7 @@ import { Icon } from '#ui/Icon/index.ts'
 import { IconButton } from '#ui/IconButton/index.ts'
 import { EntryFields } from '../EntryFields/index.ts'
 import { EntryForm } from '../EntryForm/index.ts'
+import { EntryWebsite } from '../EntryWebsite/index.ts'
 import { RemoveEntryDialog } from '../RemoveEntryDialog/index.ts'
 import { useEntryActions } from './useEntryActions.ts'
 import { useEntryMenu } from './useEntryMenu.ts'
@@ -78,6 +79,7 @@ export const EntryRow = ({ entry }: EntryRowProps) => {
           )}
         </div>
       </header>
+      <EntryWebsite url={entry.url} />
       {/* Keyed by the save: a revealed field must not move onto another one after an edit. */}
       <EntryFields key={entry.updatedAt} entry={entry} onCopy={actions.copyText} />
       {entry.note && <p className={styles.note}>{entry.note}</p>}

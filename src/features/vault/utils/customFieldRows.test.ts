@@ -30,8 +30,9 @@ const FIELD_NAMES = {
 describe('custom field rows', () => {
   it('add, update and remove work by row id and keep the order', () => {
     const rows = addEmptyRow(addEmptyRow([], 1), 2)
-    const updated = updateRow(rows, 2, { name: 'API_KEY', isSecret: true })
-    assert.deepEqual(updated[1], { rowId: 2, name: 'API_KEY', value: '', isSecret: true })
+    assert.equal(rows[0]?.isSecret, true, 'a new row starts secret')
+    const updated = updateRow(rows, 2, { name: 'Holder', isSecret: false })
+    assert.deepEqual(updated[1], { rowId: 2, name: 'Holder', value: '', isSecret: false })
     assert.deepEqual(removeRow(updated, 1).map((row) => row.rowId), [2])
   })
 

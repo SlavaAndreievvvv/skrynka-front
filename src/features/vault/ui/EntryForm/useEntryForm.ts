@@ -22,6 +22,9 @@ import { useCustomFieldsEditor } from './useCustomFieldsEditor.ts'
 
 type TouchableField = EntryField | 'fields'
 
+const BUILT_IN_FIELDS: readonly BuiltInField[] = ['username', 'value']
+const isBuiltInField = (field: EntryField): field is BuiltInField => field === 'username' || field === 'value'
+
 const NO_ERRORS: EntryFormErrors = { fieldErrors: {} }
 const NO_TOUCHED_FIELDS: ReadonlySet<TouchableField> = new Set()
 const ALL_FIELDS: ReadonlySet<TouchableField> = new Set(['name', 'label', 'username', 'url', 'value', 'fields', 'note'])
@@ -48,8 +51,10 @@ export const useEntryForm = ({ entry, onDone }: EntryFormOptions) => {
   const [valueFocusTarget, setValueFocusTarget] = useState<ValueFocusTarget | null>(null)
   const [isSaving, setIsSaving] = useState(false)
   const [submitErrors, setSubmitErrors] = useState<EntryFormErrors>(NO_ERRORS)
-  // Rows once shown stay until the form closes (see getBuiltInFields).
-  const [shownBuiltIns, setShownBuiltIns] = useState<ReadonlySet<BuiltInField>>(() => new Set(getBuiltInFields(draft)))
+  // A row the user has typed into (or that was filled on opening) stays until the form closes, see getBuiltInFields.
+  const [typedBuiltIns, setTypedBuiltIns] = useState<ReadonlySet<BuiltInField>>(
+    () => new Set(BUILT_IN_FIELDS.filter((field) => draft[field] !== '')),
+  )
   const labelSuggestions = useMemo(() => buildLabelSuggestions(usedLabels), [usedLabels])
   const problems = useMemo(() => findEntryProblems(draft), [draft])
   const template = getEntryTemplate(draft.label)
@@ -63,9 +68,7 @@ export const useEntryForm = ({ entry, onDone }: EntryFormOptions) => {
     listError,
   })
   const hasProblems = Object.keys(problems).length > 0 || fields.hasRowProblems
-  const builtInFields = new Set(getBuiltInFields(draft, shownBuiltIns))
-  const hasNewBuiltIn = [...builtInFields].some((field) => !shownBuiltIns.has(field))
-  if (hasNewBuiltIn) setShownBuiltIns(builtInFields)
+  const builtInFields = new Set(getBuiltInFields(draft, typedBuiltIns))
 
   const getFieldState = (field: EntryField) => {
     const feedback = getEntryFieldFeedback({ field, draft, problems, touchedFields })
@@ -79,6 +82,9 @@ export const useEntryForm = ({ entry, onDone }: EntryFormOptions) => {
   }
 
   const updateDraftField = (field: EntryField, fieldText: string) => {
+    if (isBuiltInField(field) && fieldText !== '' && !typedBuiltIns.has(field)) {
+      setTypedBuiltIns((previous) => new Set([...previous, field]))
+    }
     setDraft((previous) => {
       const updated = { ...previous, [field]: fieldText }
       // Templates fill only a new entry: an existing one keeps its fields whatever its type becomes.
