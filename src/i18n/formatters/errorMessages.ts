@@ -27,7 +27,7 @@ import {
   type InvalidBackupProblem,
 } from '#core/vault/index.ts'
 import { getMessages } from '../locale/getMessages.ts'
-import { getEntryProblemMessage } from './formProblemMessages.ts'
+import { getCustomFieldProblemMessage, getEntryProblemMessage } from './formProblemMessages.ts'
 
 const SERVER_ERROR_STATUS = 500
 
@@ -40,6 +40,11 @@ function getBackupProblemMessage(problem: InvalidBackupProblem): string {
     malformed: messages.backupMalformed,
   }
   return messageByProblem[problem]
+}
+
+function getInvalidEntryMessage(error: InvalidEntryError): string {
+  if (error.customField) return getCustomFieldProblemMessage(error.customField.part, error.problem)
+  return getEntryProblemMessage(error.field, error.problem)
 }
 
 function getApiErrorMessage(error: ApiError): string {
@@ -62,7 +67,7 @@ export function getErrorMessage(error: unknown): string {
   if (error instanceof VaultChangedError) return messages.vaultChanged
   if (error instanceof VaultTooLargeError) return messages.vaultTooLarge
   if (error instanceof SessionLockedError) return messages.sessionLocked
-  if (error instanceof InvalidEntryError) return getEntryProblemMessage(error.field, error.problem)
+  if (error instanceof InvalidEntryError) return getInvalidEntryMessage(error)
   if (error instanceof EntryTooLargeError) return messages.entryTooLarge
   if (error instanceof EntryNotFoundError) return messages.entryNotFound
   if (error instanceof TooManyRequestsError) return messages.tooManyRequests

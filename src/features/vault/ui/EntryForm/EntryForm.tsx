@@ -5,14 +5,14 @@ import { Button } from '#ui/Button/index.ts'
 import { DialogBody } from '#ui/DialogBody/index.ts'
 import { DialogFooter } from '#ui/DialogFooter/index.ts'
 import { FormError } from '#ui/FormError/index.ts'
-import { IconButton } from '#ui/IconButton/index.ts'
 import { TextArea } from '#ui/TextArea/index.ts'
 import { TextField } from '#ui/TextField/index.ts'
+import { EntryFieldsEditor } from '../EntryFieldsEditor/index.ts'
+import { EntryValueInput } from '../EntryValueInput/index.ts'
 import { PasswordGenerator } from '../PasswordGenerator/index.ts'
 import { useEntryForm } from './useEntryForm.ts'
 import styles from './EntryForm.module.css'
 
-const VALUE_ROWS = 3
 const NOTE_ROWS = 2
 
 interface EntryFormProps {
@@ -87,45 +87,24 @@ export const EntryForm = ({ entry, onDone }: EntryFormProps) => {
           onChange={form.handleFieldChange('url')}
           onBlur={form.handleFieldBlur('url')}
         />
-        {form.isValueShown ? (
-          <div className={styles.shownValue}>
-            <TextArea
-              label={fieldNames.value}
-              name="value"
-              rows={VALUE_ROWS}
-              isMonospace
-              autoComplete="off"
-              autoCapitalize="off"
-              spellCheck={false}
-              autoFocus={form.valueFocusTarget === 'value'}
-              value={draft.value}
-              error={fieldStates.value.error}
-              isValid={fieldStates.value.isValid}
-              onChange={form.handleFieldChange('value')}
-              onBlur={form.handleFieldBlur('value')}
-            />
-            {form.canHideValue && (
-              <Button variant="ghost" size="sm" icon="eyeOff" className={styles.hideValue} onClick={form.hideValue}>
-                {text.hideValue}
-              </Button>
-            )}
-          </div>
-        ) : (
-          <div className={styles.hiddenValue}>
-            <span className={styles.hiddenValueLabel}>{fieldNames.value}</span>
-            <div className={styles.maskedControl}>
-              <span className={styles.masked}>{text.hiddenValue}</span>
-              <IconButton
-                icon="eye"
-                label={text.revealToEdit}
-                size="sm"
-                autoFocus={form.valueFocusTarget === 'reveal'}
-                onClick={form.revealValue}
-              />
-            </div>
-          </div>
+        {form.hasValueField && (
+          <EntryValueInput
+            label={form.valueLabel}
+            valueKind={form.valueKind}
+            value={draft.value}
+            error={fieldStates.value.error}
+            isValid={fieldStates.value.isValid}
+            isShown={form.isValueShown}
+            canHide={form.canHideValue}
+            focusTarget={form.valueFocusTarget}
+            onChange={form.handleFieldChange('value')}
+            onBlur={form.handleFieldBlur('value')}
+            onReveal={form.revealValue}
+            onHide={form.hideValue}
+          />
         )}
-        <PasswordGenerator onGenerate={form.applyGeneratedPassword} />
+        {form.canGeneratePassword && <PasswordGenerator onGenerate={form.applyGeneratedPassword} />}
+        <EntryFieldsEditor editor={form.fieldsEditor} />
         <TextArea
           label={fieldNames.note}
           name="note"

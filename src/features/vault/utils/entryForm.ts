@@ -5,9 +5,11 @@ import {
   type EntryProblems,
   type InvalidEntryProblem,
   type VaultEntry,
+  type VaultEntryData,
 } from '#core/vault/index.ts'
 import { getErrorMessage } from '#i18n/index.ts'
 import type { EntryDraft, EntryFormErrors } from '../entities/vaultTypes.ts'
+import { toCustomFieldRows, toCustomFields, type RowIdFactory } from './customFieldRows.ts'
 
 export const EMPTY_ENTRY_DRAFT: EntryDraft = Object.freeze({
   name: '',
@@ -16,9 +18,10 @@ export const EMPTY_ENTRY_DRAFT: EntryDraft = Object.freeze({
   url: '',
   value: '',
   note: '',
+  fields: [],
 })
 
-export function buildEntryDraft(entry: VaultEntry | null): EntryDraft {
+export function buildEntryDraft(entry: VaultEntry | null, createRowId: RowIdFactory): EntryDraft {
   if (!entry) return EMPTY_ENTRY_DRAFT
   return {
     name: entry.name,
@@ -27,6 +30,7 @@ export function buildEntryDraft(entry: VaultEntry | null): EntryDraft {
     url: entry.url ?? '',
     value: entry.value,
     note: entry.note ?? '',
+    fields: toCustomFieldRows(entry.fields ?? [], createRowId),
   }
 }
 
@@ -47,7 +51,7 @@ export interface EntryFieldCheck {
   field: EntryField
   draft: EntryDraft
   problems: EntryProblems
-  touchedFields: ReadonlySet<EntryField>
+  touchedFields: ReadonlySet<EntryField | 'fields'>
 }
 
 export function getEntryFieldFeedback({ field, draft, problems, touchedFields }: EntryFieldCheck): EntryFieldFeedback {
@@ -56,9 +60,15 @@ export function getEntryFieldFeedback({ field, draft, problems, touchedFields }:
   return { problem, isValid: problem === undefined && draft[field] !== '' }
 }
 
-/** A validation problem goes next to its field; anything else above the form. */
+/** What the vault stores: row ids are a form detail. */
+export function toEntryData(draft: EntryDraft): VaultEntryData {
+  return { ...draft, fields: toCustomFields(draft.fields) }
+}
+
+/** A text field problem goes next to that field; anything else (incl. custom fields) above the form. */
 export function mapEntryFormError(error: unknown): EntryFormErrors {
   const message = getErrorMessage(error)
-  if (error instanceof InvalidEntryError) return { fieldErrors: { [error.field]: message } }
+  const isTextFieldError = error instanceof InvalidEntryError && error.field !== 'fields'
+  if (isTextFieldError) return { fieldErrors: { [error.field]: message } }
   return { fieldErrors: {}, formError: message }
 }

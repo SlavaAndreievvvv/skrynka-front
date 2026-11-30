@@ -1,18 +1,23 @@
 import { useMemo, useState, type ChangeEvent, type FormEvent } from 'react'
-import { findEntryProblems, type EntryField, type VaultEntry } from '#core/vault/index.ts'
-import { getEntryProblemMessage } from '#i18n/index.ts'
-import type { EntryDraft, EntryFormErrors } from '../../entities/vaultTypes.ts'
+import { findEntryProblems, getEntryTemplate, type EntryField, type VaultEntry } from '#core/vault/index.ts'
+import { getEntryProblemMessage, getMessages } from '#i18n/index.ts'
+import type { CustomFieldRow, EntryDraft, EntryFormErrors } from '../../entities/vaultTypes.ts'
 import { useVault } from '../../hooks/useVault.ts'
+import { buildTemplateRows } from '../../utils/customFieldRows.ts'
 import {
   buildEntryDraft,
   buildLabelSuggestions,
   getEntryFieldFeedback,
   mapEntryFormError,
+  toEntryData,
 } from '../../utils/entryForm.ts'
+import { useCustomFieldsEditor } from './useCustomFieldsEditor.ts'
+
+type TouchableField = EntryField | 'fields'
 
 const NO_ERRORS: EntryFormErrors = { fieldErrors: {} }
-const NO_TOUCHED_FIELDS: ReadonlySet<EntryField> = new Set()
-const ALL_FIELDS: ReadonlySet<EntryField> = new Set(['name', 'label', 'username', 'url', 'value', 'note'])
+const NO_TOUCHED_FIELDS: ReadonlySet<TouchableField> = new Set()
+const ALL_FIELDS: ReadonlySet<TouchableField> = new Set(['name', 'label', 'username', 'url', 'value', 'fields', 'note'])
 
 type FieldChangeEvent = ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
 type ValueFocusTarget = 'value' | 'reveal'
@@ -23,10 +28,18 @@ interface EntryFormOptions {
   onDone: () => void
 }
 
+/** Row ids only key React elements: unique within the page is enough, so a plain counter. */
+let lastRowId = 0
+const createRowId = () => ++lastRowId
+
+/** A template fills only a new entry whose rows hold nothing yet (switching card → wifi is fine). */
+const canApplyTemplate = (entry: VaultEntry | null, rows: readonly CustomFieldRow[]) =>
+  entry === null && rows.every((row) => row.value === '')
+
 /** The value of an existing entry stays hidden until the user asks to see it. */
 export const useEntryForm = ({ entry, onDone }: EntryFormOptions) => {
   const { usedLabels, createEntry, updateEntry } = useVault()
-  const [draft, setDraft] = useState<EntryDraft>(() => buildEntryDraft(entry))
+  const [draft, setDraft] = useState<EntryDraft>(() => buildEntryDraft(entry, createRowId))
   const [touchedFields, setTouchedFields] = useState(NO_TOUCHED_FIELDS)
   const [isValueRevealed, setIsValueRevealed] = useState(entry === null)
   const [valueFocusTarget, setValueFocusTarget] = useState<ValueFocusTarget | null>(null)
@@ -34,20 +47,35 @@ export const useEntryForm = ({ entry, onDone }: EntryFormOptions) => {
   const [submitErrors, setSubmitErrors] = useState<EntryFormErrors>(NO_ERRORS)
   const labelSuggestions = useMemo(() => buildLabelSuggestions(usedLabels), [usedLabels])
   const problems = useMemo(() => findEntryProblems(draft), [draft])
-  const hasProblems = Object.keys(problems).length > 0
+  const template = getEntryTemplate(draft.label)
+  const text = getMessages().vault
+  const valueLabel = text.valueLabels[template.valueKind ?? 'value']
+  const listError = touchedFields.has('fields') && problems.fields ? getEntryProblemMessage('fields', problems.fields) : undefined
+  const fields = useCustomFieldsEditor({
+    rows: draft.fields,
+    updateRows: (update) => setDraft((previous) => ({ ...previous, fields: update(previous.fields) })),
+    createRowId,
+    listError,
+  })
+  const hasProblems = Object.keys(problems).length > 0 || fields.hasRowProblems
 
   const getFieldState = (field: EntryField) => {
     const feedback = getEntryFieldFeedback({ field, draft, problems, touchedFields })
-    const liveError = feedback.problem && getEntryProblemMessage(field, feedback.problem)
+    const shownName = field === 'value' ? valueLabel : undefined
+    const liveError = feedback.problem && getEntryProblemMessage(field, feedback.problem, shownName)
     return { error: submitErrors.fieldErrors[field] ?? liveError, isValid: feedback.isValid }
   }
 
-  const touchField = (field: EntryField) => {
+  const touchField = (field: TouchableField) => {
     setTouchedFields((previous) => (previous.has(field) ? previous : new Set([...previous, field])))
   }
 
   const updateDraftField = (field: EntryField, fieldText: string) => {
-    setDraft((previous) => ({ ...previous, [field]: fieldText }))
+    setDraft((previous) => {
+      const updated = { ...previous, [field]: fieldText }
+      if (field !== 'label' || !canApplyTemplate(entry, previous.fields)) return updated
+      return { ...updated, fields: buildTemplateRows(getEntryTemplate(fieldText), text.templateFieldNames, createRowId) }
+    })
     // Errors of the last save describe the old values.
     setSubmitErrors(NO_ERRORS)
   }
@@ -75,16 +103,18 @@ export const useEntryForm = ({ entry, onDone }: EntryFormOptions) => {
   }
 
   const saveDraft = async () => {
+    const entryData = toEntryData(draft)
     if (entry) {
-      await updateEntry(entry, draft)
+      await updateEntry(entry, entryData)
       return
     }
-    await createEntry(draft)
+    await createEntry(entryData)
   }
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setTouchedFields(ALL_FIELDS)
+    fields.touchAllRows()
     if (hasProblems) return
 
     setIsSaving(true)
@@ -113,6 +143,12 @@ export const useEntryForm = ({ entry, onDone }: EntryFormOptions) => {
       value: valueState,
       note: getFieldState('note'),
     },
+    fieldsEditor: fields.editor,
+    valueKind: template.valueKind,
+    valueLabel,
+    // A type without a main value (env) hides it — unless something was typed there before the switch.
+    hasValueField: template.valueKind !== null || draft.value !== '',
+    canGeneratePassword: template.valueKind === 'password' || template.valueKind === 'value',
     // A value with an error stays visible: the user has to see what to fix.
     isValueShown: isValueRevealed || hasValueError,
     canHideValue: !hasValueError,

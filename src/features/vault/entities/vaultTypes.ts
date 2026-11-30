@@ -1,5 +1,6 @@
 import type { SecretClipboard } from '#core/clipboard/index.ts'
 import type {
+  CustomField,
   EntryField,
   EntryFilter,
   Vault,
@@ -55,8 +56,35 @@ export type VaultAction =
   | { type: 'entryUpdated'; entry: VaultEntry }
   | { type: 'entryRemoved'; id: string }
 
+/** A custom field while it is edited; `rowId` only keys the React element. */
+export interface CustomFieldRow extends CustomField {
+  rowId: number
+}
+
+export interface CustomFieldRowState {
+  nameError?: string
+  valueError?: string
+}
+
+/** What the custom fields editor gets from the entry form. */
+export interface CustomFieldsEditor {
+  rows: CustomFieldRow[]
+  /** Live errors by row id, only for rows the user has left. */
+  rowStates: ReadonlyMap<number, CustomFieldRowState>
+  /** The list as a whole (none filled for `env`, too many). */
+  listError?: string
+  addRow(): void
+  changeRow(rowId: number, patch: Partial<CustomField>): void
+  blurRow(rowId: number): void
+  removeRow(rowId: number): void
+  /** Adds the variables of a pasted `.env`; false when it has no KEY=value line. */
+  pasteEnv(envText: string): boolean
+}
+
 /** The entry form keeps optional fields as strings; empty ones are dropped on save. */
-export type EntryDraft = Required<VaultEntryData>
+export interface EntryDraft extends Required<Omit<VaultEntryData, 'fields'>> {
+  fields: CustomFieldRow[]
+}
 
 export interface EntryFormErrors {
   fieldErrors: Partial<Record<EntryField, string>>

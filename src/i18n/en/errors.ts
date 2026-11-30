@@ -18,6 +18,11 @@ export const errors: Messages['errors'] = {
   entryFieldRequired: (fieldName: string) => `Fill in the “${fieldName}” field.`,
   entryFieldTooLong: (fieldName: string, maxLength: number) =>
     `The “${fieldName}” field can hold at most ${maxLength} characters.`,
+  fieldsRequired: 'Add at least one field.',
+  fieldsTooMany: (maxCount: number) => `At most ${maxCount} extra fields.`,
+  customFieldNameRequired: 'Enter the field name.',
+  customFieldNameTooLong: (maxLength: number) => `A field name can hold at most ${maxLength} characters.`,
+  customFieldValueTooLong: (maxLength: number) => `A field value can hold at most ${maxLength} characters.`,
   decryption: 'Could not decrypt the data.',
   backupNotJson: 'The file is damaged or is not JSON.',
   backupNotSkrynka: 'This is not a Skrynka backup file.',

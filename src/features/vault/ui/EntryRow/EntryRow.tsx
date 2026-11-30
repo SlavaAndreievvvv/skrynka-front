@@ -3,12 +3,13 @@ import { useId } from 'react'
 import { CLIPBOARD_CLEAR_MS } from '#core/clipboard/index.ts'
 import type { VaultEntry } from '#core/vault/index.ts'
 import { getMessages } from '#i18n/index.ts'
-import { Button } from '#ui/Button/index.ts'
 import { Dialog } from '#ui/Dialog/index.ts'
 import { Icon } from '#ui/Icon/index.ts'
 import { IconButton } from '#ui/IconButton/index.ts'
+import { EntryFields } from '../EntryFields/index.ts'
 import { EntryForm } from '../EntryForm/index.ts'
 import { EntryLogin } from '../EntryLogin/index.ts'
+import { EntryValue } from '../EntryValue/index.ts'
 import { RemoveEntryDialog } from '../RemoveEntryDialog/index.ts'
 import { useEntryActions } from './useEntryActions.ts'
 import { useEntryMenu } from './useEntryMenu.ts'
@@ -27,11 +28,10 @@ export const EntryRow = ({ entry }: EntryRowProps) => {
   const { menuContainerRef, ...menu } = useEntryMenu()
   const nameId = useId()
   const menuId = useId()
-  const { isRevealed, clipboardCountdown } = actions
+  const { clipboardCountdown } = actions
   const messages = getMessages()
   const text = messages.vault
 
-  const valueClassName = clsx(styles.value, !isRevealed && styles.isHidden, actions.isMultiline && styles.multiline)
   return (
     <article className={clsx(styles.entry, menu.isMenuOpen && styles.raised)} aria-labelledby={nameId}>
       <header className={styles.head}>
@@ -81,23 +81,15 @@ export const EntryRow = ({ entry }: EntryRowProps) => {
         </div>
       </header>
       <EntryLogin entry={entry} onCopyUsername={actions.copyUsername} />
-      <div className={styles.secret}>
-        <div className={valueClassName}>{isRevealed ? entry.value : text.hiddenValue}</div>
-        <div className={styles.actions}>
-          <Button
-            variant="secondary"
-            size="sm"
-            icon={isRevealed ? 'eyeOff' : 'eye'}
-            reservedLabel={isRevealed ? text.showValue : text.hideValue}
-            onClick={actions.toggleReveal}
-          >
-            {isRevealed ? text.hideValue : text.showValue}
-          </Button>
-          <Button variant="secondary" size="sm" icon="copy" onClick={actions.copyValue}>
-            {text.copyValue}
-          </Button>
-        </div>
-      </div>
+      {entry.value !== '' && (
+        <EntryValue
+          entry={entry}
+          isRevealed={actions.isRevealed}
+          onToggleReveal={actions.toggleReveal}
+          onCopy={actions.copyValue}
+        />
+      )}
+      <EntryFields entry={entry} onCopy={actions.copyText} />
       {entry.note && <p className={styles.note}>{entry.note}</p>}
       {clipboardCountdown && (
         // Remounted on a new copy, so «Скопійовано» is announced again.

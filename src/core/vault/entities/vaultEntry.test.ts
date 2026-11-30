@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { InvalidEntryError } from '../errors/invalidEntryError.ts'
+import { CUSTOM_FIELD_LIMITS, findCustomFieldProblems } from './customFields.ts'
 import { ENTRY_FIELD_LIMITS, findEntryProblems, validateEntryData } from './vaultEntry.ts'
 
 const DRAFT = { name: 'Gmail', label: 'password', value: 's3cret' }
@@ -111,5 +112,53 @@ describe('findEntryProblems', () => {
       if (hasProblems) assert.throws(() => validateEntryData(draft), InvalidEntryError)
       else assert.doesNotThrow(() => validateEntryData(draft))
     }
+  })
+})
+
+describe('custom fields', () => {
+  const field = (name: string, value: string, isSecret = false) => ({ name, value, isSecret })
+
+  it('keeps filled rows (names trimmed, values byte-for-byte) and drops rows without a value', () => {
+    const entryData = validateEntryData({
+      ...DRAFT,
+      fields: [field(' Власник ', 'IVAN'), field('PIN', ''), field('', ''), field('CVV', ' 123 ', true)],
+    })
+    assert.deepEqual(entryData.fields, [field('Власник', 'IVAN'), field('CVV', ' 123 ', true)])
+    assert.equal('fields' in validateEntryData({ ...DRAFT, fields: [field('PIN', '')] }), false)
+  })
+
+  it('a value needs a name; names and values have limits — the error points at the row', () => {
+    const rejectsRow = (fields: ReturnType<typeof field>[], [index, part, problem]: [number, string, string]) =>
+      assert.throws(() => validateEntryData({ ...DRAFT, fields }), (error: unknown) => {
+        assert.ok(error instanceof InvalidEntryError)
+        assert.deepEqual([error.field, error.problem, error.customField], ['fields', problem, { index, part }])
+        return true
+      })
+    rejectsRow([field('A', '1'), field('  ', 'orphan')], [1, 'name', 'required'])
+    rejectsRow([field('x'.repeat(CUSTOM_FIELD_LIMITS.name + 1), '1')], [0, 'name', 'too-long'])
+    rejectsRow([field('A', 'x'.repeat(CUSTOM_FIELD_LIMITS.value + 1))], [0, 'value', 'too-long'])
+  })
+
+  it('reports every row problem at once, indexed like the rows on screen', () => {
+    assert.deepEqual(findCustomFieldProblems([field('', 'a'), field('ok', 'b'), field('', '')]), [
+      { index: 0, part: 'name', problem: 'required' },
+    ])
+  })
+
+  it('allows at most CUSTOM_FIELD_LIMITS.count filled rows', () => {
+    const fields = Array.from({ length: CUSTOM_FIELD_LIMITS.count + 1 }, (_, index) => field(`F${index}`, 'v'))
+    assert.equal(findEntryProblems({ ...DRAFT, fields }).fields, 'too-many')
+    assert.equal(findEntryProblems({ ...DRAFT, fields: fields.slice(1) }).fields, undefined)
+  })
+
+  it('env has no main value but needs at least one filled field', () => {
+    const env = { name: 'App', label: 'env', value: '' }
+    assert.deepEqual(findEntryProblems(env), { fields: 'required' })
+    assert.deepEqual(findEntryProblems({ ...env, fields: [field('A', '', true)] }), { fields: 'required' })
+    assert.deepEqual(validateEntryData({ ...env, fields: [field('A', '1', true)] }).fields, [field('A', '1', true)])
+  })
+
+  it('every other type still requires the main value', () => {
+    assert.equal(findEntryProblems({ ...DRAFT, label: 'card', value: '', fields: [field('CVV', '1')] }).value, 'required')
   })
 })

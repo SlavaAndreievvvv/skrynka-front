@@ -12,6 +12,20 @@ describe('parseEntryData', () => {
     assert.deepEqual(parseEntryData({ ...ENTRY_DATA, extra: true }), ENTRY_DATA)
   })
 
+  it('reads custom fields; a malformed row makes the entry unreadable', () => {
+    const fields = [{ name: 'CVV', value: '123', isSecret: true }]
+    assert.deepEqual(parseEntryData({ ...ENTRY_DATA, fields }), { ...ENTRY_DATA, fields })
+    for (const malformed of [
+      'CVV=123',
+      [{ name: 'CVV', value: '123' }],
+      [{ name: 'CVV', value: 123, isSecret: true }],
+      [{ name: 'CVV', value: '123', isSecret: 'yes' }],
+      [null],
+    ]) {
+      assert.throws(() => parseEntryData({ ...ENTRY_DATA, fields: malformed }), UnreadableEntryError, JSON.stringify(malformed))
+    }
+  })
+
   it('reads username and website when present (older entries have none)', () => {
     const withLogin = { ...ENTRY_DATA, username: 'me', url: 'github.com' }
     assert.deepEqual(parseEntryData(withLogin), withLogin)
@@ -35,8 +49,8 @@ describe('parseEntryData', () => {
 
 describe('readPreservedFields', () => {
   it('keeps only the fields this version does not know', () => {
-    const decrypted = { ...ENTRY_DATA, note: 'n', username: 'me', totp: 'JBSWY3DP', fields: [{ name: 'PIN' }] }
-    assert.deepEqual(readPreservedFields(decrypted), { totp: 'JBSWY3DP', fields: [{ name: 'PIN' }] })
+    const decrypted = { ...ENTRY_DATA, note: 'n', username: 'me', fields: [], totp: 'JBSWY3DP', folders: [{ name: 'x' }] }
+    assert.deepEqual(readPreservedFields(decrypted), { totp: 'JBSWY3DP', folders: [{ name: 'x' }] })
     assert.deepEqual(readPreservedFields(ENTRY_DATA), {})
   })
 })
