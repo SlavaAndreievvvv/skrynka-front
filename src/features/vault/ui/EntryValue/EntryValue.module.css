@@ -1,0 +1,52 @@
+.secret {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.value {
+  display: flex;
+  flex: 1 1 14rem;
+  align-items: center;
+  min-width: 0;
+  min-height: var(--control-height-sm);
+  padding: 0.3rem var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-small);
+  letter-spacing: 0.02em;
+  /* Spaces in a secret are part of it: never collapse them. */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.isHidden {
+  color: var(--muted);
+  letter-spacing: 0.16em;
+}
+
+.multiline {
+  display: block;
+  flex-basis: 100%;
+  max-height: 12rem;
+  padding: var(--space-2) var(--space-3);
+  line-height: 1.55;
+  overflow: auto;
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-2);
+
+  @container (max-width: 30rem) {
+    width: 100%;
+  }
+
+  & > * {
+    @container (max-width: 30rem) {
+      flex: 1 1 0;
+    }
+  }
+}

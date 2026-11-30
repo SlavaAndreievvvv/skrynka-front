@@ -30,6 +30,7 @@ function buildEntryFingerprint(entryData: VaultEntryData): string {
     entryData.note ?? '',
     entryData.username ?? '',
     entryData.url ?? '',
+    entryData.fields ?? [],
   ])
 }
 

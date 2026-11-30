@@ -33,6 +33,7 @@ describe('findNewEntries', () => {
       { ...mail, note: 'x' },
       { ...mail, username: 'me' },
       { ...mail, url: 'mail.example.com' },
+      { ...mail, fields: [{ name: 'PIN', value: '1234', isSecret: true }] },
     ]) {
       assert.equal(findNewEntries([changed], [mail]).newEntries.length, 1)
     }

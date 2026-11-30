@@ -17,6 +17,11 @@ export const errors = {
   entryFieldRequired: (fieldName: string) => `Заповніть поле «${fieldName}».`,
   entryFieldTooLong: (fieldName: string, maxLength: number) =>
     `Поле «${fieldName}» може містити не більше ${maxLength} символів.`,
+  fieldsRequired: 'Додайте хоча б одне поле.',
+  fieldsTooMany: (maxCount: number) => `Не більше ${maxCount} додаткових полів.`,
+  customFieldNameRequired: 'Вкажіть назву поля.',
+  customFieldNameTooLong: (maxLength: number) => `Назва поля може містити не більше ${maxLength} символів.`,
+  customFieldValueTooLong: (maxLength: number) => `Значення поля може містити не більше ${maxLength} символів.`,
   decryption: 'Не вдалося розшифрувати дані.',
   backupNotJson: 'Файл пошкоджений або це не JSON.',
   backupNotSkrynka: 'Це не файл бекапу Skrynka.',

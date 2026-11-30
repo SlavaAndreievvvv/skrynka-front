@@ -11,6 +11,7 @@ describe('i18n public API', () => {
       'formatDate',
       'formatEntryCount',
       'formatInteger',
+      'getCustomFieldProblemMessage',
       'getEntryProblemMessage',
       'getErrorMessage',
       'getFormProblemMessage',

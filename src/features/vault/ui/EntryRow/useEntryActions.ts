@@ -40,13 +40,13 @@ export const useEntryActions = (entry: VaultEntry) => {
 
   return {
     isRevealed,
-    isMultiline: isRevealed && entry.value.includes('\n'),
     hasCopyFailed,
     clipboardCountdown: isInClipboard ? clipboardCountdown : null,
     openedDialog,
     toggleReveal,
     copyValue,
     copyUsername,
+    copyText: copyToClipboard,
     openDialog,
     closeDialog,
   }

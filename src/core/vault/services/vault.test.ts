@@ -89,6 +89,20 @@ describe('createVault', () => {
     assert.deepEqual(updated.preservedFields, { totp: 'JBSWY3DP' })
   })
 
+  it('an edit keeps properties a newer version added to a custom field', async () => {
+    const { vault, fakeApi } = setup()
+    const fields = [{ name: 'OTP', value: 'JBSW', isSecret: true, kind: 'totp' }]
+    const payload = await session.encrypt({ ...SECRET_DRAFT, fields })
+    fakeApi.records.set('newer-field', { id: 'newer-field', ...payload, createdAt: '', updatedAt: '' })
+
+    const [loaded] = (await vault.load()).entries
+    assert.ok(loaded)
+    await vault.update(loaded.id, { ...loaded, note: 'edited' }, loaded.preservedFields)
+    const stored = fakeApi.records.get('newer-field')
+    assert.ok(stored)
+    assert.deepEqual(await session.decrypt(stored), { ...SECRET_DRAFT, note: 'edited', fields })
+  })
+
   it('remove deletes; a second remove → EntryNotFoundError', async () => {
     const { vault, fakeApi } = setup()
     const created = await vault.create(SECRET_DRAFT)

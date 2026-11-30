@@ -79,6 +79,14 @@ describe('getErrorMessage', () => {
     )
   })
 
+  it('names the custom field row problem', () => {
+    assert.equal(
+      getErrorMessage(new InvalidEntryError('fields', 'required', { index: 2, part: 'name' })),
+      'Вкажіть назву поля.',
+    )
+    assert.equal(getErrorMessage(new InvalidEntryError('fields', 'required')), 'Додайте хоча б одне поле.')
+  })
+
   it('accepts anything and never echoes the original message', () => {
     for (const thrown of [new Error('SECRET-DETAIL'), 'SECRET-DETAIL', null, undefined, 42]) {
       assert.equal(getErrorMessage(thrown), messages.unknown)

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { UnreadableEntryError } from '../errors/vaultErrors.ts'
-import { parseEntryData, readPreservedFields, toVaultEntry } from './entryMapper.ts'
+import { parseEntryData, readPreservedFields, toEntryPlaintext, toVaultEntry } from './entryMapper.ts'
 
 const ENTRY_DATA = { name: 'Gmail', label: 'password', value: 's3cret' }
 
@@ -10,6 +10,33 @@ describe('parseEntryData', () => {
     assert.deepEqual(parseEntryData(ENTRY_DATA), ENTRY_DATA)
     assert.deepEqual(parseEntryData({ ...ENTRY_DATA, note: 'n' }), { ...ENTRY_DATA, note: 'n' })
     assert.deepEqual(parseEntryData({ ...ENTRY_DATA, extra: true }), ENTRY_DATA)
+  })
+
+  it('reads custom fields; a malformed row makes the entry unreadable', () => {
+    const fields = [{ name: 'CVV', value: '123', isSecret: true }]
+    assert.deepEqual(parseEntryData({ ...ENTRY_DATA, fields }), { ...ENTRY_DATA, fields })
+    for (const malformed of [
+      'CVV=123',
+      [{ name: 'CVV', value: 123, isSecret: true }],
+      [{ name: 'CVV', value: '123', isSecret: 'yes' }],
+      [null],
+    ]) {
+      assert.throws(() => parseEntryData({ ...ENTRY_DATA, fields: malformed }), UnreadableEntryError, JSON.stringify(malformed))
+    }
+  })
+
+  it('a field without isSecret is secret; unknown field properties are kept in extra', () => {
+    const [field] = parseEntryData({ ...ENTRY_DATA, fields: [{ name: 'OTP', value: 'JBSW', kind: 'totp' }] }).fields ?? []
+    assert.deepEqual(field, { name: 'OTP', value: 'JBSW', isSecret: true, extra: { kind: 'totp' } })
+  })
+
+  it('toEntryPlaintext flattens field extra back and puts known fields over preserved ones', () => {
+    const fields = [{ name: 'OTP', value: 'JBSW', isSecret: true, extra: { kind: 'totp', name: 'ignored' } }]
+    assert.deepEqual(toEntryPlaintext({ ...ENTRY_DATA, fields }, { folder: 'Work', name: 'ignored' }), {
+      folder: 'Work',
+      ...ENTRY_DATA,
+      fields: [{ kind: 'totp', name: 'OTP', value: 'JBSW', isSecret: true }],
+    })
   })
 
   it('reads username and website when present (older entries have none)', () => {
@@ -35,8 +62,8 @@ describe('parseEntryData', () => {
 
 describe('readPreservedFields', () => {
   it('keeps only the fields this version does not know', () => {
-    const decrypted = { ...ENTRY_DATA, note: 'n', username: 'me', totp: 'JBSWY3DP', fields: [{ name: 'PIN' }] }
-    assert.deepEqual(readPreservedFields(decrypted), { totp: 'JBSWY3DP', fields: [{ name: 'PIN' }] })
+    const decrypted = { ...ENTRY_DATA, note: 'n', username: 'me', fields: [], totp: 'JBSWY3DP', folders: [{ name: 'x' }] }
+    assert.deepEqual(readPreservedFields(decrypted), { totp: 'JBSWY3DP', folders: [{ name: 'x' }] })
     assert.deepEqual(readPreservedFields(ENTRY_DATA), {})
   })
 })

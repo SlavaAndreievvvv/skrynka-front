@@ -15,7 +15,11 @@ import {
   EMPTY_ENTRY_DRAFT,
   getEntryFieldFeedback,
   mapEntryFormError,
+  toEntryData,
 } from './entryForm.ts'
+
+let rowCounter = 0
+const createRowId = () => ++rowCounter
 
 const entry: VaultEntry = {
   id: '1',
@@ -28,39 +32,49 @@ const entry: VaultEntry = {
 
 describe('buildEntryDraft', () => {
   it('a new entry starts empty', () => {
-    assert.deepEqual(buildEntryDraft(null), { name: '', label: '', username: '', url: '', value: '', note: '' })
-    assert.equal(buildEntryDraft(null), EMPTY_ENTRY_DRAFT)
+    assert.deepEqual(buildEntryDraft(null, createRowId), {
+      name: '',
+      label: '',
+      username: '',
+      url: '',
+      value: '',
+      note: '',
+      fields: [],
+    })
+    assert.equal(buildEntryDraft(null, createRowId), EMPTY_ENTRY_DRAFT)
   })
 
   it('editing copies the fields; a missing note becomes ""', () => {
-    assert.deepEqual(buildEntryDraft(entry), {
+    assert.deepEqual(buildEntryDraft(entry, createRowId), {
       name: 'Пошта',
       label: 'password',
       username: '',
       url: '',
       value: 's3cr3t',
       note: '',
+      fields: [],
     })
-    assert.deepEqual(buildEntryDraft({ ...entry, username: 'me', url: 'mail.example.com' }), {
-      name: 'Пошта',
-      label: 'password',
-      username: 'me',
-      url: 'mail.example.com',
-      value: 's3cr3t',
-      note: '',
-    })
-    assert.equal(buildEntryDraft({ ...entry, note: 'робоча' }).note, 'робоча')
+    const withLogin = buildEntryDraft({ ...entry, username: 'me', url: 'mail.example.com' }, createRowId)
+    assert.deepEqual([withLogin.username, withLogin.url], ['me', 'mail.example.com'])
+    assert.equal(buildEntryDraft({ ...entry, note: 'робоча' }, createRowId).note, 'робоча')
+  })
+
+  it('custom fields become rows with ids, and toEntryData strips the ids again', () => {
+    const fields = [{ name: 'PIN', value: '1234', isSecret: true }]
+    const draft = buildEntryDraft({ ...entry, fields }, createRowId)
+    assert.equal(typeof draft.fields[0]?.rowId, 'number')
+    assert.deepEqual(toEntryData(draft).fields, fields)
   })
 })
 
 describe('buildLabelSuggestions', () => {
   it('suggested labels first, then own labels, without duplicates', () => {
-    assert.deepEqual(buildLabelSuggestions(['wifi', 'password']), [...SUGGESTED_LABELS, 'wifi'])
+    assert.deepEqual(buildLabelSuggestions(['router', 'password']), [...SUGGESTED_LABELS, 'router'])
   })
 })
 
 describe('getEntryFieldFeedback', () => {
-  const draft = { name: '', label: 'password', username: '', url: '', value: 's3cr3t', note: '' }
+  const draft = { name: '', label: 'password', username: '', url: '', value: 's3cr3t', note: '', fields: [] }
   const touched = new Set<EntryField>(['name', 'label', 'note'])
   const check = (field: EntryField, fieldDraft = draft, touchedFields = touched) =>
     getEntryFieldFeedback({ field, draft: fieldDraft, problems: findEntryProblems(fieldDraft), touchedFields })
@@ -87,6 +101,11 @@ describe('mapEntryFormError', () => {
   it('a validation problem lands next to its field', () => {
     const error = new InvalidEntryError('name', 'required')
     assert.deepEqual(mapEntryFormError(error), { fieldErrors: { name: getErrorMessage(error) } })
+  })
+
+  it('a custom field problem goes above the form (rows show their own live errors)', () => {
+    const error = new InvalidEntryError('fields', 'required', { index: 0, part: 'name' })
+    assert.deepEqual(mapEntryFormError(error), { fieldErrors: {}, formError: getErrorMessage(error) })
   })
 
   it('anything else goes above the form', () => {

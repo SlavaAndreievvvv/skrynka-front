@@ -13,7 +13,7 @@ import {
 import { StaleImportError } from '../errors/backupErrors.ts'
 import { mapVaultError } from '../errors/mapVaultError.ts'
 import { EntryTooLargeError, UnreadableEntryError } from '../errors/vaultErrors.ts'
-import { parseEntryData, readPreservedFields, toVaultEntry } from '../mappers/entryMapper.ts'
+import { parseEntryData, readPreservedFields, toEntryPlaintext, toVaultEntry } from '../mappers/entryMapper.ts'
 import { readBackupContents } from './backupReader.ts'
 
 /** The slices of the api client and session the vault needs (easy to fake). */
@@ -84,7 +84,7 @@ export function createVault({ api, session, now = () => new Date() }: VaultDeps)
   ): Promise<EncryptedDraft> {
     const entryData = validateEntryData(draft)
     // Known fields win: a field the user cleared must not come back from the preserved ones.
-    const payload = await session.encrypt({ ...preservedFields, ...entryData })
+    const payload = await session.encrypt(toEntryPlaintext(entryData, preservedFields))
     if (payload.ciphertext.length > MAX_CIPHERTEXT_LENGTH) throw new EntryTooLargeError()
     return { entryData, payload }
   }

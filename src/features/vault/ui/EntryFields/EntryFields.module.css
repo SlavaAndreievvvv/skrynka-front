@@ -1,0 +1,56 @@
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* Name, value and buttons on one line when there is room; the value wraps under the name otherwise. */
+.field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  min-height: var(--control-height-sm);
+  padding: 0.2rem var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.name {
+  flex: 0 1 10rem;
+  min-width: 0;
+  color: var(--muted);
+  font-size: var(--font-size-small);
+  overflow-wrap: anywhere;
+}
+
+.value {
+  flex: 999 1 10rem;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-small);
+  /* Spaces and line breaks in a secret are part of it. */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+
+  &[data-hidden='true'] {
+    color: var(--muted);
+    letter-spacing: 0.16em;
+  }
+}
+
+.actions {
+  display: flex;
+  gap: 2px;
+  margin-left: auto;
+}
+
+.copyEnv {
+  align-self: flex-start;
+}
