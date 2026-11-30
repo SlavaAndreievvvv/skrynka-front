@@ -10,8 +10,9 @@
   font-weight: 600;
 }
 
+/* `rows` decides the height; one row is as tall as a text input. */
 .textarea {
-  min-height: 6.5rem;
+  min-height: var(--control-height);
   padding: var(--space-2) var(--space-3);
   border: var(--border-width) solid var(--border-strong);
   border-radius: var(--radius);

@@ -13,15 +13,27 @@ import { UnreadableEntryError } from '../errors/vaultErrors.ts'
 
 const toUnreadableEntryError = () => new UnreadableEntryError()
 
+const KNOWN_CUSTOM_FIELD_KEYS: ReadonlySet<string> = new Set(['name', 'value', 'isSecret'])
+
+/** A field without the flag is treated as secret: hiding too much is the safe side. */
+function readIsSecret(json: JsonObject): boolean {
+  const { isSecret } = json
+  if (isSecret === undefined) return true
+  if (typeof isSecret !== 'boolean') throw toUnreadableEntryError()
+  return isSecret
+}
+
+/** Unknown properties of a field (a newer version's) ride along in `extra`, like readPreservedFields. */
 function parseCustomField(candidate: unknown): CustomField {
   const json = readJsonObject(candidate, toUnreadableEntryError)
-  const { isSecret } = json
-  if (typeof isSecret !== 'boolean') throw toUnreadableEntryError()
-  return {
+  const field: CustomField = {
     name: readRequiredString(json, 'name', toUnreadableEntryError),
     value: readRequiredString(json, 'value', toUnreadableEntryError),
-    isSecret,
+    isSecret: readIsSecret(json),
   }
+  const extra = Object.fromEntries(Object.entries(json).filter(([key]) => !KNOWN_CUSTOM_FIELD_KEYS.has(key)))
+  if (Object.keys(extra).length > 0) field.extra = extra
+  return field
 }
 
 /** `undefined` for entries saved before custom fields existed. */
@@ -57,6 +69,13 @@ export function parseEntryData(decrypted: unknown): VaultEntryData {
 export function readPreservedFields(decrypted: unknown): PreservedEntryFields {
   const json = readJsonObject(decrypted, toUnreadableEntryError)
   return Object.fromEntries(Object.entries(json).filter(([field]) => !KNOWN_ENTRY_FIELDS.has(field)))
+}
+
+/** What gets encrypted: preserved top-level fields, then the known ones; field `extra` flattened back. */
+export function toEntryPlaintext(entryData: VaultEntryData, preservedFields: PreservedEntryFields = {}): JsonObject {
+  const plaintext: JsonObject = { ...preservedFields, ...entryData }
+  if (entryData.fields) plaintext.fields = entryData.fields.map(({ extra, ...field }) => ({ ...extra, ...field }))
+  return plaintext
 }
 
 /** Known fields + preserved ones; `preservedFields` only when there are any. */

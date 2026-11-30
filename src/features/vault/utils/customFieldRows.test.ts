@@ -4,6 +4,7 @@ import { findCustomFieldProblems, getEntryTemplate } from '#core/vault/index.ts'
 import {
   addEmptyRow,
   buildTemplateRows,
+  canSwitchTemplateRows,
   getCustomFieldRowFeedback,
   mergeEnvRows,
   removeRow,
@@ -67,6 +68,32 @@ describe('custom field rows', () => {
       ],
     )
     assert.equal(merged[0]?.rowId, rows[0]?.rowId)
+  })
+})
+
+describe('canSwitchTemplateRows', () => {
+  const card = getEntryTemplate('card')
+  const wifi = getEntryTemplate('wifi')
+  const plain = getEntryTemplate('router')
+  const cardRows = buildTemplateRows(card, FIELD_NAMES, createCounter())
+  const check = (rows: typeof cardRows, previousTemplate = card, nextTemplate = wifi) =>
+    canSwitchTemplateRows({ rows, previousTemplate, nextTemplate, fieldNames: FIELD_NAMES })
+
+  it('swaps the untouched slots of the previous template (card → wifi, empty → card)', () => {
+    assert.equal(check(cardRows), true)
+    assert.equal(check([], plain, card), true)
+  })
+
+  it('keeps the rows while the template stays the same (typing "car" → "card " or another plain type)', () => {
+    assert.equal(check(cardRows, card, card), false)
+    assert.equal(check([], plain, getEntryTemplate('router-2')), false)
+  })
+
+  it('never drops a row the user added, renamed or filled', () => {
+    assert.equal(check(addEmptyRow(cardRows, 1)), false)
+    assert.equal(check(updateRow(cardRows, cardRows[0]?.rowId ?? 0, { name: 'Holder' })), false)
+    assert.equal(check(updateRow(cardRows, cardRows[2]?.rowId ?? 0, { value: '1' })), false)
+    assert.equal(check(addEmptyRow([], 1), plain, card), false)
   })
 })
 

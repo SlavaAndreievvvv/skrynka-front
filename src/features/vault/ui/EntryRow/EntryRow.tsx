@@ -89,7 +89,8 @@ export const EntryRow = ({ entry }: EntryRowProps) => {
           onCopy={actions.copyValue}
         />
       )}
-      <EntryFields entry={entry} onCopy={actions.copyText} />
+      {/* Keyed by the save: a revealed field must not move onto another one after an edit. */}
+      <EntryFields key={entry.updatedAt} entry={entry} onCopy={actions.copyText} />
       {entry.note && <p className={styles.note}>{entry.note}</p>}
       {clipboardCountdown && (
         // Remounted on a new copy, so «Скопійовано» is announced again.

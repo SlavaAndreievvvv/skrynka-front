@@ -19,7 +19,7 @@ export {
   type EntryValueKind,
   type TemplateFieldKey,
 } from './entities/entryTemplates.ts'
-export { buildEnvFile, parseEnvFile } from './entities/envFile.ts'
+export { buildEnvFile, parseEnvFile } from './mappers/envFile.ts'
 export { SUGGESTED_LABELS } from './entities/entryLabels.ts'
 export { buildEntryLink, maskUrlPassword, type EntryLink } from './entities/entryLink.ts'
 export {

@@ -10,8 +10,13 @@ export function toCustomFieldRows(fields: readonly CustomField[], createRowId: R
   return fields.map((field) => ({ ...field, rowId: createRowId() }))
 }
 
+/** Back to fields: the row id goes, a newer version's `extra` stays. */
 export function toCustomFields(rows: readonly CustomFieldRow[]): CustomField[] {
-  return rows.map(({ name, value, isSecret }) => ({ name, value, isSecret }))
+  return rows.map((row) => {
+    const field: CustomField = { name: row.name, value: row.value, isSecret: row.isSecret }
+    if (row.extra) field.extra = row.extra
+    return field
+  })
 }
 
 export function addEmptyRow(rows: readonly CustomFieldRow[], rowId: number): CustomFieldRow[] {
@@ -38,6 +43,23 @@ export function buildTemplateRows(
     value: '',
     isSecret: field.isSecret,
   }))
+}
+
+export interface TemplateSwitch {
+  rows: readonly CustomFieldRow[]
+  previousTemplate: EntryTemplate
+  nextTemplate: EntryTemplate
+  fieldNames: Readonly<Record<TemplateFieldKey, string>>
+}
+
+/**
+ * Swap template rows on a type change only when the template really changes and the rows are still
+ * exactly the previous template's empty slots — a row the user added, named or filled is never lost.
+ */
+export function canSwitchTemplateRows({ rows, previousTemplate, nextTemplate, fieldNames }: TemplateSwitch): boolean {
+  if (previousTemplate === nextTemplate) return false
+  const slotNames = previousTemplate.fields.map((field) => fieldNames[field.key])
+  return rows.length === slotNames.length && rows.every((row, index) => row.value === '' && row.name === slotNames[index])
 }
 
 /** Pasted `.env` variables: a row with the same name gets the new value, the rest are appended. */

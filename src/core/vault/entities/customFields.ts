@@ -6,6 +6,8 @@ export interface CustomField {
   value: string
   /** Hidden by default, not searchable, copied through the clearing clipboard. */
   isSecret: boolean
+  /** Properties a newer app version added to this field: re-encrypted untouched, never shown. */
+  extra?: Readonly<Record<string, unknown>>
 }
 
 /** Lengths in Unicode code points. */
@@ -28,7 +30,11 @@ function isFilledField(field: CustomField): boolean {
 export function normalizeCustomFields(fields: readonly CustomField[]): CustomField[] {
   return fields
     .filter(isFilledField)
-    .map((field) => ({ name: field.name.trim(), value: field.value, isSecret: field.isSecret }))
+    .map((field) => {
+      const normalized: CustomField = { name: field.name.trim(), value: field.value, isSecret: field.isSecret }
+      if (field.extra) normalized.extra = field.extra
+      return normalized
+    })
 }
 
 function findRowProblems(field: CustomField, index: number): CustomFieldProblem[] {

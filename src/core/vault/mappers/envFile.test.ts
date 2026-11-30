@@ -4,7 +4,7 @@ import { buildEnvFile, parseEnvFile } from './envFile.ts'
 
 const secret = (name: string, value: string) => ({ name, value, isSecret: true })
 
-describe('parseEnvFile', () => {
+describe('parseEnvFile (dotenv rules)', () => {
   it('reads KEY=value lines as secret fields, in order', () => {
     assert.deepEqual(parseEnvFile('DATABASE_URL=postgres://db\nPORT=3000\n'), [
       secret('DATABASE_URL', 'postgres://db'),
@@ -25,18 +25,27 @@ describe('parseEnvFile', () => {
     assert.deepEqual(parseEnvFile('A=value # note\nB=pa#ss'), [secret('A', 'value'), secret('B', 'pa#ss')])
   })
 
-  it('reads quoted values: escapes in double quotes, literal single quotes, # and spaces inside', () => {
-    const envText = ['A="line\\nnext \\"q\\" # not a comment"', "B='raw \\n # kept'", 'C="  spaced  "'].join('\n')
+  it("'…' and `…` are literal; \"…\" expands only \\n and \\r; whitespace inside quotes is kept", () => {
+    const envText = ["A='raw \\n # kept'", 'B=`it\'s "both"`', 'C="line\\nnext \\t \\\\ end"', 'D="  spaced  "  '].join('\n')
     assert.deepEqual(parseEnvFile(envText), [
-      secret('A', 'line\nnext "q" # not a comment'),
-      secret('B', 'raw \\n # kept'),
-      secret('C', '  spaced  '),
+      secret('A', 'raw \\n # kept'),
+      secret('B', 'it\'s "both"'),
+      secret('C', 'line\nnext \\t \\\\ end'),
+      secret('D', '  spaced  '),
     ])
+  })
+
+  it('an escaped double quote does not close the value and stays as written (as in dotenv)', () => {
+    assert.deepEqual(parseEnvFile('A="say \\"hi\\""'), [secret('A', 'say \\"hi\\"')])
   })
 
   it('reads a quoted value that spans lines (a PEM key) and continues after it', () => {
     const envText = ['KEY="-----BEGIN-----', 'abc', '-----END-----"', 'NEXT=1'].join('\n')
     assert.deepEqual(parseEnvFile(envText), [secret('KEY', '-----BEGIN-----\nabc\n-----END-----'), secret('NEXT', '1')])
+  })
+
+  it('an unclosed quote stays on its line and never swallows the next variables', () => {
+    assert.deepEqual(parseEnvFile("PASS='abc\nAPI_KEY=xyz"), [secret('PASS', "'abc"), secret('API_KEY', 'xyz')])
   })
 
   it('a repeated key keeps its first position and its last value', () => {
@@ -50,13 +59,20 @@ describe('parseEnvFile', () => {
 })
 
 describe('buildEnvFile', () => {
-  it('writes simple values as is and quotes the ones that need it', () => {
-    const envText = buildEnvFile([secret('A', 'plain'), secret('B', 'two words'), secret('C', 'a#b'), secret('D', '')])
-    assert.equal(envText, 'A=plain\nB="two words"\nC="a#b"\nD=\n')
+  it('writes safe values plainly and quotes the rest with a quote the value does not contain', () => {
+    const envText = buildEnvFile([
+      secret('A', 'plain'),
+      secret('B', 'two words'),
+      secret('C', 'a #b'),
+      secret('D', ''),
+      secret('E', "it's here"),
+      secret('F', 'C:\\path\\n'),
+    ])
+    assert.equal(envText, "A=plain\nB='two words'\nC='a #b'\nD=\nE=`it's here`\nF=C:\\path\\n\n")
   })
 
-  it('skips rows without a name', () => {
-    assert.equal(buildEnvFile([secret('  ', 'x'), secret(' A ', '1')]), 'A=1\n')
+  it('turns field names into valid keys and skips unnamed rows', () => {
+    assert.equal(buildEnvFile([secret('  ', 'x'), secret(' Expiry date ', '08/29'), secret('a=b', '1')]), 'Expiry_date=08/29\na_b=1\n')
   })
 
   it('round-trips through parseEnvFile unchanged', () => {
@@ -67,6 +83,7 @@ describe('buildEnvFile', () => {
       secret('TABS', 'a\tb'),
       secret('HASH', ' #lead'),
       secret('URL', 'postgres://u:p@h/db?x=1'),
+      secret('LEADING_QUOTE', '"quoted"'),
     ]
     assert.deepEqual(parseEnvFile(buildEnvFile(fields)), fields)
   })

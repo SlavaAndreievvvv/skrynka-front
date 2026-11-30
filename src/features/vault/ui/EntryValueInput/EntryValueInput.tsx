@@ -4,13 +4,13 @@ import { getMessages } from '#i18n/index.ts'
 import { Button } from '#ui/Button/index.ts'
 import { IconButton } from '#ui/IconButton/index.ts'
 import { TextArea } from '#ui/TextArea/index.ts'
-import { TextField } from '#ui/TextField/index.ts'
 import styles from './EntryValueInput.module.css'
 
-/** A private key needs room; a card number is a one-line input (see below). */
-const ROWS_BY_KIND: Readonly<Record<Exclude<EntryValueKind, 'cardNumber'>, number>> = {
+/** A card number fits one row, a private key needs room. A textarea everywhere: it keeps line breaks. */
+const ROWS_BY_KIND: Readonly<Record<EntryValueKind, number>> = {
   value: 3,
   password: 3,
+  cardNumber: 1,
   privateKey: 6,
 }
 
@@ -51,26 +51,25 @@ export const EntryValueInput = (props: EntryValueInputProps) => {
       </div>
     )
   }
-  const inputProps = {
-    label: props.label,
-    name: 'value',
-    autoComplete: 'off',
-    autoCapitalize: 'off',
-    spellCheck: false,
-    autoFocus: props.focusTarget === 'value',
-    value: props.value,
-    error: props.error,
-    isValid: props.isValid,
-    onChange: props.onChange,
-    onBlur: props.onBlur,
-  }
+  const isCardNumber = props.valueKind === 'cardNumber'
   return (
     <div className={styles.shownValue}>
-      {props.valueKind === 'cardNumber' ? (
-        <TextField {...inputProps} inputMode="numeric" className={styles.mono} />
-      ) : (
-        <TextArea {...inputProps} rows={ROWS_BY_KIND[props.valueKind ?? 'value']} isMonospace />
-      )}
+      <TextArea
+        label={props.label}
+        name="value"
+        rows={ROWS_BY_KIND[props.valueKind ?? 'value']}
+        isMonospace
+        inputMode={isCardNumber ? 'numeric' : undefined}
+        autoComplete="off"
+        autoCapitalize="off"
+        spellCheck={false}
+        autoFocus={props.focusTarget === 'value'}
+        value={props.value}
+        error={props.error}
+        isValid={props.isValid}
+        onChange={props.onChange}
+        onBlur={props.onBlur}
+      />
       {props.canHide && (
         <Button variant="ghost" size="sm" icon="eyeOff" className={styles.hideValue} onClick={props.onHide}>
           {text.hideValue}

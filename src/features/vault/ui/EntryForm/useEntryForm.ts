@@ -1,9 +1,9 @@
 import { useMemo, useState, type ChangeEvent, type FormEvent } from 'react'
 import { findEntryProblems, getEntryTemplate, type EntryField, type VaultEntry } from '#core/vault/index.ts'
 import { getEntryProblemMessage, getMessages } from '#i18n/index.ts'
-import type { CustomFieldRow, EntryDraft, EntryFormErrors } from '../../entities/vaultTypes.ts'
+import type { EntryDraft, EntryFormErrors } from '../../entities/vaultTypes.ts'
 import { useVault } from '../../hooks/useVault.ts'
-import { buildTemplateRows } from '../../utils/customFieldRows.ts'
+import { buildTemplateRows, canSwitchTemplateRows } from '../../utils/customFieldRows.ts'
 import {
   buildEntryDraft,
   buildLabelSuggestions,
@@ -31,10 +31,6 @@ interface EntryFormOptions {
 /** Row ids only key React elements: unique within the page is enough, so a plain counter. */
 let lastRowId = 0
 const createRowId = () => ++lastRowId
-
-/** A template fills only a new entry whose rows hold nothing yet (switching card → wifi is fine). */
-const canApplyTemplate = (entry: VaultEntry | null, rows: readonly CustomFieldRow[]) =>
-  entry === null && rows.every((row) => row.value === '')
 
 /** The value of an existing entry stays hidden until the user asks to see it. */
 export const useEntryForm = ({ entry, onDone }: EntryFormOptions) => {
@@ -73,8 +69,17 @@ export const useEntryForm = ({ entry, onDone }: EntryFormOptions) => {
   const updateDraftField = (field: EntryField, fieldText: string) => {
     setDraft((previous) => {
       const updated = { ...previous, [field]: fieldText }
-      if (field !== 'label' || !canApplyTemplate(entry, previous.fields)) return updated
-      return { ...updated, fields: buildTemplateRows(getEntryTemplate(fieldText), text.templateFieldNames, createRowId) }
+      // Templates fill only a new entry: an existing one keeps its fields whatever its type becomes.
+      if (field !== 'label' || entry !== null) return updated
+      const nextTemplate = getEntryTemplate(fieldText)
+      const templateSwitch = {
+        rows: previous.fields,
+        previousTemplate: getEntryTemplate(previous.label),
+        nextTemplate,
+        fieldNames: text.templateFieldNames,
+      }
+      if (!canSwitchTemplateRows(templateSwitch)) return updated
+      return { ...updated, fields: buildTemplateRows(nextTemplate, text.templateFieldNames, createRowId) }
     })
     // Errors of the last save describe the old values.
     setSubmitErrors(NO_ERRORS)

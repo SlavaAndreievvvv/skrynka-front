@@ -2,14 +2,17 @@ import { useState, type ChangeEvent } from 'react'
 import { getMessages } from '#i18n/index.ts'
 import type { CustomFieldsEditor } from '../../entities/vaultTypes.ts'
 
-const NO_REVEALED_ROWS: ReadonlySet<number> = new Set()
-
-/** View state of the editor only: the `.env` panel and which secret rows are shown in clear. */
+/**
+ * View state of the editor only: the `.env` panel and which secret rows are masked.
+ * Saved secrets start masked (like the main value of an existing entry); what the user types now stays visible.
+ */
 export const useEntryFieldsEditor = (editor: CustomFieldsEditor) => {
   const [isPasteOpen, setIsPasteOpen] = useState(false)
   const [envText, setEnvText] = useState('')
   const [pasteError, setPasteError] = useState<string>()
-  const [revealedRowIds, setRevealedRowIds] = useState(NO_REVEALED_ROWS)
+  const [maskedRowIds, setMaskedRowIds] = useState<ReadonlySet<number>>(
+    () => new Set(editor.rows.filter((row) => row.isSecret && row.value !== '').map((row) => row.rowId)),
+  )
 
   const togglePaste = () => {
     setIsPasteOpen((wasOpen) => !wasOpen)
@@ -31,12 +34,12 @@ export const useEntryFieldsEditor = (editor: CustomFieldsEditor) => {
     setIsPasteOpen(false)
   }
 
-  const toggleRowReveal = (rowId: number) => {
-    setRevealedRowIds((previous) => {
-      const revealed = new Set(previous)
-      if (revealed.has(rowId)) revealed.delete(rowId)
-      else revealed.add(rowId)
-      return revealed
+  const toggleRowMask = (rowId: number) => {
+    setMaskedRowIds((previous) => {
+      const masked = new Set(previous)
+      if (masked.has(rowId)) masked.delete(rowId)
+      else masked.add(rowId)
+      return masked
     })
   }
 
@@ -44,10 +47,10 @@ export const useEntryFieldsEditor = (editor: CustomFieldsEditor) => {
     isPasteOpen,
     envText,
     pasteError,
-    isRowRevealed: (rowId: number) => revealedRowIds.has(rowId),
+    isRowMasked: (rowId: number) => maskedRowIds.has(rowId),
     togglePaste,
     changeEnvText,
     applyEnvText,
-    toggleRowReveal,
+    toggleRowMask,
   }
 }

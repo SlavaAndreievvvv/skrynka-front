@@ -13,7 +13,7 @@ import { PasswordGenerator } from '../PasswordGenerator/index.ts'
 import { useEntryForm } from './useEntryForm.ts'
 import styles from './EntryForm.module.css'
 
-const NOTE_ROWS = 2
+const NOTE_ROWS = 3
 
 interface EntryFormProps {
   entry: VaultEntry | null
